@@ -93,8 +93,8 @@ const exemple = coutMensuel(8);
               <div class="seg" role="group" aria-label="Fréquence des visites">
                 <button type="button" data-freq="1" aria-pressed="false">1 / mois</button>
                 <button type="button" data-freq="2" aria-pressed="false">2 / mois</button>
-                <button type="button" data-freq="4" aria-pressed="true">1 / semaine</button>
-                <button type="button" data-freq="8" aria-pressed="false">2 / semaine</button>
+                <button type="button" data-freq="4.333" aria-pressed="true">1 / semaine</button>
+                <button type="button" data-freq="8.667" aria-pressed="false">2 / semaine</button>
               </div>
             </div>
             <div class="field">
@@ -104,16 +104,16 @@ const exemple = coutMensuel(8);
                 <button type="button" data-profil="exonere" aria-pressed="false">80 ans et plus, APA ou PCH</button>
               </div>
             </div>
-            <div class="sim__line"><span class="muted">Salaire net versé à Céline</span><strong data-sim-salaire>136 €</strong></div>
+            <div class="sim__line"><span class="muted">Salaire net versé à Céline</span><strong data-sim-salaire>147 €</strong></div>
           </div>
           <div class="sim__result" aria-live="polite">
             <span class="price__label">Coût mensuel estimé (salaire + cotisations)</span>
-            <div><span class="sim__total" data-sim-month>238 €</span> <span class="muted small">/ mois</span></div>
-            <p class="price__note" style="font-size: var(--fs-sm)">Soit <strong data-sim-net>119 €</strong> / mois après crédit d’impôt de 50 %, sous conditions*.</p>
+            <div><span class="sim__total" data-sim-month>258 €</span> <span class="muted small">/ mois</span></div>
+            <p class="price__note" style="font-size: var(--fs-sm)">Soit <strong data-sim-net>129 €</strong> / mois après crédit d’impôt de 50 %, sous conditions*.</p>
             <a class="btn btn--primary" href="/contact?pack=regulier#formulaire" style="justify-self: start">Demander la visite offerte</a>
           </div>
         </div>
-        <p class="footnote" style="margin-top: 16px">Calcul sur 4 semaines par mois. L’exonération des 80 ans et plus, de l’APA et de la PCH est plafonnée chaque mois par l’Urssaf : au-delà du plafond, le coût horaire remonte un peu.</p>
+        <p class="footnote" style="margin-top: 16px">Calcul sur 52 semaines par an, soit 4,33 semaines par mois (comme la grille tarifaire). L’exonération des 80 ans et plus, de l’APA et de la PCH est plafonnée chaque mois par l’Urssaf : au-delà du plafond, le coût horaire remonte un peu.</p>
       </div>
     </section>
 

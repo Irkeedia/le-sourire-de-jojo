@@ -75,7 +75,7 @@ if (sim) {
   const outSalaire = sim.querySelector<HTMLElement>("[data-sim-salaire]")!;
   const outMonth = sim.querySelector<HTMLElement>("[data-sim-month]")!;
   const outNet = sim.querySelector<HTMLElement>("[data-sim-net]")!;
-  let perMonth = 4;
+  let perMonth = 52 / 12;
   let profil = "standard";
   const fmt = (n: number) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(n) + " €";
   const render = () => {
