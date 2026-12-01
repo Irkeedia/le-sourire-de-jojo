@@ -1,0 +1,176 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import {
+  AGE_EXONERATION,
+  COUT_EMPLOYEUR_HORAIRE as C,
+  IDCC,
+  IK_EUR_PAR_KM,
+  SALAIRE_BRUT_HORAIRE_EUR,
+  SALAIRE_NET_HORAIRE_EUR as S,
+  coutMensuel,
+  euros,
+} from "@/lib/tarif";
+
+const title = "Comment rémunérer Céline — Le Sourire de Jojo";
+const description =
+  "Mode d’emploi pour les familles : employer Céline en direct et la déclarer par le CESU, contrat de travail, avance immédiate du crédit d’impôt, coût réel, exonération à 80 ans, APA, frais kilométriques.";
+
+const ex8 = coutMensuel(8, "standard");
+const ex8b = coutMensuel(8, "exonere");
+
+const SOURCES = [
+  { label: "Cesu déclaratif : rôle et utilisation (service-public.gouv.fr, F2912)", href: "https://www.service-public.gouv.fr/particuliers/vosdroits/F2912" },
+  { label: "Contrat de travail du salarié à domicile (service-public.gouv.fr, F12202)", href: "https://www.service-public.gouv.fr/particuliers/vosdroits/F12202" },
+  { label: "Crédit d’impôt pour l’emploi d’un salarié à domicile, avance immédiate (service-public.gouv.fr, F12)", href: "https://www.service-public.gouv.fr/particuliers/vosdroits/F12" },
+  { label: "Exonération de cotisations du particulier employeur (service-public.gouv.fr, F12384)", href: "https://www.service-public.gouv.fr/particuliers/vosdroits/F12384" },
+  { label: "Allocation personnalisée d’autonomie à domicile (service-public.gouv.fr, F10009)", href: "https://www.service-public.gouv.fr/particuliers/vosdroits/F10009" },
+  { label: "Payer un salarié avec un Cesu préfinancé (service-public.gouv.fr, F2107)", href: "https://www.service-public.gouv.fr/particuliers/vosdroits/F2107" },
+  { label: "Urssaf service Cesu", href: "https://www.cesu.urssaf.fr" },
+];
+---
+
+<BaseLayout title={title} description={description} breadcrumb={[{ href: "/", label: "Accueil" }, { href: "/offres", label: "Tarifs & aides" }, { label: "Comment rémunérer Céline" }]}>
+  <section class="page-hero" aria-labelledby="page-title">
+    <img class="page-hero__flower" src="/images/fleurs/3.webp" alt="" aria-hidden="true" />
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="/">Accueil</a><span aria-hidden="true">/</span><a href="/offres">Tarifs &amp; aides</a><span aria-hidden="true">/</span><span aria-current="page">Comment rémunérer Céline</span></nav>
+      <div class="split split--7-5" style="align-items: end">
+        <div class="stack">
+          <span class="eyebrow">Mode d’emploi des familles</span>
+          <h1 class="display" id="page-title">Comment <em>rémunérer</em> Céline</h1>
+        </div>
+        <p class="lead">À domicile, vous employez Céline directement et la déclarez par le CESU. C’est simple, tout est déclaré, et vous gardez le crédit d’impôt de 50&nbsp;%.</p>
+      </div>
+    </div>
+  </section>
+
+  <nav class="subnav" aria-label="Sur cette page">
+    <div class="wrap">
+      <ul>
+        <li><a href="#principe" class="is-active">Le principe</a></li>
+        <li><a href="#etapes">Les étapes</a></li>
+        <li><a href="#cout">Le coût réel</a></li>
+        <li><a href="#exoneration">80 ans, APA, PCH</a></li>
+        <li><a href="#trajets">Frais de trajet</a></li>
+        <li><a href="#sources">Sources</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="section" id="principe" aria-labelledby="principe-title" style="scroll-margin-top: 150px">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow"><span class="eyebrow__num">01</span>Le principe</span>
+        <h2 class="h2" id="principe-title">Vous êtes l’employeur, <em>l’Urssaf fait les calculs</em></h2>
+      </div>
+      <div class="grid grid-3">
+        <article class="card reveal"><h3 class="h3">Un emploi direct</h3><p class="muted small">La personne accompagnée (ou le proche qui paie) devient « particulier employeur ». Céline est sa salariée, pour les heures convenues ensemble.</p></article>
+        <article class="card reveal"><h3 class="h3">Déclaré par le CESU</h3><p class="muted small">Chaque mois, vous déclarez les heures sur le site de l’Urssaf service Cesu. Il calcule les cotisations et envoie à Céline son bulletin de salaire.</p></article>
+        <article class="card reveal"><h3 class="h3">Pas de facture</h3><p class="muted small">Céline ne vous facture rien pour ces heures : c’est un salaire. Votre attestation fiscale annuelle se trouve dans votre espace employeur Cesu.</p></article>
+      </div>
+      <div class="notice reveal" style="margin-top: 24px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Vous représentez un EHPAD, une résidence, un CCAS ou une association ? Les ateliers collectifs se commandent autrement, sur devis : <a class="link" href="/offres#ateliers">voir les ateliers</a>.</span></div>
+    </div>
+  </section>
+
+  <section class="section section--white rule-y" id="etapes" aria-labelledby="etapes-title" style="scroll-margin-top: 150px">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow"><span class="eyebrow__num">02</span>Les étapes</span>
+        <h2 class="h2" id="etapes-title">Cinq étapes, <em>une seule fois</em> pour les quatre premières</h2>
+      </div>
+      <ol class="steps reveal">
+        <li class="step"><span class="step__num">1</span><span class="step__tag">Offerte · environ 45 min</span><h3 class="h3">La visite d’évaluation</h3><p class="muted small">On fait connaissance et on fixe ensemble les jours, les heures et les activités.</p></li>
+        <li class="step"><span class="step__num">2</span><span class="step__tag">cesu.urssaf.fr</span><h3 class="h3">Votre compte employeur</h3><p class="muted small">Vous adhérez au CESU en ligne, sur le site de l’Urssaf service Cesu. Pour Cesu+, Céline ouvre aussi son compte salariée.</p></li>
+        <li class="step"><span class="step__num">3</span><span class="step__tag">Au-delà de 3 h par semaine</span><h3 class="h3">Le contrat de travail</h3><p class="muted small">Un contrat écrit est obligatoire au-delà de 3 h par semaine, ou dès que l’emploi dure plus de 4 semaines de suite. On le prépare ensemble, selon la convention collective des particuliers employeurs (IDCC {IDCC}).</p></li>
+        <li class="step"><span class="step__num">4</span><span class="step__tag">Avec l’accord de Céline</span><h3 class="h3">Cesu+ et l’avance immédiate</h3><p class="muted small">Dans votre compte, activez Cesu+ (l’Urssaf prélève et verse le salaire pour vous), puis l’avance immédiate du crédit d’impôt. Comptez au moins 24 h : faites-le avant la première déclaration.</p></li>
+        <li class="step"><span class="step__num">5</span><span class="step__tag">Chaque mois, avant le 5</span><h3 class="h3">La déclaration</h3><p class="muted small">Vous déclarez les heures du mois écoulé au plus tard le 5 du mois suivant. Avec l’avance immédiate, l’Urssaf ne vous prélève que la moitié.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="cout" aria-labelledby="cout-title" style="scroll-margin-top: 150px">
+    <div class="wrap">
+      <div class="section-head section-head--row">
+        <div class="stack">
+          <span class="eyebrow"><span class="eyebrow__num">03</span>Le coût réel</span>
+          <h2 class="h2" id="cout-title">Ce que coûte <em>une heure</em>, vraiment</h2>
+        </div>
+        <p class="muted small" style="max-width: 42ch">Salaire de Céline : {S} € net de l’heure, congés payés inclus (environ {euros(SALAIRE_BRUT_HORAIRE_EUR)} brut). Les cotisations s’y ajoutent.</p>
+      </div>
+      <div class="table-wrap reveal">
+        <table class="table">
+          <thead><tr><th scope="col">Votre situation</th><th scope="col" class="num">Coût d’une heure</th><th scope="col" class="num">Après crédit d’impôt*</th><th scope="col" class="num">Exemple : 8 h / mois</th></tr></thead>
+          <tbody>
+            <tr><td>Moins de {AGE_EXONERATION} ans</td><td class="num ttc">{euros(C.standard.avantCredit)}</td><td class="num net">{euros(C.standard.apresCredit)}</td><td class="num">{ex8.avantCredit} €, soit {ex8.apresCredit} € après crédit*</td></tr>
+            <tr><td>{AGE_EXONERATION} ans et plus, ou bénéficiaire de l’APA ou de la PCH</td><td class="num ttc">{euros(C.exonere.avantCredit)}</td><td class="num net">{euros(C.exonere.apresCredit)}</td><td class="num">{ex8b.avantCredit} €, soit {ex8b.apresCredit} € après crédit*</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="footnote" style="margin-top: 16px">* Crédit d’impôt de 50 % (art. 199 sexdecies du CGI), que vous soyez imposable ou non, sur le salaire et les cotisations, déduction faite des aides reçues (APA, CESU préfinancés…), dans la limite d’un plafond annuel de dépenses (12 000 € en général, majoré dans certains cas, 15 000 € la première année d’emploi direct). Les sorties n’y ouvrent droit que dans le cadre d’un accompagnement qui comprend aussi des heures au domicile. Le coût « moins de {AGE_EXONERATION} ans » tient compte de la déduction forfaitaire de 2 € par heure. Montants indicatifs : le calcul exact est fait chaque mois par l’Urssaf.</p>
+      <div class="btn-row" style="margin-top: 20px">
+        <a class="btn btn--secondary" href="/offres#simulateur">Simuler mon budget</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sauge rule-y" id="exoneration" aria-labelledby="exo-title" style="scroll-margin-top: 150px">
+    <div class="wrap split" style="align-items: start">
+      <div class="stack reveal">
+        <span class="eyebrow"><span class="eyebrow__num">04</span>Exonération &amp; APA</span>
+        <h2 class="h2" id="exo-title">80 ans et plus, <em>APA ou PCH</em></h2>
+        <p class="lead">Dans ces situations, une partie des cotisations patronales est exonérée. Attention : depuis juillet 2026, le seuil d’âge est de <strong>80 ans</strong>, et non plus 70 ans.</p>
+      </div>
+      <div class="grid grid-2 reveal">
+        <div class="card"><h3 class="h4">À partir de 80 ans</h3><p class="small muted">Automatique, sans démarche. Pour un couple, il suffit que l’un des deux ait 80 ans ou plus.</p></div>
+        <div class="card"><h3 class="h4">APA, PCH, invalidité</h3><p class="small muted">Sur demande écrite à l’Urssaf service Cesu, avec le justificatif (par exemple la notification d’attribution de l’APA).</p></div>
+        <div class="card"><h3 class="h4">Un plafond mensuel</h3><p class="small muted">L’exonération est plafonnée chaque mois, par foyer. Elle remplace la déduction forfaitaire de 2 € par heure : les deux ne s’ajoutent pas.</p></div>
+        <div class="card"><h3 class="h4">L’APA en emploi direct</h3><p class="small muted">L’APA peut financer une aide à domicile que vous employez vous-même, si le plan d’aide du Département le prévoit. Il faut déclarer la salariée embauchée au Département (formulaire cerfa n° 10544) dans le mois qui suit la décision. Une partie peut être versée en CESU préfinancés.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="trajets" aria-labelledby="trajets-title" style="scroll-margin-top: 150px">
+    <div class="wrap split" style="align-items: start">
+      <div class="stack reveal">
+        <span class="eyebrow"><span class="eyebrow__num">05</span>Frais de trajet &amp; bon à savoir</span>
+        <h2 class="h2" id="trajets-title">Les petites <em>questions pratiques</em></h2>
+      </div>
+      <div class="faq reveal">
+        <details open><summary>Faut-il payer les trajets de Céline ?</summary><p>Non pour venir chez vous : le trajet de Céline jusqu’à votre domicile, ou d’un employeur à l’autre, n’est pas à votre charge. Oui pour les trajets faits pour vous pendant l’intervention (courses, rendez-vous, sorties) avec sa voiture : {euros(IK_EUR_PAR_KM)} par kilomètre, comme prévu au contrat de travail.</p></details>
+        <details><summary>Peut-on payer avec des CESU préfinancés ?</summary><p>Oui, avec l’accord de Céline : ils peuvent payer tout ou partie du salaire. Le reste se paie autrement, et toutes les heures sont déclarées comme d’habitude. Le crédit d’impôt ne porte que sur la part que vous avez vraiment payée.</p></details>
+        <details><summary>Et pour la garde d’enfants ?</summary><p>Pour les parents solos, la déclaration peut passer par Pajemploi plutôt que par le CESU, selon l’âge de l’enfant et les aides de la CAF que vous recevez. On regarde votre situation ensemble.</p></details>
+        <details><summary>Qui délivre l’attestation fiscale ?</summary><p>L’Urssaf service Cesu : elle est disponible chaque année dans votre espace employeur. Céline n’est pas un organisme de services à la personne et ne délivre pas d’attestation.</p></details>
+        <details><summary>Et si on arrête ?</summary><p>La fin du contrat suit les règles de la convention collective des particuliers employeurs (IDCC {IDCC}). On en parle simplement, et on prévoit les délais dans le contrat.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white rule-y" id="sources" aria-labelledby="sources-title" style="scroll-margin-top: 150px">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow"><span class="eyebrow__num">06</span>Sources officielles</span>
+        <h2 class="h2" id="sources-title">Pour <em>vérifier</em> par vous-même</h2>
+        <p class="muted">Pages consultées le 1er décembre 2026. Les règles peuvent évoluer : en cas de doute, la référence reste l’Urssaf service Cesu.</p>
+      </div>
+      <ul class="checklist small reveal">
+        {SOURCES.map((s) => <li><a class="link" href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="cta reveal">
+        <img class="cta__flower" src="/images/fleurs/3.webp" alt="" aria-hidden="true" />
+        <div class="stack" style="position: relative">
+          <span class="eyebrow" style="color: var(--jaune)">On s’en occupe ensemble</span>
+          <h2 class="h2">Les démarches, on peut les faire <em style="color: var(--jaune)">ensemble</em>.</h2>
+        </div>
+        <div class="cta__contact">
+          <a class="btn btn--light" href="/contact?pack=regulier#formulaire">Prendre rendez-vous</a>
+          <a class="cta__phone" href="tel:+33666309622">06 66 30 96 22</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
