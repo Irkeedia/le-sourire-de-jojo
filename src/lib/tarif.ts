@@ -28,7 +28,7 @@ export const COUT_EMPLOYEUR_HORAIRE: Record<ProfilEmployeur, { avantCredit: numb
   exonere: { avantCredit: 25.49, apresCredit: 12.74 },
 };
 
-/** Âge à partir duquel l'exonération est automatique (80 ans depuis juillet 2026, plus 70 ans). */
+/** Âge à partir duquel l'exonération est automatique (80 ans depuis juillet 2026, et non plus 70 ans). */
 export const AGE_EXONERATION = 80;
 
 /** Indemnités kilométriques pour les trajets faits pour l'employeur (courses, rendez-vous), à écrire au contrat. */
