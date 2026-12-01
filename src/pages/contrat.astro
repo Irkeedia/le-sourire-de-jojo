@@ -3,10 +3,11 @@ import LegalPrintChrome from "@/components/LegalPrintChrome.astro";
 import MediationNotice from "@/components/legal/MediationNotice.astro";
 import SignaturePad from "@/components/SignaturePad.astro";
 import WordExportButton from "@/components/WordExportButton.astro";
+import { ATELIER, MENTION_TVA } from "@/lib/tarif";
 
-const title = "Contrat de prestation à signer — Le Sourire de Jojo";
+const title = "Contrat d’ateliers collectifs à signer — Le Sourire de Jojo";
 const description =
-  "Contrat de prestation personnalisable avec signature simple en ligne, à imprimer ou enregistrer en PDF.";
+  "Contrat d’ateliers collectifs pour les structures (EHPAD, résidences, CCAS, associations), avec signature simple en ligne, à imprimer ou enregistrer en PDF.";
 
 const today = new Intl.DateTimeFormat("fr-FR", {
   day: "2-digit",
@@ -23,20 +24,25 @@ const generatedAt = new Intl.DateTimeFormat("fr-FR", {
 <LegalPrintChrome
   title={title}
   description={description}
-  breadcrumb={[{ href: "/", label: "Accueil" }, { href: "/legal", label: "Documents juridiques" }, { label: "Contrat à signer" }]}
+  breadcrumb={[{ href: "/", label: "Accueil" }, { href: "/informations-legales", label: "Informations légales" }, { label: "Contrat à signer" }]}
   docx={{
     target: "#document-contrat",
-    filename: "Contrat-de-prestation-Le-Sourire-de-Jojo",
-    docTitle: "Contrat de prestation — Le Sourire de Jojo",
+    filename: "Contrat-ateliers-Le-Sourire-de-Jojo",
+    docTitle: "Contrat d’ateliers collectifs — Le Sourire de Jojo",
   }}
   docxHint="Le fichier Word reprend le contrat tel qu'il est affiché : formulaire vide, vous obtenez le modèle vierge à faire relire ; formulaire rempli et signé, vous obtenez le contrat complet avec les signatures."
 >
   <section class="no-print mx-auto mb-8 max-w-3xl rounded-3xl border border-marine/15 bg-white/95 p-5 text-marine shadow-sm sm:p-6 md:p-8" aria-labelledby="contract-form-title">
     <p class="text-xs font-semibold uppercase tracking-[0.18em] text-rose-vieux">Signature simple en ligne</p>
-    <h1 id="contract-form-title" class="mt-2 font-display text-3xl text-marine md:text-4xl">Préparer le contrat</h1>
+    <h1 id="contract-form-title" class="mt-2 font-display text-3xl text-marine md:text-4xl">Préparer le contrat d’ateliers</h1>
     <p class="mt-3 leading-relaxed text-marine/75">
-      Remplissez les informations, faites signer la prestataire puis le client dans les cadres, puis utilisez
+      Ce contrat concerne les <strong>ateliers collectifs</strong> commandés par une structure (EHPAD, résidence autonomie, CCAS,
+      association, club). Remplissez les informations, faites signer la prestataire puis la structure dans les cadres, puis utilisez
       <strong>Imprimer / PDF</strong>. Les signatures et horodatages seront visibles dans le contrat généré.
+    </p>
+    <p class="mt-3 rounded-2xl border border-sauge/40 bg-sauge/15 p-4 text-sm leading-relaxed text-marine/80">
+      <strong>Vous êtes une famille ?</strong> À domicile, Céline est votre salariée (emploi direct, déclaration CESU) : c’est un
+      <strong>contrat de travail</strong> qu’on prépare ensemble, pas ce contrat. <a class="underline" href="/remunerer-celine">Comment rémunérer Céline →</a>
     </p>
     <p class="mt-3 rounded-2xl border border-aquarelle-jaune/40 bg-aquarelle-jaune/15 p-4 text-sm leading-relaxed text-marine/80">
       Cette version produit une signature simple intégrée au document. Elle ajoute une preuve visuelle, une date et les informations du
@@ -45,7 +51,7 @@ const generatedAt = new Intl.DateTimeFormat("fr-FR", {
 
     <form id="contract-form" class="mt-8 space-y-8" novalidate>
       <fieldset class="space-y-4">
-        <legend class="font-display text-xl text-marine">Client ou représentant légal</legend>
+        <legend class="font-display text-xl text-marine">Structure cliente et signataire</legend>
         <div class="grid gap-4 md:grid-cols-2">
           <div>
             <label for="contract-client-name" class="block text-sm font-medium text-marine">Nom et prénom du signataire *</label>
@@ -60,26 +66,26 @@ const generatedAt = new Intl.DateTimeFormat("fr-FR", {
             <input id="contract-client-phone" name="client_phone" data-contract-input type="tel" autocomplete="tel" maxlength="40" class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30" />
           </div>
           <div>
-            <label for="contract-relation" class="block text-sm font-medium text-marine">Qualité du signataire</label>
-            <input id="contract-relation" name="relation" data-contract-input placeholder="Ex. bénéficiaire, enfant, tuteur..." maxlength="100" class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine placeholder:text-marine/45 focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30" />
+            <label for="contract-relation" class="block text-sm font-medium text-marine">Fonction du signataire</label>
+            <input id="contract-relation" name="relation" data-contract-input placeholder="Ex. directrice, animatrice, président·e..." maxlength="100" class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine placeholder:text-marine/45 focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30" />
           </div>
           <div class="md:col-span-2">
-            <label for="contract-client-address" class="block text-sm font-medium text-marine">Adresse du client *</label>
+            <label for="contract-client-address" class="block text-sm font-medium text-marine">Adresse de la structure *</label>
             <textarea id="contract-client-address" name="client_address" data-contract-input data-contract-required rows="2" maxlength="240" autocomplete="street-address" class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30"></textarea>
           </div>
         </div>
       </fieldset>
 
       <fieldset class="space-y-4 border-t border-marine/10 pt-8">
-        <legend class="font-display text-xl text-marine">Prestation</legend>
+        <legend class="font-display text-xl text-marine">Ateliers</legend>
         <div class="grid gap-4 md:grid-cols-2">
           <div>
-            <label for="contract-beneficiary-name" class="block text-sm font-medium text-marine">Personne accompagnée</label>
+            <label for="contract-beneficiary-name" class="block text-sm font-medium text-marine">Nom de la structure</label>
             <input id="contract-beneficiary-name" name="beneficiary_name" data-contract-input maxlength="120" class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30" />
           </div>
           <div>
-            <label for="contract-service-label" class="block text-sm font-medium text-marine">Formule ou prestation *</label>
-            <input id="contract-service-label" name="service_label" data-contract-input data-contract-required placeholder="Ex. visite de lien social, sortie adaptée..." maxlength="160" class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine placeholder:text-marine/45 focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30" />
+            <label for="contract-service-label" class="block text-sm font-medium text-marine">Ateliers commandés *</label>
+            <input id="contract-service-label" name="service_label" data-contract-input data-contract-required placeholder="Ex. cycle de 8 ateliers mémoire et créativité" maxlength="160" class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine placeholder:text-marine/45 focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30" />
           </div>
           <div>
             <label for="contract-start-date" class="block text-sm font-medium text-marine">Date de début prévue</label>
@@ -87,11 +93,11 @@ const generatedAt = new Intl.DateTimeFormat("fr-FR", {
           </div>
           <div>
             <label for="contract-frequency" class="block text-sm font-medium text-marine">Rythme / durée</label>
-            <input id="contract-frequency" name="frequency" data-contract-input placeholder="Ex. 1 visite par semaine, 2h..." maxlength="120" class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine placeholder:text-marine/45 focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30" />
+            <input id="contract-frequency" name="frequency" data-contract-input placeholder="Ex. 1 séance par semaine, 1 h 30, 8 séances" maxlength="120" class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine placeholder:text-marine/45 focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30" />
           </div>
           <div>
             <label for="contract-price" class="block text-sm font-medium text-marine">Tarif convenu</label>
-            <input id="contract-price" name="price" data-contract-input placeholder="Ex. 38 EUR / heure ou selon devis" maxlength="120" class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine placeholder:text-marine/45 focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30" />
+            <input id="contract-price" name="price" data-contract-input placeholder="Ex. 80 € net par séance, selon devis" maxlength="120" class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine placeholder:text-marine/45 focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30" />
           </div>
           <div>
             <label for="contract-place" class="block text-sm font-medium text-marine">Fait à *</label>
@@ -99,15 +105,15 @@ const generatedAt = new Intl.DateTimeFormat("fr-FR", {
           </div>
           <div>
             <label for="contract-payment-method" class="block text-sm font-medium text-marine">Moyen de paiement prévu</label>
-            <input id="contract-payment-method" name="payment_method" data-contract-input placeholder="Ex. virement, chèque, CESU..." maxlength="120" class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine placeholder:text-marine/45 focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30" />
+            <input id="contract-payment-method" name="payment_method" data-contract-input placeholder="Ex. virement à 30 jours, acompte 30 %" maxlength="120" class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine placeholder:text-marine/45 focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30" />
           </div>
           <div>
             <label for="contract-cancellation-notice" class="block text-sm font-medium text-marine">Préavis d’annulation</label>
             <input id="contract-cancellation-notice" name="cancellation_notice" data-contract-input placeholder="Ex. 48 h ouvrées, sauf urgence légitime" maxlength="140" class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine placeholder:text-marine/45 focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30" />
           </div>
           <div class="md:col-span-2">
-            <label for="contract-service-address" class="block text-sm font-medium text-marine">Lieu d’intervention</label>
-            <textarea id="contract-service-address" name="service_address" data-contract-input rows="2" maxlength="240" placeholder="Adresse si différente de celle du client, accès, étage, digicode..." class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine placeholder:text-marine/45 focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30"></textarea>
+            <label for="contract-service-address" class="block text-sm font-medium text-marine">Lieu des ateliers</label>
+            <textarea id="contract-service-address" name="service_address" data-contract-input rows="2" maxlength="240" placeholder="Salle, étage, accès, si différent de l’adresse de la structure..." class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine placeholder:text-marine/45 focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30"></textarea>
           </div>
         </div>
       </fieldset>
@@ -120,20 +126,20 @@ const generatedAt = new Intl.DateTimeFormat("fr-FR", {
         </p>
         <div class="grid gap-4 md:grid-cols-2">
           <div>
-            <label for="contract-emergency-contact" class="block text-sm font-medium text-marine">Contact d’urgence</label>
-            <input id="contract-emergency-contact" name="emergency_contact" data-contract-input placeholder="Nom, lien, téléphone" maxlength="180" class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine placeholder:text-marine/45 focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30" />
+            <label for="contract-emergency-contact" class="block text-sm font-medium text-marine">Référent de la structure</label>
+            <input id="contract-emergency-contact" name="emergency_contact" data-contract-input placeholder="Nom, fonction, téléphone" maxlength="180" class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine placeholder:text-marine/45 focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30" />
           </div>
           <div>
-            <label for="contract-health-reference" class="block text-sm font-medium text-marine">Référent santé / proche à prévenir</label>
-            <input id="contract-health-reference" name="health_reference" data-contract-input placeholder="Facultatif : médecin, proche, établissement..." maxlength="180" class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine placeholder:text-marine/45 focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30" />
+            <label for="contract-health-reference" class="block text-sm font-medium text-marine">Personnel présent ou à prévenir</label>
+            <input id="contract-health-reference" name="health_reference" data-contract-input placeholder="Facultatif : infirmière, animatrice, accueil..." maxlength="180" class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine placeholder:text-marine/45 focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30" />
           </div>
           <div class="md:col-span-2">
-            <label for="contract-known-limits" class="block text-sm font-medium text-marine">Besoins, limites connues ou vigilances</label>
-            <textarea id="contract-known-limits" name="known_limits" data-contract-input rows="3" maxlength="420" placeholder="Ex. mobilité, fatigue, risque de chute, contre-indications, consignes alimentaires..." class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine placeholder:text-marine/45 focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30"></textarea>
+            <label for="contract-known-limits" class="block text-sm font-medium text-marine">Public, nombre de participants, vigilances</label>
+            <textarea id="contract-known-limits" name="known_limits" data-contract-input rows="3" maxlength="420" placeholder="Ex. 10 résidents, mobilité réduite, fatigue en fin d’après-midi, consignes alimentaires..." class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine placeholder:text-marine/45 focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30"></textarea>
           </div>
           <div class="md:col-span-2">
             <label for="contract-special-instructions" class="block text-sm font-medium text-marine">Consignes particulières convenues</label>
-            <textarea id="contract-special-instructions" name="special_instructions" data-contract-input rows="3" maxlength="420" placeholder="Ex. activités autorisées, sorties, personnes à contacter, limites d’intervention..." class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine placeholder:text-marine/45 focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30"></textarea>
+            <textarea id="contract-special-instructions" name="special_instructions" data-contract-input rows="3" maxlength="420" placeholder="Ex. thèmes souhaités, matériel sur place, horaires de la salle..." class="mt-1 w-full rounded-lg border border-marine/25 bg-ivoire px-3 py-2 text-marine placeholder:text-marine/45 focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30"></textarea>
           </div>
         </div>
       </fieldset>
@@ -149,7 +155,7 @@ const generatedAt = new Intl.DateTimeFormat("fr-FR", {
         </label>
         <div class="grid gap-6 lg:grid-cols-2">
           <SignaturePad inputId="contract-provider-signature" inputName="provider_signature" label="Signature de la prestataire" />
-          <SignaturePad inputId="contract-client-signature" inputName="client_signature" label="Signature du client ou représentant légal" />
+          <SignaturePad inputId="contract-client-signature" inputName="client_signature" label="Signature pour la structure" />
         </div>
       </fieldset>
 
@@ -164,8 +170,8 @@ const generatedAt = new Intl.DateTimeFormat("fr-FR", {
         </button>
         <WordExportButton
           target="#document-contrat"
-          filename="Contrat-de-prestation-Le-Sourire-de-Jojo"
-          docTitle="Contrat de prestation — Le Sourire de Jojo"
+          filename="Contrat-ateliers-Le-Sourire-de-Jojo"
+          docTitle="Contrat d’ateliers collectifs — Le Sourire de Jojo"
           label="Télécharger en Word (.docx)"
           buttonClass="inline-flex items-center justify-center rounded-full border border-marine/20 bg-white px-5 py-3 text-sm font-semibold text-marine shadow-sm transition hover:bg-marine/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marine disabled:cursor-progress disabled:opacity-60"
           statusClass="text-sm text-marine/70"
@@ -177,10 +183,10 @@ const generatedAt = new Intl.DateTimeFormat("fr-FR", {
   <article id="document-contrat" class="consent-document contract-document">
     <header class="consent-doc-header">
       <p class="consent-doc-entity">Le Sourire de Jojo</p>
-      <p class="consent-doc-subentity">Services à la personne — Accompagnement social à domicile</p>
-      <p class="consent-doc-director">Représentée par <strong>Céline Meunier Ben Neji</strong></p>
+      <p class="consent-doc-subentity">Ateliers collectifs pour les structures</p>
+      <p class="consent-doc-director"><strong>Céline Meunier Ben Neji</strong>, EI — SIRET 132 633 868 00014 — {MENTION_TVA}</p>
       <div class="consent-doc-rule" aria-hidden="true"></div>
-      <h2 class="consent-doc-title">Contrat de prestation</h2>
+      <h2 class="consent-doc-title">Contrat d’ateliers collectifs</h2>
       <p class="consent-doc-ref">Document généré depuis le site — Double signature simple et horodatée</p>
       <p class="consent-doc-warning">
         Contrat renforcé par les clauses déjà présentes dans les CGV, le consentement, l’annulation/résiliation et les mentions RGPD.
@@ -191,14 +197,16 @@ const generatedAt = new Intl.DateTimeFormat("fr-FR", {
     <section class="consent-section">
       <h2 class="consent-art-title"><span class="consent-art-num">Article 1</span> — Parties et documents applicables</h2>
       <p>
-        <span class="consent-label">Prestataire :</span> Le Sourire de Jojo, activité représentée par
-        <strong>Céline Meunier Ben Neji</strong>, intervenant sur Montauban, Corbarieu et les environs du Tarn-et-Garonne, ci-après
-        « la Prestataire ».
+        <span class="consent-label">Prestataire :</span> <strong>Céline Meunier Ben Neji</strong>, entrepreneure individuelle (EI),
+        nom commercial Le Sourire de Jojo, SIRET 132 633 868 00014, intervenant au départ de Corbarieu (Tarn-et-Garonne), adresse
+        professionnelle indiquée au devis, ci-après « la Prestataire ».
       </p>
       <p>
-        <span class="consent-label">Client / signataire :</span>
+        <span class="consent-label">Client :</span> la structure
+        <strong><span data-contract-field="beneficiary_name" data-empty="nom de la structure à compléter" class="contract-field">nom de la structure à compléter</span></strong>,
+        ci-après « le Client », représentée par
         <span data-contract-field="client_name" class="contract-field">Nom à compléter</span>,
-        <span data-contract-field="relation" class="contract-field">qualité à compléter</span>,
+        <span data-contract-field="relation" class="contract-field">fonction à compléter</span>,
         joignable à <span data-contract-field="client_email" class="contract-field">e-mail à compléter</span>
         <span data-contract-optional="client_phone"> — téléphone : <span data-contract-field="client_phone" class="contract-field"></span></span>.
       </p>
@@ -207,8 +215,8 @@ const generatedAt = new Intl.DateTimeFormat("fr-FR", {
         <span data-contract-field="client_address" class="contract-field contract-field-multiline">Adresse à compléter</span>
       </p>
       <p>
-        <span class="consent-label">Documents contractuels applicables :</span> le présent contrat, les CGV, les conditions
-        d’annulation/résiliation, le document de consentement et les mentions RGPD disponibles sur le site. En cas de contradiction, les
+        <span class="consent-label">Documents contractuels applicables :</span> le présent contrat, le devis accepté, les CGV des
+        ateliers, les conditions d’annulation/résiliation et les mentions RGPD disponibles sur le site. En cas de contradiction, les
         stipulations particulières du présent contrat prévalent pour la mission concernée.
       </p>
     </section>
@@ -216,18 +224,16 @@ const generatedAt = new Intl.DateTimeFormat("fr-FR", {
     <section class="consent-section">
       <h2 class="consent-art-title"><span class="consent-art-num">Article 2</span> — Objet et nature non médicale</h2>
       <p>
-        La Prestataire propose une prestation d’accompagnement social, relationnel, ludique et de lien social, dans le cadre des services
-        à la personne lorsque la réglementation applicable le permet. La prestation n’est ni un acte médical, ni un soin infirmier, ni
-        une surveillance clinique, ni une rééducation paramédicale.
+        La Prestataire anime des ateliers collectifs de lien social, de mémoire et de créativité ({ATELIER.duree} par séance,
+        {ATELIER.participants}, matériel fourni). La prestation n’est ni un acte médical, ni un soin infirmier, ni une surveillance
+        clinique, ni une rééducation paramédicale.
       </p>
       <p>
-        La prestation convenue concerne
-        <span data-contract-field="beneficiary_name" data-empty="la personne accompagnée à compléter" class="contract-field">la personne accompagnée à compléter</span>
-        et porte sur : <strong><span data-contract-field="service_label" class="contract-field">prestation à compléter</span></strong>.
+        Les ateliers commandés portent sur : <strong><span data-contract-field="service_label" class="contract-field">ateliers à compléter</span></strong>.
       </p>
       <p>
-        La Prestataire n’effectue aucun acte réservé aux professionnels de santé et ne se substitue pas au médecin traitant, aux proches,
-        aux auxiliaires de vie, aux infirmiers, aux établissements ou aux services d’urgence lorsque leur intervention est nécessaire.
+        La Prestataire n’effectue aucun acte réservé aux professionnels de santé et ne se substitue pas au personnel de la structure,
+        aux soignants ou aux services d’urgence lorsque leur intervention est nécessaire.
       </p>
     </section>
 
@@ -245,28 +251,27 @@ const generatedAt = new Intl.DateTimeFormat("fr-FR", {
       </p>
       <p>
         Tarif convenu :
-        <span data-contract-field="price" class="contract-field">selon devis ou accord écrit complémentaire</span>.
-        Moyen de paiement prévu :
-        <span data-contract-field="payment_method" data-empty="à définir" class="contract-field">à définir</span>. Les montants définitifs sont ceux du devis,
-        de la facture ou de tout accord écrit complémentaire accepté par les parties.
+        <span data-contract-field="price" class="contract-field">selon devis</span> ({MENTION_TVA}).
+        Modalités de paiement :
+        <span data-contract-field="payment_method" data-empty="facture payable à 30 jours" class="contract-field">facture payable à 30 jours</span>. Les montants définitifs sont ceux du devis
+        accepté et de la facture. Retards de paiement : voir les CGV des ateliers.
       </p>
     </section>
 
     <section class="consent-section">
       <h2 class="consent-art-title"><span class="consent-art-num">Article 4</span> — Obligations du client et informations transmises</h2>
       <p>
-        Le Client garantit disposer de la capacité juridique pour contracter ou agir en qualité de représentant légal, mandataire ou
-        personne habilitée. Il s’engage à communiquer avant l’intervention toute information utile à la sécurité, au rythme, à l’accès au
-        domicile, aux contre-indications ou aux limites connues.
+        Le signataire garantit être habilité à engager la structure. Le Client met à disposition un espace adapté, reste responsable de
+        l’encadrement habituel des participants et communique avant l’atelier toute information utile à leur sécurité.
       </p>
       <p>
-        Contact d’urgence :
-        <span data-contract-field="emergency_contact" data-empty="à compléter si disponible" class="contract-field">à compléter si disponible</span>. Référent santé ou proche à
+        Référent de la structure :
+        <span data-contract-field="emergency_contact" data-empty="à compléter si disponible" class="contract-field">à compléter si disponible</span>. Personnel présent ou à
         prévenir :
         <span data-contract-field="health_reference" data-empty="à compléter si disponible" class="contract-field">à compléter si disponible</span>.
       </p>
       <p>
-        Besoins, limites ou vigilances déclarées :
+        Public, nombre de participants et vigilances :
         <span data-contract-field="known_limits" data-empty="aucune information particulière déclarée" class="contract-field contract-field-multiline">aucune information particulière déclarée</span>.
       </p>
       <p>
@@ -280,11 +285,11 @@ const generatedAt = new Intl.DateTimeFormat("fr-FR", {
       <p>
         En cas de malaise, chute, aggravation brutale, suspicion d’urgence vitale ou tout risque sérieux pour l’intégrité physique, la
         priorité absolue est d’appeler les secours compétents (<strong>15</strong>, <strong>18</strong>, <strong>112</strong> ou
-        <strong>114</strong>) avant tout contact non urgent avec la famille ou les proches.
+        <strong>114</strong>) et d’alerter le personnel de la structure.
       </p>
       <p>
         La Prestataire peut interrompre, reporter ou refuser une séance si la sécurité des personnes est compromise, si l’état de la
-        personne accompagnée dépasse manifestement le cadre non médical convenu, si l’accès au lieu est impossible ou si les informations
+        d’un participant dépasse manifestement le cadre non médical convenu, si l’accès au lieu est impossible ou si les informations
         essentielles à la sécurité n’ont pas été communiquées.
       </p>
     </section>
@@ -298,7 +303,8 @@ const generatedAt = new Intl.DateTimeFormat("fr-FR", {
       </p>
       <p>
         Sa responsabilité ne peut être engagée qu’en cas de faute prouvée dans l’exécution de la prestation, dans la limite du lien causal
-        et sous réserve des garanties, plafonds et exclusions de son assurance responsabilité civile professionnelle. Sont notamment
+        et sous réserve des garanties, plafonds et exclusions de son assurance responsabilité civile professionnelle
+        ([Assureur — n° de contrat]). Sont notamment
         exclus les dommages liés à une pathologie préexistante, à une information non communiquée par le Client ou à un événement non
         imputable à une faute de la Prestataire.
       </p>
@@ -309,7 +315,7 @@ const generatedAt = new Intl.DateTimeFormat("fr-FR", {
       <p>
         Toute annulation ou demande de déplacement par le Client doit être communiquée dès que possible. Préavis convenu :
         <span data-contract-field="cancellation_notice" data-empty="préavis raisonnable à définir" class="contract-field">préavis raisonnable à définir</span>. Les annulations
-        tardives ou répétées sans motif légitime peuvent être facturées, déduites du forfait ou conduire à un réajustement du planning
+        tardives ou répétées sans motif légitime peuvent être facturées ou conduire à un réajustement du planning
         selon les CGV et conditions d’annulation applicables.
       </p>
       <p>
@@ -324,7 +330,7 @@ const generatedAt = new Intl.DateTimeFormat("fr-FR", {
       <p>
         La Prestataire ne réalise aucune aide à la prise de repas complexe, acte de soin, surveillance médicale ou manipulation nécessitant
         une compétence réglementée. Les gestes courants de sociabilité ou d’accompagnement restent possibles uniquement s’ils sont
-        compatibles avec les informations communiquées, l’état de la personne accompagnée et les limites du présent contrat.
+        compatibles avec les informations communiquées, l’état des participants et les limites du présent contrat.
       </p>
     </section>
 
@@ -386,9 +392,9 @@ const generatedAt = new Intl.DateTimeFormat("fr-FR", {
           <p class="consent-sign-hint">Céline Meunier Ben Neji — signature simple recueillie sur le site</p>
         </div>
         <div class="consent-sign-col">
-          <p class="consent-sign-role">Le Client ou représentant légal</p>
+          <p class="consent-sign-role">Pour la structure</p>
           <div class="contract-signature-preview">
-            <img data-contract-signature-preview="client" alt="Signature du client" />
+            <img data-contract-signature-preview="client" alt="Signature pour la structure" />
             <span data-contract-signature-empty="client" data-docx-text>Signature à compléter</span>
           </div>
           <p class="consent-sign-hint">
@@ -409,8 +415,8 @@ const generatedAt = new Intl.DateTimeFormat("fr-FR", {
 
     <footer class="consent-doc-footer">
       <p>
-        Le présent document est généré pour faciliter l’impression ou l’enregistrement PDF. Les clauses doivent être validées ou adaptées
-        avec votre conseil juridique selon votre situation professionnelle.
+        Le Sourire de Jojo — Céline Meunier Ben Neji, EI · SIRET 132 633 868 00014 · {MENTION_TVA} · Médiation de la consommation :
+        NotreAccord Consommation, mediation-consommation.notreaccord.com. Modèle à faire relire avant usage.
       </p>
     </footer>
   </article>

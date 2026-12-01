@@ -6,7 +6,7 @@ import AnnulationContent from "@/components/legal/AnnulationContent.astro";
 
 const title = "Informations légales — Le Sourire de Jojo";
 const description =
-  "Mentions légales, RGPD, conditions générales de vente, annulation et résiliation, consentement et contrat : tous les documents du Sourire de Jojo sur une seule page.";
+  "Mentions légales, RGPD, conditions générales des ateliers, annulation et résiliation, consentement et contrat : tous les documents du Sourire de Jojo sur une seule page. SIRET 132 633 868 00014.";
 ---
 
 <BaseLayout title={title} description={description} breadcrumb={[{ href: "/", label: "Accueil" }, { label: "Informations légales" }]}>
@@ -19,7 +19,7 @@ const description =
           <span class="eyebrow">Informations légales</span>
           <h1 class="display" id="page-title">Tous les documents, <em>sur une seule page</em></h1>
         </div>
-        <p class="lead">Mentions légales, conditions générales, annulation et consentement. Chaque document se lit ici et s’imprime ou s’enregistre en PDF ou en Word.</p>
+        <p class="lead">Mentions légales, conditions des ateliers, annulation et consentement. Chaque document se lit ici et s’imprime ou s’enregistre en PDF ou en Word.</p>
       </div>
     </div>
   </section>
@@ -29,10 +29,11 @@ const description =
       <nav class="doc-toc" aria-label="Documents">
         <span class="doc-toc__title">Sur cette page</span>
         <a href="#mentions" class="is-active">Mentions &amp; RGPD <span>01</span></a>
-        <a href="#cgv">Conditions générales <span>02</span></a>
-        <a href="#annulation">Annulation &amp; résiliation <span>03</span></a>
-        <a href="#consentement">Consentement <span>04</span></a>
-        <a href="#contrat">Contrat de prestation <span>05</span></a>
+        <a href="#familles">Familles : emploi direct <span>02</span></a>
+        <a href="#cgv">CGV des ateliers <span>03</span></a>
+        <a href="#annulation">Annulation &amp; résiliation <span>04</span></a>
+        <a href="#consentement">Consentement <span>05</span></a>
+        <a href="#contrat">Contrat d’ateliers <span>06</span></a>
       </nav>
 
       <div class="doc">
@@ -41,16 +42,26 @@ const description =
             <div><h2 class="h2" id="t-mentions" style="font-size: var(--fs-xl)">Mentions légales &amp; RGPD</h2><p class="doc-block__meta">Éditeur, hébergement, données personnelles, cadre de la prestation</p></div>
           </div>
           <dl class="kv">
-            <dt>SIRET</dt><dd><span class="tag-todo">En cours d’attribution</span></dd>
-            <dt>Déclaration SAP (NOVA)</dt><dd><span class="tag-todo">À compléter</span></dd>
-            <dt>Médiateur de la consommation</dt><dd><a href="#mediation">NotreAccord Consommation</a></dd>
+            <dt>Entrepreneure</dt><dd>Céline Meunier Ben Neji, EI</dd>
+            <dt>SIRET</dt><dd>132 633 868 00014</dd>
+            <dt>Code APE</dt><dd>88.10A (aide à domicile)</dd>
+            <dt>TVA</dt><dd>Non applicable, art. 293 B du CGI</dd>
+            <dt>Assurance RC professionnelle</dt><dd><span class="tag-todo">[Assureur — n° de contrat]</span></dd>
+            <dt>Médiation de la consommation (clients particuliers)</dt><dd><a href="#mediation">NotreAccord Consommation</a></dd>
           </dl>
           <MentionsContent />
         </article>
 
+        <article class="doc-block" id="familles" aria-labelledby="t-familles" style="background: var(--ivoire)">
+          <div class="doc-block__head" style="border: 0; padding: 0">
+            <div class="stack"><h2 class="h2" id="t-familles" style="font-size: var(--fs-xl)">Familles : Céline est votre salariée</h2><p class="muted small">L’accompagnement à domicile n’est pas une prestation vendue : vous employez Céline directement et la déclarez par le CESU. Ce sont alors le contrat de travail (écrit, obligatoire au-delà de 3 h par semaine ou de 4 semaines consécutives) et la convention collective des particuliers employeurs (IDCC 3239) qui s’appliquent, pas les CGV ci-dessous. Pas de facture ni de devis pour ces heures ; l’attestation fiscale est fournie par l’Urssaf service Cesu.</p></div>
+            <a class="btn btn--primary" href="/remunerer-celine">Comment rémunérer Céline</a>
+          </div>
+        </article>
+
         <article class="doc-block" id="cgv" aria-labelledby="t-cgv">
           <div class="doc-block__head">
-            <div><h2 class="h2" id="t-cgv" style="font-size: var(--fs-xl)">Conditions générales de vente</h2><p class="doc-block__meta">11 articles</p></div>
+            <div><h2 class="h2" id="t-cgv" style="font-size: var(--fs-xl)">Conditions générales de vente des ateliers</h2><p class="doc-block__meta">Structures · 11 articles</p></div>
             <div class="doc-block__dl"><a class="btn btn--secondary btn--sm" href="/imprimer/cgv">PDF / Word</a></div>
           </div>
           <CgvContent />
@@ -58,7 +69,7 @@ const description =
 
         <article class="doc-block" id="annulation" aria-labelledby="t-annul">
           <div class="doc-block__head">
-            <div><h2 class="h2" id="t-annul" style="font-size: var(--fs-xl)">Annulation &amp; résiliation</h2><p class="doc-block__meta">5 articles · délais, préavis et effets</p></div>
+            <div><h2 class="h2" id="t-annul" style="font-size: var(--fs-xl)">Annulation &amp; résiliation</h2><p class="doc-block__meta">Ateliers · 5 articles · délais, préavis et effets</p></div>
             <div class="doc-block__dl"><a class="btn btn--secondary btn--sm" href="/imprimer/conditions-annulation">PDF / Word</a></div>
           </div>
           <AnnulationContent />
@@ -66,7 +77,7 @@ const description =
 
         <article class="doc-block" id="consentement" aria-labelledby="t-cons">
           <div class="doc-block__head">
-            <div><h2 class="h2" id="t-cons" style="font-size: var(--fs-xl)">Formulaire de consentement</h2><p class="doc-block__meta">Nature de la prestation, urgences, données personnelles</p></div>
+            <div><h2 class="h2" id="t-cons" style="font-size: var(--fs-xl)">Formulaire de consentement</h2><p class="doc-block__meta">Familles · nature de l’accompagnement, urgences, données personnelles</p></div>
             <div class="doc-block__dl"><a class="btn btn--secondary btn--sm" href="/consentement">Ouvrir le document</a></div>
           </div>
           <p class="muted small">Le consentement se donne en ligne, par les cases du <a class="link" href="/contact#formulaire">formulaire de contact</a>, ou sur papier avec ce document à compléter, imprimer ou enregistrer en PDF, puis à signer à la main.</p>
@@ -74,7 +85,7 @@ const description =
 
         <article class="doc-block" id="contrat" aria-labelledby="t-contrat" style="background: var(--ivoire)">
           <div class="doc-block__head" style="border: 0; padding: 0">
-            <div class="stack"><h2 class="h2" id="t-contrat" style="font-size: var(--fs-xl)">Contrat de prestation</h2><p class="muted small">Après la visite d’évaluation, Céline prépare votre contrat. Vous le relisez, le signez en ligne (au doigt, au stylet ou à la souris), puis l’imprimez ou l’enregistrez en PDF ou en Word.</p></div>
+            <div class="stack"><h2 class="h2" id="t-contrat" style="font-size: var(--fs-xl)">Contrat d’ateliers collectifs</h2><p class="muted small">Pour les structures : après le devis, Céline prépare le contrat d’ateliers. Vous le relisez, le signez en ligne (au doigt, au stylet ou à la souris), puis l’imprimez ou l’enregistrez en PDF ou en Word.</p></div>
             <a class="btn btn--primary" href="/contrat">Ouvrir le contrat</a>
           </div>
         </article>

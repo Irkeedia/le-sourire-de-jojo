@@ -18,7 +18,8 @@ const inputClass =
 
 <DossierShell dossier={dossier} active="documents" section="Documents">
   <p slot="intro" class="mt-3 max-w-2xl text-lg leading-relaxed text-marine/80">
-    Contrat, devis, factures et attestation fiscale annuelle, à consulter ou télécharger à tout moment.
+    Contrat de travail, planning et documents utiles, à consulter ou télécharger à tout moment. Les bulletins de salaire et
+    l’attestation fiscale annuelle se trouvent dans votre espace employeur Cesu (Urssaf).
   </p>
 
   {
@@ -107,7 +108,7 @@ const inputClass =
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
             <label for="doc-title" class="block text-base font-semibold text-marine">Titre</label>
-            <input id="doc-title" name="title" type="text" maxlength="120" placeholder="Ex. : Facture d’octobre 2026" class={inputClass} />
+            <input id="doc-title" name="title" type="text" maxlength="120" placeholder="Ex. : Contrat de travail signé" class={inputClass} />
           </div>
           <div>
             <label for="doc-category" class="block text-base font-semibold text-marine">Rubrique</label>

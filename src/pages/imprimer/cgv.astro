@@ -1,9 +1,10 @@
 ---
 import LegalPrintChrome from "@/components/LegalPrintChrome.astro";
 import MediationNotice from "@/components/legal/MediationNotice.astro";
+import { ATELIER, IK_EUR_PAR_KM, MENTION_TVA, euros } from "@/lib/tarif";
 
 const title = "CGV (document imprimable) — Le Sourire de Jojo";
-const description = "Conditions générales de vente — version PDF / impression.";
+const description = "Conditions générales de vente des ateliers collectifs — version PDF / impression.";
 ---
 
 <LegalPrintChrome
@@ -13,104 +14,111 @@ const description = "Conditions générales de vente — version PDF / impressio
   canonicalPath="/cgv"
   breadcrumb={[
     { href: "/", label: "Accueil" },
-    { href: "/legal", label: "Documents juridiques" },
-    { href: "/cgv", label: "CGV" },
+    { href: "/informations-legales", label: "Informations légales" },
+    { href: "/informations-legales#cgv", label: "CGV" },
     { label: "Imprimable" },
   ]}
   docx={{
     target: "#document-cgv-pdf",
     filename: "CGV-Le-Sourire-de-Jojo",
-    docTitle: "Conditions générales de vente — Le Sourire de Jojo",
+    docTitle: "Conditions générales de vente — Ateliers collectifs — Le Sourire de Jojo",
   }}
 >
   <article class="consent-document" id="document-cgv-pdf">
     <header class="consent-doc-header">
       <p class="consent-doc-entity">Le Sourire de Jojo</p>
-      <p class="consent-doc-subentity">Services à la personne — Accompagnement à domicile</p>
-      <p class="consent-doc-director">Représentée par <strong>Céline Meunier Ben Neji</strong></p>
+      <p class="consent-doc-subentity">Ateliers collectifs pour les structures</p>
+      <p class="consent-doc-director"><strong>Céline Meunier Ben Neji</strong>, EI — SIRET 132 633 868 00014 — {MENTION_TVA}</p>
       <div class="consent-doc-rule" aria-hidden="true"></div>
       <h1 class="consent-doc-title">Conditions générales de vente</h1>
-      <p class="consent-doc-ref">Version imprimable — Modèle indicatif</p>
+      <p class="consent-doc-ref">Ateliers collectifs — Version imprimable</p>
       <p class="consent-doc-warning">
-        Document type à adapter avec votre conseil juridique. Les devis et conventions signés prévalent sur ce texte générique.
+        Document type à faire relire. Le devis et le bon de commande signés prévalent sur ce texte. L’accompagnement des familles à
+        domicile n’est pas concerné : il se fait en emploi direct (contrat de travail, déclaration CESU).
       </p>
     </header>
 
     <section class="consent-section">
       <h2 class="consent-art-title"><span class="consent-art-num">Article 1</span> — Objet</h2>
       <p>
-        Les présentes conditions générales de vente (CGV) régissent la fourniture de prestations d’<strong
-          >accompagnement à domicile</strong
-        >
-        de nature sociale, ludique et relationnelle, dans le cadre légal des services à la personne lorsque la réglementation l’autorise,
-        sans empiéter sur les actes réservés aux professions de santé (réf. art. L. 4311-1 du Code de la santé publique pour les actes
-        infirmiers).
+        Les présentes conditions générales de vente (CGV) régissent les <strong>ateliers collectifs</strong> de lien social, de mémoire
+        et de créativité animés par Céline Meunier Ben Neji, EI (ci-après « la Prestataire ») pour les structures : EHPAD, résidences
+        autonomie, CCAS, associations, clubs (ci-après « le Client »), sans empiéter sur les actes réservés aux professions de santé
+        (réf. art. L. 4311-1 du Code de la santé publique).
       </p>
     </section>
 
     <section class="consent-section">
       <h2 class="consent-art-title"><span class="consent-art-num">Article 2</span> — Devis et commande</h2>
       <p>
-        Toute prestation fait l’objet d’un <strong>échange préalable</strong> et, le cas échéant, d’un <strong>devis</strong> ou
-        d’une <strong>convention</strong> détaillant l’objet, la fréquence, la zone d’intervention, le tarif et la durée. L’engagement
-        du Client vaut acceptation des CGV en vigueur à la date de signature.
+        Toute commande fait l’objet d’un <strong>devis</strong>, puis d’un <strong>bon de commande</strong> ou d’un devis signé
+        précisant le nombre de séances, les dates, le lieu et le prix. L’engagement du Client vaut acceptation des CGV en vigueur à la date
+        de signature. Une feuille d’émargement est tenue à chaque séance.
       </p>
     </section>
 
     <section class="consent-section">
-      <h2 class="consent-art-title"><span class="consent-art-num">Article 3</span> — Tarifs et paiement</h2>
+      <h2 class="consent-art-title"><span class="consent-art-num">Article 3</span> — Prix</h2>
       <p>
-        Les prix sont <strong>indicatifs</strong> sur support de communication ; le montant contractuel est celui du devis ou de la
-        facture. Paiement selon modalités convenues (virement, chèque, CESU dont titres préfinancés lorsque applicables, ou moyens autorisés). Toute révision tarifaire est
-        notifiée dans les formes prévues au contrat.
+        <strong>{ATELIER.prixEur} € net par séance</strong> de {ATELIER.duree}, {ATELIER.participants}, matériel fourni ({MENTION_TVA}).
+        Déplacement compris jusqu’à {ATELIER.kmInclusAllerRetour} km aller-retour autour de Corbarieu ; au-delà, {euros(IK_EUR_PAR_KM)}
+        par kilomètre, indiqué au devis.
       </p>
     </section>
 
     <section class="consent-section">
-      <h2 class="consent-art-title"><span class="consent-art-num">Article 4</span> — Exécution</h2>
+      <h2 class="consent-art-title"><span class="consent-art-num">Article 4</span> — Facturation et paiement</h2>
       <p>
-        La Prestataire s’engage à une <strong>obligation de moyens</strong>. Le planning est fixé d’un commun accord ; les modifications
-        font l’objet d’une concertation dans un délai raisonnable.
+        Facture payable à <strong>{ATELIER.delaiPaiementJours} jours</strong>, par virement ou chèque. Un acompte de
+        {ATELIER.acomptePct} % peut être demandé à la commande. Pour les clients professionnels, tout retard entraîne des pénalités au
+        taux de trois fois le taux d’intérêt légal et une indemnité forfaitaire pour frais de recouvrement de 40 € (art. L. 441-10 du code
+        de commerce) ; pour les acheteurs publics, les intérêts moratoires de la commande publique s’appliquent.
       </p>
     </section>
 
     <section class="consent-section">
-      <h2 class="consent-art-title"><span class="consent-art-num">Article 5</span> — Annulation, modification, résiliation</h2>
+      <h2 class="consent-art-title"><span class="consent-art-num">Article 5</span> — Exécution</h2>
       <p>
-        Les modalités détaillées d’annulation de séance, de report et de fin de contrat figurent au document « Conditions d’annulation et
-        de résiliation » (version web et PDF). En l’absence de clause spécifique, un <strong>préavis raisonnable</strong> et la bonne
-        foi des parties s’appliquent.
+        La Prestataire est tenue d’une <strong>obligation de moyens</strong>. Le Client met à disposition un espace adapté, reste
+        responsable de l’encadrement habituel des participants et informe la Prestataire des précautions utiles.
       </p>
     </section>
 
     <section class="consent-section">
-      <h2 class="consent-art-title"><span class="consent-art-num">Article 6</span> — Responsabilité</h2>
+      <h2 class="consent-art-title"><span class="consent-art-num">Article 6</span> — Annulation, report, résiliation</h2>
+      <p>
+        Les modalités figurent au document « Conditions d’annulation et de résiliation ». Le délai de prévenance est fixé au devis ; à
+        défaut, un <strong>préavis raisonnable</strong> et la bonne foi des parties s’appliquent.
+      </p>
+    </section>
+
+    <section class="consent-section">
+      <h2 class="consent-art-title"><span class="consent-art-num">Article 7</span> — Responsabilité et assurance</h2>
       <p>
         Conformément à l’<strong>art. 1240 du Code civil</strong>, toute responsabilité est subordonnée à la preuve d’une
-        <strong>faute</strong> et d’un préjudice lié par le <strong>rapport de causalité</strong>. L’assurance responsabilité civile
-        professionnelle de la Prestataire s’applique selon les termes du contrat d’assurance. Sont notamment exclus les dommages liés à des
-        pathologies préexistantes ou à des causes étrangères à la faute de la Prestataire.
+        <strong>faute</strong> et d’un préjudice lié par le <strong>rapport de causalité</strong>. Assurance responsabilité civile
+        professionnelle : <strong>[Assureur — n° de contrat]</strong>, selon les termes du contrat d’assurance.
       </p>
     </section>
 
     <section class="consent-section">
-      <h2 class="consent-art-title"><span class="consent-art-num">Article 7</span> — Urgence et non-assistance</h2>
+      <h2 class="consent-art-title"><span class="consent-art-num">Article 8</span> — Urgence</h2>
       <p>
-        Conformément à l’<strong>art. 223-6 du Code pénal</strong> et au protocole communiqué au Client, en cas de péril immédiat, la
-        priorité est l’<strong>appel aux secours</strong> (15, 18, 112, 114 selon les cas) avant les contacts non prioritaires.
+        Conformément à l’<strong>art. 223-6 du Code pénal</strong>, en cas de péril immédiat, la priorité est l’<strong>appel aux
+        secours</strong> (15, 18, 112, 114 selon les cas) et l’alerte du personnel de la structure.
       </p>
     </section>
 
     <section class="consent-section">
-      <h2 class="consent-art-title"><span class="consent-art-num">Article 8</span> — Données personnelles</h2>
+      <h2 class="consent-art-title"><span class="consent-art-num">Article 9</span> — Données personnelles</h2>
       <p>
-        Traitements conformes au RGPD et à la loi Informatique et libertés — voir politique de confidentialité communiquée sur le site.
-        Chiffrement optionnel de certains champs côté hébergeur si activé.
+        Seules les données nécessaires à l’organisation des ateliers sont traitées (contact du référent, émargement), conformément au
+        RGPD et à la loi Informatique et libertés — voir les mentions légales du site.
       </p>
     </section>
 
     <section class="consent-section">
-      <h2 class="consent-art-title"><span class="consent-art-num">Article 9</span> — Droit applicable, litiges et médiation</h2>
+      <h2 class="consent-art-title"><span class="consent-art-num">Article 10</span> — Droit applicable, litiges et médiation</h2>
       <p>
         <strong>Droit français</strong>. Recherche d’une solution amiable préalable. À défaut, tribunaux compétents selon les règles de
         compétence en vigueur.
@@ -119,7 +127,7 @@ const description = "Conditions générales de vente — version PDF / impressio
     </section>
 
     <section class="consent-section">
-      <h2 class="consent-art-title"><span class="consent-art-num">Article 10</span> — Force majeure</h2>
+      <h2 class="consent-art-title"><span class="consent-art-num">Article 11</span> — Force majeure</h2>
       <p>
         Exonération partielle ou totale en cas de force majeure au sens du Code civil, dès lors qu’elle rend l’exécution impossible de
         manière définitive ou temporaire.
@@ -128,8 +136,8 @@ const description = "Conditions générales de vente — version PDF / impressio
 
     <footer class="consent-doc-footer">
       <p>
-        Le Sourire de Jojo — Céline Meunier Ben Neji — Tarn-et-Garonne (82) — Irkeedia Labs (site) — Vercel (hébergement) — Texte
-        indicatif.
+        Le Sourire de Jojo — Céline Meunier Ben Neji, EI · SIRET 132 633 868 00014 · {MENTION_TVA} · Médiation de la consommation :
+        NotreAccord Consommation, mediation-consommation.notreaccord.com
       </p>
     </footer>
   </article>

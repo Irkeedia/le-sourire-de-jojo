@@ -1,21 +1,27 @@
 ---
 import MediationNotice from "@/components/legal/MediationNotice.astro";
-/** Conditions générales de vente (texte repris de l’ancienne page /cgv). */
+import { ATELIER, IK_EUR_PAR_KM, MENTION_TVA, euros } from "@/lib/tarif";
+/**
+ * Conditions générales des ateliers collectifs (micro-entreprise).
+ * Depuis le refus SAP, l'accompagnement des familles se fait en emploi direct (CESU) :
+ * il n'est pas vendu, il n'entre donc pas dans ces CGV (voir /remunerer-celine).
+ */
 ---
 
 <div class="legal-prose" style="padding-bottom: 8px">
   <p class="mt-6 leading-relaxed text-marine/85">
-      Les présentes CGV encadrent les relations entre la clientèle et l’activité <strong class="text-marine">Le Sourire de Jojo</strong>,
-      représentée par <strong>Céline Meunier Ben Neji</strong>. Elles complètent tout <strong>devis ou convention écrite</strong> qui vous
-      est remis : en cas d’écart, les stipulations du contrat signé prévalent. Pour le détail des modalités d’<strong
-        >annulation et de résiliation</strong>, voir aussi la page dédiée :{' '}
-      <a href="#annulation" class="font-medium text-aquarelle-bleu underline underline-offset-2 hover:text-marine"
-        >Conditions d’annulation</a
-      >
-      et sa{' '}
-      <a href="/imprimer/conditions-annulation" class="font-medium text-aquarelle-bleu underline underline-offset-2 hover:text-marine"
-        >version PDF</a
-      >.
+      Les présentes conditions générales de vente encadrent les <strong>ateliers collectifs</strong> proposés par
+      <strong>Céline Meunier Ben Neji, EI</strong> (Le Sourire de Jojo, SIRET 132 633 868 00014) aux structures : EHPAD, résidences
+      autonomie, CCAS, associations, clubs (ci-après « le Client »). Elles complètent le <strong>devis</strong> et le
+      <strong>bon de commande</strong> : en cas d’écart, les documents signés prévalent. Voir aussi les
+      <a href="#annulation" class="font-medium text-aquarelle-bleu underline underline-offset-2 hover:text-marine">conditions d’annulation</a>
+      et leur <a href="/imprimer/conditions-annulation" class="font-medium text-aquarelle-bleu underline underline-offset-2 hover:text-marine">version PDF</a>.
+    </p>
+  <p class="mt-4 rounded-2xl bg-sauge/15 p-4 text-sm leading-relaxed text-marine/85">
+      <strong>Familles :</strong> l’accompagnement à domicile n’est pas une prestation vendue. Céline est alors la salariée de la
+      famille (emploi direct, déclaration CESU) ; c’est le contrat de travail et la convention collective des particuliers
+      employeurs qui s’appliquent, pas ces CGV.
+      <a href="/remunerer-celine" class="font-medium text-aquarelle-bleu underline underline-offset-2 hover:text-marine">Comment rémunérer Céline →</a>
     </p>
 </div>
 <div class="articles">
@@ -23,11 +29,10 @@ import MediationNotice from "@/components/legal/MediationNotice.astro";
     <summary><span class="n">1</span>Objet et documents contractuels</summary>
     <div class="legal-prose">
       <p>
-        Les présentes CGV définissent les conditions dans lesquelles sont fournis les services d’<strong
-          >accompagnement à domicile</strong
-        >
-        de nature sociale, relationnelle et ludique (SAP lorsque applicable). Chaque mission fait l’objet d’un échange préalable et,
-        le cas échéant, d’un <strong>devis ou contrat</strong> précisant volume, fréquence, zone et tarif.
+        Les présentes CGV s’appliquent aux <strong>ateliers collectifs</strong> de lien social, de mémoire et de créativité animés par
+        Céline Meunier Ben Neji (ci-après « la Prestataire ») dans les locaux du Client. Chaque commande fait l’objet d’un
+        <strong>devis</strong>, puis d’un <strong>bon de commande</strong> ou d’un devis signé précisant le nombre de séances, les dates,
+        le lieu et le prix. Une feuille d’émargement est tenue à chaque séance.
       </p>
     </div>
   </details>
@@ -35,56 +40,54 @@ import MediationNotice from "@/components/legal/MediationNotice.astro";
     <summary><span class="n">2</span>Nature de la prestation</summary>
     <div class="legal-prose">
       <p>
-        La prestation <strong>ne constitue pas des soins médicaux ou infirmiers</strong> (frontière avec l’art. L. 4311-1 du Code de la
-        santé publique et textes d’application). Elle relève d’une <strong>obligation de moyens</strong>, non de résultat.
+        Séance de {ATELIER.duree}, pour {ATELIER.participants}, matériel fourni. La prestation <strong>ne constitue pas des soins
+        médicaux ou infirmiers</strong> (frontière avec l’art. L. 4311-1 du Code de la santé publique). Elle relève d’une
+        <strong>obligation de moyens</strong>, non de résultat. Le Client reste responsable de l’encadrement habituel de ses résidents ou
+        adhérents et informe la Prestataire des précautions utiles.
       </p>
     </div>
   </details>
   <details>
-    <summary><span class="n">3</span>Tarifs et paiement</summary>
+    <summary><span class="n">3</span>Prix</summary>
     <div class="legal-prose">
       <p>
-        Les <strong>tarifs indicatifs</strong> figurent sur la page Offres. Les montants définitifs sont ceux du <strong
-          >devis ou de la facture</strong
-        >
-        acceptés par le Client. Modalités de paiement : selon accord écrit (virement, chèque, CESU dont{' '}
-        <strong class="text-marine">CESU préfinancés</strong> lorsque la réglementation et le contrat le permettent, ou tout moyen prévu au contrat et
-        conforme à la réglementation).
+        <strong>{ATELIER.prixEur} € net par séance</strong> ({MENTION_TVA}). Exemple : cycle de {ATELIER.cycleSeances} séances,
+        {ATELIER.cyclePrixEur} €. Le déplacement est compris jusqu’à {ATELIER.kmInclusAllerRetour} km aller-retour autour de Corbarieu ;
+        au-delà, il est facturé {euros(IK_EUR_PAR_KM)} par kilomètre, indiqué au devis. Le prix applicable est celui du devis accepté.
       </p>
     </div>
   </details>
   <details>
-    <summary><span class="n">4</span>Durée et exécution</summary>
+    <summary><span class="n">4</span>Facturation et paiement</summary>
     <div class="legal-prose">
       <p>
-        La prestation est fournie selon le <strong>planning convenu</strong> (ponctuel, forfait mensuel, etc.). Toute modification de
-        créneau est soumise à <strong>accord mutuel</strong> et aux disponibilités de la Prestataire.
+        Facture émise après la séance ou selon l’échéancier du devis, payable à <strong>{ATELIER.delaiPaiementJours} jours</strong> par
+        virement ou chèque. Un <strong>acompte de {ATELIER.acomptePct} %</strong> peut être demandé à la commande.
+      </p>
+      <p>
+        Pour les clients professionnels, tout retard de paiement entraîne des pénalités au taux de trois fois le taux d’intérêt légal
+        et une indemnité forfaitaire pour frais de recouvrement de 40 € (art. L. 441-10 du code de commerce). Pour les acheteurs
+        publics, les intérêts moratoires prévus par le code de la commande publique s’appliquent.
       </p>
     </div>
   </details>
   <details>
-    <summary><span class="n">5</span>Annulation, modification et résiliation</summary>
+    <summary><span class="n">5</span>Annulation, report et résiliation</summary>
     <div class="legal-prose">
       <p>
-        Les règles détaillées (préavis, séances annulées, fin de contrat, cas de force majeure) sont exposées sur la page{' '}
-        <a href="#annulation" class="font-medium text-aquarelle-bleu underline underline-offset-2 hover:text-marine"
-          >Conditions d’annulation et de résiliation</a
-        >
-        et dans le document imprimable associé. En résumé : toute annulation doit être <strong>signalée dans les meilleurs délais</strong> ;
-        des créneaux répétitivement annulés sans justification peuvent conduire à un réajustement ou à une fin de prestation, selon les
-        termes du contrat écrit.
+        Les règles détaillées (séance annulée, report, fin d’un cycle, force majeure) sont exposées dans les
+        <a href="#annulation" class="font-medium text-aquarelle-bleu underline underline-offset-2 hover:text-marine">conditions d’annulation et de résiliation</a>.
+        Le délai de prévenance est fixé au devis.
       </p>
     </div>
   </details>
   <details>
-    <summary><span class="n">6</span>Responsabilité civile</summary>
+    <summary><span class="n">6</span>Responsabilité et assurance</summary>
     <div class="legal-prose">
       <p>
         Conformément à l’<strong>art. 1240 du Code civil</strong>, la responsabilité de la Prestataire ne peut être engagée qu’en cas de
-        <strong>faute</strong> dans l’exécution de la prestation, dans la limite du lien causal. Une assurance <strong
-          >responsabilité civile professionnelle</strong
-        >
-        est souscrite ; les garanties réelles sont celles du contrat d’assurance.
+        <strong>faute</strong> dans l’exécution de la prestation, dans la limite du lien causal. Assurance responsabilité civile
+        professionnelle : <strong>[Assureur — n° de contrat]</strong> ; les garanties réelles sont celles du contrat d’assurance.
       </p>
     </div>
   </details>
@@ -93,16 +96,15 @@ import MediationNotice from "@/components/legal/MediationNotice.astro";
     <div class="legal-prose">
       <p>
         En cas de péril pour la vie ou l’intégrité physique, la <strong>priorité est l’appel aux secours</strong> (15, 18, 112, 114 selon
-        les situations) avant les contacts non urgents, comme précisé au formulaire de contact et au consentement.
+        les situations) et l’alerte du personnel de la structure.
       </p>
     </div>
   </details>
   <details>
-    <summary><span class="n">8</span>Capacité juridique (art. 1145 et s. C. civ.)</summary>
+    <summary><span class="n">8</span>Capacité à contracter</summary>
     <div class="legal-prose">
       <p>
-        Le Client garantit disposer de la <strong>capacité juridique</strong> ou d’un <strong>mandat légal valide</strong> pour engager
-        le foyer ou la personne accompagnée.
+        Le signataire du devis ou du bon de commande garantit être habilité à engager la structure.
       </p>
     </div>
   </details>
@@ -110,11 +112,8 @@ import MediationNotice from "@/components/legal/MediationNotice.astro";
     <summary><span class="n">9</span>Données personnelles</summary>
     <div class="legal-prose">
       <p>
-        Voir la section RGPD des{' '}
-        <a href="/contact#rgpd" class="font-medium text-aquarelle-bleu underline underline-offset-2 hover:text-marine">mentions légales</a
-        >. Un chiffrement optionnel de certains champs peut être activé côté serveur (<code class="rounded bg-sauge/30 px-1 text-sm"
-          >ENCRYPTION_KEY</code
-        >).
+        Seules les données nécessaires à l’organisation des ateliers (contact du référent, liste d’émargement) sont traitées. Voir la
+        section RGPD des <a href="#mentions" class="font-medium text-aquarelle-bleu underline underline-offset-2 hover:text-marine">mentions légales</a>.
       </p>
     </div>
   </details>
@@ -122,8 +121,8 @@ import MediationNotice from "@/components/legal/MediationNotice.astro";
     <summary><span class="n">10</span>Litiges, médiation et droit applicable</summary>
     <div class="legal-prose">
       <p>
-        Les présentes CGV sont soumises au <strong>droit français</strong>. À défaut de résolution amiable, compétence attribuée aux
-        tribunaux du ressort du siège social de la Prestataire ou, le cas échéant, aux juridictions prévues par le contrat signé.
+        Les présentes CGV sont soumises au <strong>droit français</strong>. Les parties recherchent d’abord une solution amiable. À
+        défaut, les tribunaux compétents sont ceux désignés par les règles de droit commun.
       </p>
       <MediationNotice />
     </div>

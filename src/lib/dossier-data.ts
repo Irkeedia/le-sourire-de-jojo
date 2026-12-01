@@ -162,11 +162,15 @@ export function appointmentLabel(a: AppointmentView, capitalize = true): string 
 export const MAX_DOCUMENT_BYTES = 4 * 1024 * 1024;
 const DOCUMENT_BUCKET = "documents";
 
+/**
+ * Clés stables (base de données). Depuis le passage en emploi direct (CESU), les familles ne reçoivent
+ * ni devis ni facture de Céline : ces rubriques ne servent plus qu'aux ateliers des structures.
+ */
 export const DOCUMENT_CATEGORIES = {
-  contrat: "Contrat",
-  devis: "Devis",
-  facture: "Factures",
-  attestation: "Attestation fiscale",
+  contrat: "Contrat de travail",
+  devis: "Devis (ateliers)",
+  facture: "Factures (ateliers)",
+  attestation: "Documents CESU / Urssaf",
   autre: "Autres documents",
 } as const;
 export type DocumentCategory = keyof typeof DOCUMENT_CATEGORIES;
