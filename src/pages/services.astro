@@ -1,21 +1,15 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { POLES, type PoleId } from "@/lib/catalogue";
-import { FORFAITS_ACTIVITES } from "@/lib/tarif";
+import { ATELIER, COUT_EMPLOYEUR_HORAIRE as C, euros } from "@/lib/tarif";
 
 const title = "Nos services — Le Sourire de Jojo";
 const description =
   "Compagnie et lien social, mobilité et vie sociale, répit et vie pratique, carnet de sourires : l’accompagnement à domicile autour de Corbarieu et Montauban.";
 
-const LIBELLES: Record<PoleId, string> = {
-  compagnie: "Compagnie & lien social",
-  mobilite: "Mobilité & vie sociale (sorties)",
-  repit: "Répit & vie pratique",
-};
+/** Même coût horaire pour tous les pôles : Céline est salariée de la famille (emploi direct, CESU). */
 function prixPole(id: PoleId): string {
-  const prix = FORFAITS_ACTIVITES.filter((f) => f.label === LIBELLES[id])
-    .map((f) => (f.heures === 1 ? `${f.brutEur} € TTC l’heure` : `${f.brutEur} € TTC les ${f.duree}`))
-    .join(", ");
+  const prix = `${euros(C.standard.avantCredit)} de l’heure, soit ${euros(C.standard.apresCredit)} après crédit d’impôt*`;
   return id === "repit" ? `${prix} · garde d’enfants de plus de 3 ans, en journée hors week-end` : prix;
 }
 ---
@@ -43,6 +37,7 @@ function prixPole(id: PoleId): string {
           <li><a href="#repit">Répit &amp; vie pratique</a></li>
           <li><a href="#deroule">Comment ça se passe</a></li>
           <li><a href="#carnet">Carnet de sourires</a></li>
+          <li><a href="#ateliers">Ateliers pour les structures</a></li>
           <li><a href="#cadre">Le cadre</a></li>
         </ul>
       </div>
@@ -70,6 +65,7 @@ function prixPole(id: PoleId): string {
           </div>
         </section>
       ))}
+      <p class="footnote" style="margin: 0 0 32px">* À domicile, coût d’une heure pour une famille dont la personne accompagnée a moins de 80 ans (salaire de 17 € net + cotisations) ; {euros(C.exonere.avantCredit)}, soit {euros(C.exonere.apresCredit)} après crédit d’impôt, à 80 ans et plus ou avec l’APA ou la PCH. Crédit d’impôt de 50 % sous conditions (art. 199 sexdecies du CGI). <a class="link" href="/remunerer-celine">Comment rémunérer Céline →</a></p>
     </div>
 
     <section class="section section--white rule-y" id="deroule" aria-labelledby="deroule-title" style="scroll-margin-top: 150px">
@@ -81,7 +77,7 @@ function prixPole(id: PoleId): string {
         <ol class="steps reveal">
           <li class="step"><span class="step__num">1</span><span class="step__tag">Par téléphone ou formulaire</span><h3 class="h3">Premier échange</h3><p class="muted small">Vos attentes, vos contraintes, vos envies, sans promesse irréaliste.</p></li>
           <li class="step"><span class="step__num">2</span><span class="step__tag">Offerte · environ 45 min</span><h3 class="h3">Visite d’évaluation</h3><p class="muted small">À domicile, avec la famille si vous le souhaitez, pour cadrer les besoins et le rythme.</p></li>
-          <li class="step"><span class="step__num">3</span><span class="step__tag">Devis &amp; contrat signé en ligne</span><h3 class="h3">Des visites à votre rythme</h3><p class="muted small">Pas de « coaching » culpabilisant : un silence partagé, c’est aussi du lien.</p></li>
+          <li class="step"><span class="step__num">3</span><span class="step__tag">Contrat de travail &amp; CESU</span><h3 class="h3">Des visites à votre rythme</h3><p class="muted small">Pas de « coaching » culpabilisant : un silence partagé, c’est aussi du lien.</p></li>
           <li class="step"><span class="step__num">4</span><span class="step__tag">Carnet &amp; espace familles</span><h3 class="h3">Suivi et ajustement</h3><p class="muted small">Le carnet relie les séances ; on ajuste selon la fatigue, les envies, la saison.</p></li>
         </ol>
       </div>
@@ -93,7 +89,7 @@ function prixPole(id: PoleId): string {
           <div class="stack reveal">
             <span class="eyebrow">Notre outil phare</span>
             <h2 class="h2" id="carnet-title">Le carnet de sourires</h2>
-            <p class="lead">Un journal de liaison et un livre de souvenirs à la fois. Il trace une mémoire partagée pour la famille, et redonne de la continuité à la personne accompagnée lorsque les journées se ressemblent.</p>
+            <p class="lead">Un journal de liaison, inclus dans l’accompagnement. Il trace une mémoire partagée pour la famille, et redonne de la continuité à la personne accompagnée lorsque les journées se ressemblent.</p>
             <div class="grid grid-2" style="margin-top: 24px">
               <div class="card"><h3 class="h4">Préférences &amp; habitudes</h3><p class="small muted">Chansons, goûts, rythme du jour, ce qui apaise ou stimule.</p></div>
               <div class="card"><h3 class="h4">Souvenirs &amp; photos</h3><p class="small muted">Pages écrites, images collées, petits dessins ou citations.</p></div>
@@ -110,12 +106,33 @@ function prixPole(id: PoleId): string {
       </div>
     </section>
 
+    <section class="section" id="ateliers" aria-labelledby="ateliers-title" style="scroll-margin-top: 150px">
+      <div class="wrap split" style="align-items: start">
+        <div class="stack reveal">
+          <span class="eyebrow">Pour les structures</span>
+          <h2 class="h2" id="ateliers-title">Des ateliers collectifs, <em>chez vous</em></h2>
+          <p class="lead">EHPAD, résidences autonomie, CCAS, associations, clubs : Céline anime des ateliers de lien social, de mémoire et de créativité, avec le matériel fourni.</p>
+        </div>
+        <div class="card reveal">
+          <ul class="checklist small">
+            <li>{ATELIER.prixEur} € net par séance de {ATELIER.duree}, {ATELIER.participants}</li>
+            <li>Cycle type de {ATELIER.cycleSeances} séances : {ATELIER.cyclePrixEur} €</li>
+            <li>Devis, bon de commande, facture et feuille d’émargement</li>
+          </ul>
+          <div class="btn-row" style="margin-top: 12px">
+            <a class="btn btn--secondary btn--sm" href="/offres#ateliers">Voir le détail</a>
+            <a class="btn btn--primary btn--sm" href="/contact?pack=ateliers&objet=ateliers#formulaire">Demander un devis</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section section--ivoire rule-y" id="cadre" aria-labelledby="cadre-title" style="scroll-margin-top: 150px">
       <div class="wrap split" style="align-items: start">
         <div class="stack">
           <span class="eyebrow">Un cadre clair</span>
           <h2 class="h2" id="cadre-title">Ce que nous faisons, <em>et ce que nous ne faisons pas</em></h2>
-          <p class="lead">Le Sourire de Jojo est une activité de service à la personne déclarée. Pour votre sécurité, le cadre est précis.</p>
+          <p class="lead">À domicile, Céline est la salariée de la famille, déclarée par le CESU. Pour votre sécurité, le cadre est précis.</p>
         </div>
         <div class="grid grid-2">
           <div class="card">
@@ -124,7 +141,7 @@ function prixPole(id: PoleId): string {
           </div>
           <div class="card">
             <span class="badge badge--rose"><span class="dot"></span>Non</span>
-            <ul class="checklist checklist--no small"><li>Soins, nursing, actes médicaux</li><li>Personnes âgées dépendantes (bénéficiaires de l’APA)</li><li>Garde d’enfants de moins de 3 ans</li></ul>
+            <ul class="checklist checklist--no small"><li>Soins, nursing, actes médicaux</li><li>Aide à la toilette, aux repas ou aux médicaments</li><li>Garde d’enfants de moins de 3 ans</li></ul>
             <p class="xs muted">Nous orientons alors vers les professionnels compétents.</p>
           </div>
         </div>
@@ -141,7 +158,7 @@ function prixPole(id: PoleId): string {
           </div>
           <div class="cta__contact">
             <a class="btn btn--light" href="/contact#formulaire">Prendre rendez-vous</a>
-            <a class="link" style="color: var(--ivoire)" href="/offres">Voir les tarifs →</a>
+            <a class="link" style="color: var(--ivoire)" href="/remunerer-celine">Comment rémunérer Céline →</a>
           </div>
         </div>
       </div>

@@ -4,19 +4,22 @@
  * FAQ, communes) : si Céline change un prix ou une activité, Jojo suit tout seul.
  *
  * Règles de contenu respectées ici comme sur le site :
- * - le prix TTC est toujours donné en premier ; le prix après crédit d'impôt est
- *   présenté à part, plus discret, avec « sous conditions » ;
+ * - à domicile, Céline est salariée de la famille (emploi direct, CESU) : on donne le coût
+ *   total de l'heure en premier, puis le coût après crédit d'impôt, plus discret, « sous conditions » ;
+ * - pas de numéro SAP, pas de facture aux familles, pas d'aide des caisses de retraite promise ;
+ * - ateliers collectifs : vendus aux structures, 80 € la séance ;
  * - publics : seniors autonomes, personnes temporairement immobilisées, parents solos
  *   (garde d'enfants de plus de 3 ans, en journée hors week-end) ;
  * - aucune mention des activités en pause.
  */
 import {
-  FORFAIT_MENSUEL,
-  FORFAITS_ACTIVITES,
-  PACK_DECOUVERTE,
-  TARIF_HORAIRE_BRUT_EUR as H,
-  TARIF_HORAIRE_NET_EUR as HN,
-  tarifNetApresCredit as net,
+  ATELIER,
+  COUT_EMPLOYEUR_HORAIRE as C,
+  IK_EUR_PAR_KM,
+  MENTION_TVA,
+  SALAIRE_NET_HORAIRE_EUR as S,
+  coutMensuel,
+  euros,
 } from "@/lib/tarif";
 import { COMMUNES_ZONE, EXCLUSIONS, INCLUS, POLES } from "@/lib/catalogue";
 import { CONTACT_PHONE, CONTACT_PHONE_E164, HOME_FAQ, MORE_FAQ } from "@/lib/seo";
@@ -60,13 +63,15 @@ export type Intent = {
 const faq = (q: string) => [...HOME_FAQ, ...MORE_FAQ].find((f) => f.question.startsWith(q))?.answer ?? "";
 const pole = (id: string) => POLES.find((p) => p.id === id)!;
 const activites = (id: string) => pole(id).activites.map((a) => (a.detail ? `${a.nom} : ${a.detail}` : a.nom));
-const CREDIT_NOTE = "Crédit d’impôt de 50 %, sous conditions (art. 199 sexdecies du CGI). Montants indicatifs, précisés au devis.";
+const CREDIT_NOTE =
+  "Céline est salariée de la famille (emploi direct, CESU) : salaire + cotisations. Crédit d’impôt de 50 %, sous conditions (art. 199 sexdecies du CGI). Montants indicatifs, calculés chaque mois par l’Urssaf.";
+const MODE_EMPLOI: ChatAction = { label: "Comment rémunérer Céline", href: "/remunerer-celine" };
 const TEL: ChatAction = { label: `Appeler ${CONTACT_PHONE}`, href: `tel:${CONTACT_PHONE_E164}` };
 const BOOK: ChatAction = { label: "Demander la visite offerte", flow: "booking", primary: true };
 
 export const PHONE = { display: CONTACT_PHONE, e164: CONTACT_PHONE_E164 };
 export const COMMUNES = COMMUNES_ZONE;
-export const RATE = { ttc: H, net: HN };
+export const RATE = { heure: C.standard.avantCredit, net: C.standard.apresCredit };
 
 export const INTENTS: Intent[] = [
   {
@@ -82,88 +87,109 @@ export const INTENTS: Intent[] = [
   {
     id: "tarifs",
     chip: "Les tarifs",
-    keys: ["!prix", "!tarif", "!combien", "!cout", "coute", "cher", "payer", "euro", "euros", "facture", "budget", "heure"],
+    keys: ["!prix", "!tarif", "!combien", "!cout", "coute", "cher", "payer", "euro", "euros", "budget", "heure", "salaire"],
     answer: {
-      text: [`Une heure d’accompagnement coûte ${H} € TTC. Les visites de 2 h et 3 h sont un peu moins chères à l’heure.`],
-      prices: FORFAITS_ACTIVITES.filter((f, i, all) => all.findIndex((g) => g.heures === f.heures) === i).map((f) => ({
-        label: `Visite de ${f.duree}`,
-        ttc: f.brutEur,
-        unit: "TTC",
-        net: net(f.brutEur),
-        netUnit: "après crédit d’impôt*",
-      })),
+      text: [
+        `À domicile, vous employez Céline directement et la déclarez par le CESU. Son salaire : ${S} € net de l’heure, congés payés inclus. Avec les cotisations, une heure vous coûte :`,
+      ],
+      prices: [
+        { label: "Moins de 80 ans", ttc: C.standard.avantCredit, unit: "/ heure", net: C.standard.apresCredit, netUnit: "après crédit d’impôt*" },
+        { label: "80 ans et plus, APA ou PCH", ttc: C.exonere.avantCredit, unit: "/ heure", net: C.exonere.apresCredit, netUnit: "après crédit d’impôt*" },
+      ],
       note: CREDIT_NOTE,
-      actions: [{ label: "Voir les formules", href: "/offres#formules" }, { label: "Simuler mon budget", href: "/offres#simulateur" }],
-      next: ["forfaits", "credit", "rdv"],
+      actions: [MODE_EMPLOI, { label: "Simuler mon budget", href: "/offres#simulateur" }],
+      next: ["emploi", "credit", "ateliers", "rdv"],
       mood: "guide",
     },
   },
   {
-    id: "forfaits",
-    chip: "Les formules",
-    keys: ["!forfait", "!formule", "!pack", "mensuel", "decouverte", "abonnement", "offre", "offres", "sur mesure", "devis"],
+    id: "emploi",
+    chip: "Employer Céline (CESU)",
+    keys: ["!cesu", "!emploi direct", "!particulier employeur", "employeur", "salarie", "salariee", "declarer", "declaration", "!contrat de travail", "urssaf", "cheque emploi", "!forfait", "!formule", "!pack", "abonnement", "offre", "offres"],
     answer: {
-      text: ["Il y a quatre façons de faire appel à Céline :"],
-      prices: [
-        { label: `Pack découverte · ${PACK_DECOUVERTE.heures} h`, ttc: PACK_DECOUVERTE.brutEur, unit: "TTC", net: net(PACK_DECOUVERTE.brutEur), netUnit: "après crédit d’impôt*" },
-        { label: `Forfait mensuel · ${FORFAIT_MENSUEL.heures} h / mois`, ttc: FORFAIT_MENSUEL.brutEur, unit: "TTC / mois", net: net(FORFAIT_MENSUEL.brutEur), netUnit: "après crédit d’impôt*" },
-        { label: "Accompagnement ponctuel", ttc: H, unit: "TTC / heure", net: HN, netUnit: "après crédit d’impôt*" },
+      text: ["Pour l’accompagnement à domicile, pas de forfait ni de facture : vous devenez particulier employeur et déclarez Céline par le CESU. En pratique :"],
+      list: [
+        "Vous créez votre compte employeur sur cesu.urssaf.fr",
+        "Un contrat de travail écrit est obligatoire au-delà de 3 h par semaine, ou au-delà de 4 semaines de suite",
+        "Avec Cesu+ et l’avance immédiate (accord de Céline), l’Urssaf ne prélève que la moitié",
+        "Chaque mois, vous déclarez les heures avant le 5 du mois suivant",
       ],
-      list: ["Sur-mesure : un devis après l’entretien, sur la même base horaire."],
-      note: CREDIT_NOTE,
-      actions: [{ label: "Comparer les formules", href: "/offres#formules" }, BOOK],
-      next: ["credit", "inclus"],
+      actions: [MODE_EMPLOI, BOOK],
+      next: ["tarifs", "credit", "apa"],
       mood: "guide",
+    },
+  },
+  {
+    id: "ateliers",
+    chip: "Ateliers pour structures",
+    keys: ["!atelier", "!ateliers", "!ehpad", "!residence", "!ccas", "club", "clubs", "collectif", "collective", "groupe", "animation", "residents", "seance collective"],
+    answer: {
+      text: [`Pour les EHPAD, résidences autonomie, CCAS, associations et clubs, Céline anime des ateliers collectifs : ${ATELIER.prixEur} € net la séance de ${ATELIER.duree}, ${ATELIER.participants}, matériel fourni.`],
+      list: [
+        `Déplacement compris jusqu’à ${ATELIER.kmInclusAllerRetour} km aller-retour autour de Corbarieu ; au-delà, ${euros(IK_EUR_PAR_KM)} / km`,
+        `Cycle type de ${ATELIER.cycleSeances} séances : ${ATELIER.cyclePrixEur} €`,
+        `Devis, bon de commande et facture ; paiement à ${ATELIER.delaiPaiementJours} jours`,
+      ],
+      note: `${MENTION_TVA}.`,
+      actions: [{ label: "Demander un devis", href: "/contact?pack=ateliers&objet=ateliers#formulaire", primary: true }, { label: "Voir les ateliers", href: "/offres#ateliers" }],
+      next: ["partenaires", "contact"],
     },
   },
   {
     id: "credit",
     chip: "Crédit d’impôt",
-    keys: ["!impot", "!credit", "fiscal", "!attestation fiscale", "deduction", "deduire", "reduction", "!avance immediate", "urssaf", "rembourse", "remboursement", "moitie", "50", "aide financiere", "aides", "financer", "financement"],
+    keys: ["!impot", "!credit", "fiscal", "!attestation fiscale", "deduction", "deduire", "reduction", "!avance immediate", "rembourse", "remboursement", "moitie", "50", "aide financiere", "aides", "financer", "financement"],
     answer: {
       text: [
-        "La moitié des sommes versées vous est remboursée par l’État, que vous soyez imposable ou non (crédit d’impôt de 50 %, dans la limite des plafonds).",
-        "Avec l’Avance immédiate de l’URSSAF, vous ne payez directement que la moitié de la facture.",
+        "En emploi direct aussi, la moitié du salaire et des cotisations vous revient : crédit d’impôt de 50 %, que vous soyez imposable ou non, dans la limite des plafonds.",
+        "Avec le service Cesu+ et l’avance immédiate (à activer avec l’accord de Céline), l’Urssaf ne vous prélève que la moitié chaque mois.",
       ],
       list: [
-        "Il est payé par la personne aidée, et jamais en espèces.",
-        "Pour les sorties, seules les heures passées au domicile comptent.",
-        "La rédaction d’une biographie n’y ouvre pas droit.",
+        "L’attestation fiscale annuelle est dans votre espace employeur Cesu (Céline n’en délivre pas).",
+        "Pour les sorties, le crédit d’impôt ne vaut que si l’accompagnement comprend aussi des heures au domicile.",
       ],
-      note: "Article 199 sexdecies du CGI. Montants précisés au devis.",
-      actions: [{ label: "Voir les aides", href: "/offres#aides" }],
-      next: ["cesu", "apa", "tarifs"],
+      note: "Article 199 sexdecies du CGI.",
+      actions: [MODE_EMPLOI, { label: "Voir les aides", href: "/offres#aides" }],
+      next: ["apa", "cesu", "tarifs"],
       mood: "guide",
     },
   },
   {
     id: "cesu",
-    chip: "CESU",
-    keys: ["!cesu", "cheque emploi", "mutuelle", "caisse de retraite", "employeur"],
+    chip: "CESU préfinancés",
+    keys: ["!cesu prefinance", "!cesu prefinances", "prefinance", "prefinances", "titre", "titres", "mutuelle"],
     answer: {
-      text: ["Les CESU préfinancés (offerts par certaines caisses de retraite, mutuelles ou employeurs) sont acceptés lorsque le devis ou le contrat le prévoit."],
-      actions: [{ label: "Voir les aides", href: "/offres#aides" }],
-      next: ["credit", "paiement"],
+      text: ["Si vous recevez des CESU préfinancés, ils peuvent payer tout ou partie du salaire de Céline, avec son accord. Le crédit d’impôt ne porte alors que sur la part que vous payez vous-même."],
+      actions: [MODE_EMPLOI],
+      next: ["credit", "emploi"],
     },
   },
   {
     id: "apa",
-    chip: "APA et PCH",
-    keys: ["!apa", "!pch", "mdph", "departement", "aide sociale", "conseil departemental"],
+    chip: "APA, PCH, 80 ans",
+    keys: ["!apa", "!pch", "mdph", "departement", "aide sociale", "conseil departemental", "exoneration", "exonere", "80 ans", "70 ans"],
     answer: {
-      text: ["L’APA et la PCH ne financent pas ces prestations. En revanche, Céline peut intervenir en complément des aides déjà en place."],
+      text: [
+        "À 80 ans et plus (et non plus 70 ans depuis juillet 2026), ou avec l’APA ou la PCH, une partie des cotisations patronales est exonérée : une heure revient alors à environ " +
+          `${euros(C.exonere.avantCredit)}, soit ${euros(C.exonere.apresCredit)} après crédit d’impôt.`,
+        "L’APA peut aussi payer une aide à domicile employée en direct, si le plan d’aide du Département le prévoit.",
+      ],
+      note: "Exonération automatique à 80 ans, sur demande pour l’APA ou la PCH, plafonnée chaque mois.",
+      actions: [{ label: "En savoir plus", href: "/remunerer-celine#exoneration" }],
       next: ["credit", "dependance"],
     },
   },
   {
     id: "paiement",
     chip: "Moyens de paiement",
-    keys: ["!paiement", "!payer comment", "virement", "cheque", "carte bancaire", "!espece", "!especes", "!liquide", "regler"],
+    keys: ["!paiement", "!payer comment", "virement", "cheque", "carte bancaire", "!espece", "!especes", "!liquide", "regler", "facture"],
     answer: {
-      text: ["Le paiement se fait selon ce qui est prévu au contrat : virement, chèque, ou CESU préfinancés quand c’est possible."],
-      list: ["Les paiements en espèces n’ouvrent pas droit au crédit d’impôt."],
-      actions: [{ label: "Lire les CGV", href: "/informations-legales#cgv" }],
-      next: ["credit"],
+      text: [
+        "Familles : c’est un salaire, déclaré par le CESU. Le plus simple est le service Cesu+ : l’Urssaf prélève et verse le salaire à Céline pour vous.",
+        "Structures (ateliers) : facture à 30 jours, par virement ou chèque.",
+      ],
+      actions: [MODE_EMPLOI, { label: "Conditions des ateliers", href: "/informations-legales#cgv" }],
+      next: ["credit", "emploi"],
     },
   },
   {
@@ -298,9 +324,9 @@ export const INTENTS: Intent[] = [
     chip: "Zone d’intervention",
     keys: ["!zone", "!secteur", "!commune", "communes", "ville", "villes", "venez", "deplacez", "deplacement", "frais", "kilometre", "km", "intervenez", "habite", "region", "alentours", "corbarieu", "montauban", "tarn et garonne"],
     answer: {
-      text: ["Céline part de Corbarieu. Dans ces communes, les déplacements sont compris dans le tarif :"],
+      text: ["Céline part de Corbarieu. Dans ces communes, son trajet jusqu’à chez vous n’est pas à votre charge :"],
       list: COMMUNES_ZONE,
-      note: "Au-delà : barème kilométrique de l’administration, chaque demande est étudiée au cas par cas.",
+      note: `Trajets faits pour vous pendant l’intervention (courses, rendez-vous) : ${euros(IK_EUR_PAR_KM)} / km, prévus au contrat. Au-delà de la zone : au cas par cas.`,
       actions: [{ label: "Voir la carte", href: "/a-propos#zone" }],
       next: ["rdv", "tarifs"],
       mood: "guide",
@@ -315,11 +341,11 @@ export const INTENTS: Intent[] = [
       list: [
         "Premier échange, par téléphone ou formulaire",
         "Visite d’évaluation offerte à domicile (environ 45 min)",
-        "Devis et contrat signés en ligne, puis les visites à votre rythme",
+        "Contrat de travail et déclaration CESU (on vous guide), puis les visites à votre rythme",
         "Suivi et ajustements grâce au carnet et à l’espace familles",
       ],
       actions: [{ label: "Voir les étapes", href: "/services#deroule" }, BOOK],
-      next: ["visite", "contrat"],
+      next: ["visite", "emploi"],
       mood: "guide",
     },
   },
@@ -340,7 +366,7 @@ export const INTENTS: Intent[] = [
     keys: ["!duree", "combien de temps", "minimum", "minimale", "longtemps", "frequence", "combien de fois", "regulier", "reguliere", "par semaine"],
     answer: {
       text: ["Une visite dure au moins 1 h, et au moins 2 h pour les sorties.", faq("Comment fixez-vous")],
-      next: ["tarifs", "forfaits"],
+      next: ["tarifs", "emploi"],
     },
   },
   {
@@ -369,7 +395,7 @@ export const INTENTS: Intent[] = [
     id: "inclus",
     chip: "Ce qui est compris",
     keys: ["!inclus", "compris", "comprend", "materiel", "fourni", "fournit", "apporte", "apporter"],
-    answer: { text: ["Dans toutes les formules :"], list: [...INCLUS, "Le matériel des activités, apporté par Céline"], next: ["carnet", "forfaits"] },
+    answer: { text: ["Pour chaque famille, sans supplément :"], list: [...INCLUS, "Le matériel des activités, apporté par Céline"], next: ["carnet", "tarifs"] },
   },
   {
     id: "carnet",
@@ -397,8 +423,8 @@ export const INTENTS: Intent[] = [
     keys: ["!contrat", "signer", "signature", "engagement", "resilier", "resiliation", "devis"],
     answer: {
       text: [faq("Comment se passe la signature"), "Il n’y a aucun engagement au moment de la visite d’évaluation."],
-      actions: [{ label: "Voir le contrat type", href: "/informations-legales#contrat" }],
-      next: ["annulation"],
+      actions: [MODE_EMPLOI, { label: "Contrat des ateliers", href: "/informations-legales#contrat" }],
+      next: ["annulation", "emploi"],
     },
   },
   {
@@ -407,7 +433,7 @@ export const INTENTS: Intent[] = [
     keys: ["!annuler", "!annulation", "reporter", "report", "decaler", "absent", "empeche", "malade"],
     answer: {
       text: [
-        "Prévenez dès que possible, par téléphone ou message. Le délai de prévenance est précisé dans votre contrat ou devis (par exemple 24 h ou 48 h ouvrées).",
+        "Prévenez dès que possible, par téléphone ou message. À domicile, les absences et annulations suivent votre contrat de travail et la convention collective des particuliers employeurs ; pour les ateliers, le délai est précisé au devis.",
         "Si Céline doit annuler (maladie, force majeure), elle vous propose un report au plus vite.",
       ],
       actions: [{ label: "Conditions d’annulation", href: "/informations-legales#annulation" }, TEL],
@@ -454,9 +480,13 @@ export const INTENTS: Intent[] = [
   {
     id: "legal",
     chip: "Informations légales",
-    keys: ["!cgv", "!mentions legales", "conditions generales", "legal", "siret", "nova", "!mediateur", "!mediation", "!litige", "reclamation", "plainte", "assurance", "rgpd", "donnees", "confidentialite", "confidentiel", "vie privee"],
+    keys: ["!cgv", "!mentions legales", "conditions generales", "legal", "!siret", "siren", "sap", "nova", "!mediateur", "!mediation", "!litige", "reclamation", "plainte", "assurance", "rgpd", "donnees", "confidentialite", "confidentiel", "vie privee"],
     answer: {
-      text: ["Mentions légales, conditions générales, annulation, consentement et contrat sont réunis sur une seule page. Ce qui se dit à la maison reste à la maison : les données sont traitées dans le cadre du RGPD.", "En cas de litige, vous pouvez faire appel gratuitement au médiateur de la consommation : NotreAccord Consommation (mediation-consommation.notreaccord.com)."],
+      text: [
+        "Le Sourire de Jojo, c’est Céline Meunier Ben Neji, entrepreneure individuelle (EI), SIRET 132 633 868 00014. Ce n’est pas un organisme de services à la personne : à domicile, Céline est salariée de la famille ; les ateliers pour les structures sont facturés par sa micro-entreprise.",
+        "Mentions légales, conditions des ateliers, annulation, consentement et contrat sont réunis sur une seule page. Ce qui se dit à la maison reste à la maison : les données sont traitées dans le cadre du RGPD.",
+        "Médiation de la consommation (clients particuliers) : NotreAccord Consommation (mediation-consommation.notreaccord.com).",
+      ],
       actions: [{ label: "Informations légales", href: "/informations-legales" }],
     },
   },
@@ -465,8 +495,8 @@ export const INTENTS: Intent[] = [
     chip: "Partenariats",
     keys: ["!partenaire", "!partenariat", "professionnel", "ccas", "association", "collaborer", "collaboration", "structure"],
     answer: {
-      text: ["Le réseau de partenaires locaux est en construction (santé, mairies, structures locales), pour orienter sans jamais remplacer les soins. Pour devenir partenaire, le plus simple est d’écrire via le formulaire."],
-      actions: [{ label: "Proposer un partenariat", href: "/contact?objet=partenariat#formulaire" }, { label: "En savoir plus", href: "/a-propos#partenaires" }],
+      text: ["Le réseau de partenaires locaux est en construction (santé, mairies, structures locales), pour orienter sans jamais remplacer les soins. Pour devenir partenaire, le plus simple est d’écrire via le formulaire.", "Vous êtes une structure ? Céline propose aussi des ateliers collectifs, sur devis."],
+      actions: [{ label: "Proposer un partenariat", href: "/contact?objet=partenariat#formulaire" }, { label: "Les ateliers", href: "/offres#ateliers" }],
     },
   },
   {
@@ -502,51 +532,43 @@ export const AU_REVOIR: Answer = { text: ["Au revoir, et belle journée ! Je res
 export const PAGE_HINTS: Record<string, { text: string; next: string[] }> = {
   "/": { text: "Je connais le site par cœur. Je peux vous renseigner, calculer un prix ou demander une visite pour vous.", next: ["rdv", "tarifs", "activites", "zone", "credit", "espace"] },
   "/services": { text: "Vous regardez les activités : je peux vous détailler un pôle ou vous dire ce qui est compris.", next: ["compagnie", "sorties", "repit", "rdv"] },
-  "/offres": { text: "Une question de prix ? Dites-moi un nombre d’heures, par exemple « 3 h par semaine », et je calcule.", next: ["forfaits", "credit", "cesu", "rdv"] },
+  "/offres": { text: "Une question de prix ? Dites-moi un nombre d’heures, par exemple « 3 h par semaine », et je calcule.", next: ["emploi", "credit", "apa", "ateliers"] },
+  "/remunerer-celine": { text: "Une question sur le CESU, le contrat ou l’avance immédiate ? Demandez-moi.", next: ["emploi", "credit", "apa", "rdv"] },
   "/a-propos": { text: "Envie d’en savoir plus sur Céline ou sur la zone ? Demandez-moi.", next: ["celine", "role", "zone", "rdv"] },
   "/contact": { text: "Je peux remplir la demande avec vous, ici, en quelques questions.", next: ["rdv", "contact", "zone"] },
   "/informations-legales": { text: "Je peux vous résumer un point : annulation, contrat, paiement…", next: ["annulation", "contrat", "paiement", "legal"] },
 };
 
-/** Calcul de prix à partir d'un nombre d'heures (même base que le simulateur) */
+/** Calcul du coût mensuel à partir d'un nombre d'heures (même base que le simulateur) */
 export function priceFor(hours: number, per: "seance" | "semaine" | "mois"): Answer {
-  const seance = FORFAITS_ACTIVITES.find((f) => f.heures === hours);
+  const actions: ChatAction[] = [{ label: "Simuler sur la page Tarifs", href: "/offres#simulateur" }, BOOK];
   if (per === "seance") {
-    const ttc = seance ? seance.brutEur : hours * H;
     return {
-      text: [`Pour une visite de ${hours} h :`],
-      prices: [{ label: `${hours} h d’accompagnement`, ttc, unit: "TTC", net: net(ttc), netUnit: "après crédit d’impôt*" }],
+      text: [`Pour une visite de ${hours} h, salaire et cotisations compris :`],
+      prices: [
+        { label: "Moins de 80 ans", ttc: Math.round(hours * C.standard.avantCredit * 100) / 100, unit: "", net: Math.round(hours * C.standard.apresCredit * 100) / 100, netUnit: "après crédit d’impôt*" },
+        { label: "80 ans et plus, APA ou PCH", ttc: Math.round(hours * C.exonere.avantCredit * 100) / 100, unit: "", net: Math.round(hours * C.exonere.apresCredit * 100) / 100, netUnit: "après crédit d’impôt*" },
+      ],
       note: CREDIT_NOTE,
-      actions: [{ label: "Simuler sur la page Tarifs", href: "/offres#simulateur" }, BOOK],
-      next: ["forfaits", "credit"],
+      actions,
+      next: ["emploi", "credit"],
       mood: "guide",
     };
   }
   const monthHours = per === "semaine" ? hours * 4 : hours;
-  // Par semaine : une visite de cette durée, 4 fois dans le mois (prix dégressif des visites de 2 h et 3 h)
-  const ttc = per === "semaine" && seance ? seance.brutEur * 4 : monthHours * H;
-  const prices: PriceLine[] = [
-    {
-      label: per === "semaine" ? `4 visites de ${hours} h par mois` : `${monthHours} h par mois, à l’heure`,
-      ttc,
-      unit: "TTC / mois",
-      net: net(ttc),
-      netUnit: "après crédit d’impôt*",
-    },
-  ];
-  const text = [per === "semaine" ? `${hours} h par semaine, c’est environ ${monthHours} h par mois (4 semaines) :` : `Pour ${hours} h par mois :`];
-  if (monthHours === FORFAIT_MENSUEL.heures) {
-    prices.push({ label: `Forfait mensuel · ${FORFAIT_MENSUEL.heures} h`, ttc: FORFAIT_MENSUEL.brutEur, unit: "TTC / mois", net: net(FORFAIT_MENSUEL.brutEur), netUnit: "après crédit d’impôt*" });
-    text.push("Bonne nouvelle : c’est exactement le forfait mensuel, plus avantageux.");
-  } else if (monthHours > FORFAIT_MENSUEL.heures) {
-    text.push(`À partir de ${FORFAIT_MENSUEL.heures} h par mois, le forfait mensuel ou un sur-mesure peut être plus avantageux : Céline vous fera un devis.`);
-  }
+  const a = coutMensuel(monthHours, "standard");
+  const b = coutMensuel(monthHours, "exonere");
+  const text = [per === "semaine" ? `${hours} h par semaine, c’est environ ${monthHours} h par mois (4 semaines). Salaire et cotisations compris :` : `Pour ${hours} h par mois, salaire et cotisations compris :`];
+  if (per === "semaine" && hours > 3) text.push("Au-delà de 3 h par semaine, un contrat de travail écrit est obligatoire : on le prépare ensemble.");
   return {
     text,
-    prices,
+    prices: [
+      { label: "Moins de 80 ans", ttc: a.avantCredit, unit: "/ mois", net: a.apresCredit, netUnit: "/ mois après crédit d’impôt*" },
+      { label: "80 ans et plus, APA ou PCH", ttc: b.avantCredit, unit: "/ mois", net: b.apresCredit, netUnit: "/ mois après crédit d’impôt*" },
+    ],
     note: CREDIT_NOTE,
-    actions: [{ label: "Simuler sur la page Tarifs", href: "/offres#simulateur" }, BOOK],
-    next: ["forfaits", "credit"],
+    actions,
+    next: ["emploi", "credit"],
     mood: "guide",
   };
 }

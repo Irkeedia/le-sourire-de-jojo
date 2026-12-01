@@ -19,6 +19,7 @@ export const SITEMAP_ROUTES: { path: string; changefreq: string; priority: numbe
   { path: "/", changefreq: "weekly", priority: 1 },
   { path: "/services", changefreq: "monthly", priority: 0.9 },
   { path: "/offres", changefreq: "monthly", priority: 0.9 },
+  { path: "/remunerer-celine", changefreq: "monthly", priority: 0.85 },
   { path: "/a-propos", changefreq: "monthly", priority: 0.85 },
   { path: "/contact", changefreq: "monthly", priority: 0.9 },
   { path: "/informations-legales", changefreq: "yearly", priority: 0.6 },
@@ -40,7 +41,7 @@ export const HOME_FAQ = [
   {
     question: "Quelles aides pour financer l’accompagnement ?",
     answer:
-      "Le crédit d’impôt de 50 % s’applique automatiquement aux prestations SAP éligibles (Avance immédiate possible : vous ne payez que la moitié). Les CESU préfinancés sont acceptés. L’APA et la PCH ne financent pas ces prestations, qui peuvent venir en complément des aides déjà en place.",
+      "À domicile, vous employez Céline directement et la déclarez par le CESU : vous gardez le crédit d’impôt de 50 %, avec l’avance immédiate possible (l’Urssaf ne prélève que la moitié). À 80 ans et plus, ou avec l’APA ou la PCH, une partie des cotisations est exonérée, et l’APA peut financer l’emploi direct si le plan d’aide le prévoit. Les CESU préfinancés peuvent aussi payer le salaire.",
   },
   {
     question: "Comment fixez-vous les durées et la fréquence ?",
@@ -59,12 +60,12 @@ export const MORE_FAQ = [
   {
     question: "Intervenez-vous auprès des personnes dépendantes ?",
     answer:
-      "Non : en simple déclaration de service à la personne, l’accompagnement s’adresse aux seniors autonomes, aux personnes temporairement immobilisées et aux parents solos. Pour une personne dépendante, nous orientons vers les structures agréées.",
+      "L’accompagnement s’adresse surtout aux seniors autonomes, aux personnes temporairement immobilisées et aux parents solos. Céline ne fait ni soins, ni aide à la toilette : si la personne en a besoin, nous orientons vers les professionnels compétents. Pour une personne qui reçoit l’APA, un accompagnement de compagnie en emploi direct est possible si le plan d’aide le prévoit : on en parle lors de la visite.",
   },
   {
     question: "Comment se passe la signature du contrat ?",
     answer:
-      "Après la visite d’évaluation, vous recevez un lien vers le contrat : vous le relisez, le signez au doigt, au stylet ou à la souris, puis vous l’imprimez ou l’enregistrez en PDF.",
+      "À domicile, Céline est votre salariée : après la visite d’évaluation, on prépare ensemble le contrat de travail (obligatoire au-delà de 3 h par semaine, ou au-delà de 4 semaines de suite), selon la convention collective des particuliers employeurs. Pour les ateliers des structures, un contrat d’atelier se signe en ligne, au doigt, au stylet ou à la souris.",
   },
 ] as const;
 

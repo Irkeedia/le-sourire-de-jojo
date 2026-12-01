@@ -70,15 +70,15 @@ export const POLES: Pole[] = [
   },
 ];
 
-/** Ce qui est compris dans toutes les formules. */
+/** Ce que chaque famille reçoit, sans supplément (le carnet est un outil de liaison inclus, jamais vendu). */
 export const INCLUS = [
   "Une visite d’évaluation offerte à domicile (environ 45 minutes)",
   "Le carnet des sourires, rempli à chaque visite",
   "L’espace familles en ligne, pour suivre les visites à distance",
-  "Les déplacements dans la zone d’intervention",
+  "Aucun frais de trajet pour venir chez vous dans la zone d’intervention",
 ];
 
-/** Ce que Céline ne fait pas (business plan v3, « Le public »). */
+/** Ce que Céline ne fait pas. */
 export const EXCLUSIONS = [
   "Aucun soin ni acte médical",
   "Pas d’aide à la toilette",

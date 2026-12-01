@@ -1,18 +1,21 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import {
-  FORFAIT_MENSUEL,
-  FORFAITS_ACTIVITES,
-  PACK_DECOUVERTE,
-  TARIF_HORAIRE_BRUT_EUR as H,
-  TARIF_HORAIRE_NET_EUR as HN,
-  tarifNetApresCredit as net,
+  ATELIER,
+  COUT_EMPLOYEUR_HORAIRE as C,
+  IK_EUR_PAR_KM,
+  MENTION_TVA,
+  SALAIRE_BRUT_HORAIRE_EUR,
+  SALAIRE_NET_HORAIRE_EUR as S,
+  coutMensuel,
+  euros,
 } from "@/lib/tarif";
 
 const title = "Tarifs & aides — Le Sourire de Jojo";
 const description =
-  "38 € TTC de l’heure, forfaits, crédit d’impôt de 50 % sous conditions, Avance immédiate URSSAF et CESU préfinancés — Corbarieu, Montauban et alentours.";
-const HM = FORFAIT_MENSUEL.brutEur / FORFAIT_MENSUEL.heures;
+  "Familles : Céline est votre salariée en CESU, 17 € net de l’heure, soit 14,89 € de coût réel après crédit d’impôt. Structures : ateliers collectifs à 80 € la séance. Corbarieu, Montauban et alentours.";
+
+const exemple = coutMensuel(8);
 ---
 
 <BaseLayout title={title} description={description} breadcrumb={[{ href: "/", label: "Accueil" }, { label: "Tarifs & aides" }]}>
@@ -22,87 +25,63 @@ const HM = FORFAIT_MENSUEL.brutEur / FORFAIT_MENSUEL.heures;
         <nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="/">Accueil</a><span aria-hidden="true">/</span><span aria-current="page">Tarifs &amp; aides</span></nav>
         <div class="split split--7-5" style="align-items: end">
           <div class="stack">
-            <span class="eyebrow">Tarifs &amp; forfaits</span>
+            <span class="eyebrow">Tarifs &amp; aides</span>
             <h1 class="display" id="page-title">Des tarifs <em>clairs</em>, et la moitié remboursée</h1>
           </div>
-          <p class="lead">Une seule base horaire : {H} € TTC. Les déplacements dans la zone d’intervention sont compris. Le crédit d’impôt de 50 % s’applique sous conditions.</p>
+          <p class="lead">À domicile, vous employez directement Céline et la déclarez par le CESU : vous gardez le crédit d’impôt de 50 %. Pour les structures, Céline propose des ateliers collectifs à la séance.</p>
         </div>
       </div>
     </section>
 
     <section class="section" id="formules" aria-labelledby="formules-title" style="scroll-margin-top: 80px">
       <div class="wrap">
-        <div class="section-head">
-          <span class="eyebrow"><span class="eyebrow__num">01</span>Formules</span>
-          <h2 class="h2" id="formules-title">Choisissez <em>votre rythme</em></h2>
+        <div class="section-head section-head--row">
+          <div class="stack">
+            <span class="eyebrow"><span class="eyebrow__num">01</span>Familles · à domicile</span>
+            <h2 class="h2" id="formules-title">Céline devient <em>votre salariée</em></h2>
+          </div>
+          <p class="muted small" style="max-width: 44ch">Vous êtes « particulier employeur » : vous déclarez les heures sur le site du CESU, l’Urssaf calcule les cotisations. Pas de facture, pas d’intermédiaire.</p>
         </div>
-        <div class="plans">
+        <div class="plans plans--3">
           <article class="plan reveal">
-            <div class="stack"><h3 class="h3">Pack découverte</h3><p class="muted small">Accroche douce avant un engagement plus long.</p></div>
-            <div class="price"><span class="price__label">Forfait {PACK_DECOUVERTE.heures} heures</span><span class="price__main"><span class="price__amount">{PACK_DECOUVERTE.brutEur}&nbsp;€</span><span class="price__unit">TTC</span></span><p class="price__note">Soit <strong>{net(PACK_DECOUVERTE.brutEur)} €</strong> après crédit d’impôt, sous conditions*.</p></div>
-            <ul class="checklist"><li>Une ou plusieurs séances pour faire connaissance</li><li>Repérage des envies et du rythme</li><li>Sans engagement sur la suite</li></ul>
-            <a class="btn btn--secondary" href="/contact?pack=decouverte#formulaire">Choisir</a>
+            <div class="stack"><h3 class="h3">Le salaire de Céline</h3><p class="muted small">Ce que Céline reçoit pour chaque heure.</p></div>
+            <div class="price"><span class="price__label">Salaire horaire</span><span class="price__main"><span class="price__amount">{S}&nbsp;€</span><span class="price__unit">net / heure</span></span><p class="price__note">Congés payés inclus, soit environ {euros(SALAIRE_BRUT_HORAIRE_EUR)} brut.</p></div>
+            <ul class="checklist"><li>Déclaré chaque mois par le CESU</li><li>Au-dessus du minimum de la convention collective</li></ul>
+            <a class="btn btn--secondary" href="/remunerer-celine">Comment ça marche</a>
           </article>
           <article class="plan plan--featured reveal">
-            <span class="plan__ribbon">Recommandé</span>
-            <div class="stack"><h3 class="h3">Forfait mensuel</h3><p class="muted small">Des créneaux réguliers pour ancrer le lien.</p></div>
-            <div class="price"><span class="price__label">Exemple : {FORFAIT_MENSUEL.heures} h / mois</span><span class="price__main"><span class="price__amount">{FORFAIT_MENSUEL.brutEur}&nbsp;€</span><span class="price__unit">TTC / mois</span></span><p class="price__note">Soit <strong>{net(FORFAIT_MENSUEL.brutEur)} € / mois</strong> après crédit d’impôt, sous conditions*.</p></div>
-            <ul class="checklist"><li>{HM} € TTC l’heure au lieu de {H} €</li><li>Planning prévisible</li><li>Continuité du carnet de sourires</li></ul>
-            <a class="btn btn--light" href="/contact?pack=mensuel#formulaire">Choisir</a>
+            <span class="plan__ribbon">Cas le plus courant</span>
+            <div class="stack"><h3 class="h3">Moins de 80 ans</h3><p class="muted small">Coût réel d’une heure pour la famille.</p></div>
+            <div class="price"><span class="price__label">Salaire + cotisations</span><span class="price__main"><span class="price__amount">{euros(C.standard.avantCredit)}</span><span class="price__unit">/ heure</span></span><p class="price__note">Soit <strong>{euros(C.standard.apresCredit)} / h</strong> après crédit d’impôt de 50 %, sous conditions*.</p></div>
+            <ul class="checklist"><li>Déduction forfaitaire de 2 € / h déjà comptée</li><li>Avance immédiate possible : vous ne payez que la moitié</li></ul>
+            <a class="btn btn--light" href="/contact?pack=regulier#formulaire">Demander la visite offerte</a>
           </article>
           <article class="plan reveal">
-            <div class="stack"><h3 class="h3">Ponctuel</h3><p class="muted small">À la demande, selon vos besoins du moment.</p></div>
-            <div class="price"><span class="price__label">À l’heure</span><span class="price__main"><span class="price__amount">{H}&nbsp;€</span><span class="price__unit">TTC / h</span></span><p class="price__note">Soit <strong>{HN} € / h</strong> après crédit d’impôt, sous conditions*.</p></div>
-            <ul class="checklist"><li>Sortie, lecture, démarche, jeu</li><li>En complément des aidants</li></ul>
-            <a class="btn btn--secondary" href="/contact?pack=ponctuel#formulaire">Choisir</a>
-          </article>
-          <article class="plan reveal">
-            <div class="stack"><h3 class="h3">Sur-mesure</h3><p class="muted small">Un parcours adapté à votre situation.</p></div>
-            <div class="price"><span class="price__label">Devis après entretien</span><span class="price__main"><span class="price__amount" style="font-size: 2rem">Sur devis</span></span><p class="price__note">Même base horaire : <strong>{H} € TTC / h</strong>. Devis gratuit.</p></div>
-            <ul class="checklist"><li>Situations atypiques</li><li>Besoins multiples à composer</li></ul>
-            <a class="btn btn--secondary" href="/contact?pack=sur_mesure#formulaire">Demander un devis</a>
+            <div class="stack"><h3 class="h3">80 ans et plus, APA ou PCH</h3><p class="muted small">Exonération partielle de cotisations patronales.</p></div>
+            <div class="price"><span class="price__label">Salaire + cotisations</span><span class="price__main"><span class="price__amount">{euros(C.exonere.avantCredit)}</span><span class="price__unit">/ heure</span></span><p class="price__note">Soit <strong>{euros(C.exonere.apresCredit)} / h</strong> après crédit d’impôt de 50 %, sous conditions*.</p></div>
+            <ul class="checklist"><li>Automatique à partir de 80 ans</li><li>Sur demande pour l’APA ou la PCH</li></ul>
+            <a class="btn btn--secondary" href="/remunerer-celine#exoneration">En savoir plus</a>
           </article>
         </div>
 
         <div class="card card--muted reveal" style="margin-top: 24px; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 28px">
-          <strong class="h4">Inclus dans toutes les formules</strong>
+          <strong class="h4">Pour chaque famille</strong>
           <ul class="checklist small" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); flex: 1">
-            <li>Visite d’évaluation offerte (≈ 45 min)</li><li>Carnet des sourires, rempli à chaque visite</li><li>Espace familles en ligne</li><li>Déplacements dans la zone</li>
+            <li>Visite d’évaluation offerte (≈ 45 min)</li><li>Carnet des sourires, inclus</li><li>Espace familles en ligne</li><li>Pas de frais pour venir chez vous dans la zone</li>
           </ul>
         </div>
+        <p class="footnote" style="margin-top: 16px">Trajets faits pour vous pendant l’intervention (courses, rendez-vous) : indemnités kilométriques de {euros(IK_EUR_PAR_KM)} / km, prévues au contrat de travail. <a class="link" href="/remunerer-celine">Le mode d’emploi complet →</a></p>
       </div>
     </section>
 
-    <section class="section section--white rule-y" id="grille" aria-labelledby="grille-title" style="scroll-margin-top: 80px">
-      <div class="wrap">
-        <div class="section-head section-head--row">
-          <div class="stack">
-            <span class="eyebrow"><span class="eyebrow__num">02</span>Grille par pôle</span>
-            <h2 class="h2" id="grille-title">Plus la visite est longue, <em>plus l’heure est douce</em></h2>
-          </div>
-          <p class="muted small" style="max-width: 40ch">Les sorties durent au moins 2 heures. Prix TTC, déplacements compris dans la zone.</p>
-        </div>
-        <div class="table-wrap reveal">
-          <table class="table">
-            <thead><tr><th scope="col">Pôle d’activité</th><th scope="col">Durée</th><th scope="col" class="num">Prix TTC</th><th scope="col" class="num">Après crédit d’impôt*</th></tr></thead>
-            <tbody>
-              {FORFAITS_ACTIVITES.map((f) => (
-                <tr><td>{f.label}</td><td>{f.duree}</td><td class="num ttc">{f.brutEur} €</td><td class="num net">{net(f.brutEur)} €</td></tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="simulateur" aria-labelledby="sim-title" style="scroll-margin-top: 80px">
+    <section class="section section--white rule-y" id="simulateur" aria-labelledby="sim-title" style="scroll-margin-top: 80px">
       <div class="wrap">
         <div class="section-head">
-          <span class="eyebrow"><span class="eyebrow__num">03</span>Simulateur</span>
+          <span class="eyebrow"><span class="eyebrow__num">02</span>Simulateur</span>
           <h2 class="h2" id="sim-title">Estimez <em>votre budget</em> mensuel</h2>
-          <p class="lead">Une estimation indicative, sur la base horaire de {H} € TTC. Le devis précis est établi après la visite d’évaluation.</p>
+          <p class="lead">Une estimation indicative du coût réel, salaire et cotisations compris. Le montant exact est calculé chaque mois par l’Urssaf service Cesu.</p>
         </div>
-        <div class="sim reveal" data-sim data-rate={H}>
+        <div class="sim reveal" data-sim data-cost-standard={C.standard.avantCredit} data-cost-exonere={C.exonere.avantCredit} data-net={S}>
           <div class="sim__form">
             <div class="range">
               <div class="range__head"><label for="sim-h">Durée de chaque visite</label><output data-sim-hours-out>2 h</output></div>
@@ -118,14 +97,51 @@ const HM = FORFAIT_MENSUEL.brutEur / FORFAIT_MENSUEL.heures;
                 <button type="button" data-freq="8" aria-pressed="false">2 / semaine</button>
               </div>
             </div>
-            <div class="sim__line"><span class="muted">Prix d’une visite</span><strong data-sim-ttc>76 €</strong></div>
+            <div class="field">
+              <span class="field__label small" style="font-weight: 600">La personne accompagnée</span>
+              <div class="seg" role="group" aria-label="Situation de l’employeur">
+                <button type="button" data-profil="standard" aria-pressed="true">Moins de 80 ans</button>
+                <button type="button" data-profil="exonere" aria-pressed="false">80 ans et plus, APA ou PCH</button>
+              </div>
+            </div>
+            <div class="sim__line"><span class="muted">Salaire net versé à Céline</span><strong data-sim-salaire>136 €</strong></div>
           </div>
           <div class="sim__result" aria-live="polite">
-            <span class="price__label">Budget mensuel estimé</span>
-            <div><span class="sim__total" data-sim-month>304 €</span> <span class="muted small">TTC / mois</span></div>
-            <p class="price__note" style="font-size: var(--fs-sm)">Soit <strong data-sim-net>152 €</strong> / mois après crédit d’impôt de 50 %, sous conditions*.</p>
-            <a class="btn btn--primary" href="/contact#formulaire" style="justify-self: start">Recevoir un devis gratuit</a>
+            <span class="price__label">Coût mensuel estimé (salaire + cotisations)</span>
+            <div><span class="sim__total" data-sim-month>238 €</span> <span class="muted small">/ mois</span></div>
+            <p class="price__note" style="font-size: var(--fs-sm)">Soit <strong data-sim-net>119 €</strong> / mois après crédit d’impôt de 50 %, sous conditions*.</p>
+            <a class="btn btn--primary" href="/contact?pack=regulier#formulaire" style="justify-self: start">Demander la visite offerte</a>
           </div>
+        </div>
+        <p class="footnote" style="margin-top: 16px">Calcul sur 4 semaines par mois. L’exonération des 80 ans et plus, de l’APA et de la PCH est plafonnée chaque mois par l’Urssaf : au-delà du plafond, le coût horaire remonte un peu.</p>
+      </div>
+    </section>
+
+    <section class="section" id="ateliers" aria-labelledby="ateliers-title" style="scroll-margin-top: 80px">
+      <div class="wrap split" style="align-items: start">
+        <div class="stack reveal">
+          <span class="eyebrow"><span class="eyebrow__num">03</span>Structures · ateliers collectifs</span>
+          <h2 class="h2" id="ateliers-title">Des ateliers pour <em>vos résidents</em></h2>
+          <p class="lead">EHPAD, résidences autonomie, CCAS, associations, clubs : Céline anime des ateliers de lien social, de mémoire et de créativité, avec le matériel fourni.</p>
+          <ul class="checklist" style="margin-top: 16px">
+            <li>Séance de {ATELIER.duree}, {ATELIER.participants}</li>
+            <li>Déplacement compris jusqu’à {ATELIER.kmInclusAllerRetour} km aller-retour autour de Corbarieu ; au-delà, {euros(IK_EUR_PAR_KM)} / km</li>
+            <li>Devis, bon de commande et facture ; paiement à {ATELIER.delaiPaiementJours} jours, acompte de {ATELIER.acomptePct} % possible</li>
+          </ul>
+          <div class="btn-row" style="margin-top: 20px">
+            <a class="btn btn--primary" href="/contact?pack=ateliers&objet=ateliers#formulaire">Demander un devis</a>
+            <a class="link" href="/informations-legales#cgv">Conditions générales des ateliers →</a>
+          </div>
+        </div>
+        <div class="plans reveal" style="grid-template-columns: 1fr">
+          <article class="plan plan--featured">
+            <div class="stack"><h3 class="h3">Atelier collectif</h3><p class="muted small">Une séance, matériel fourni.</p></div>
+            <div class="price"><span class="price__label">Prix par séance</span><span class="price__main"><span class="price__amount">{ATELIER.prixEur}&nbsp;€</span><span class="price__unit">net</span></span><p class="price__note">{MENTION_TVA}.</p></div>
+          </article>
+          <article class="plan">
+            <div class="stack"><h3 class="h3">Cycle de {ATELIER.cycleSeances} séances</h3><p class="muted small">Pour installer un rendez-vous régulier.</p></div>
+            <div class="price"><span class="price__label">Exemple</span><span class="price__main"><span class="price__amount">{ATELIER.cyclePrixEur}&nbsp;€</span><span class="price__unit">net</span></span><p class="price__note">{ATELIER.cycleSeances} × {ATELIER.prixEur} €, {MENTION_TVA}.</p></div>
+          </article>
         </div>
       </div>
     </section>
@@ -134,15 +150,15 @@ const HM = FORFAIT_MENSUEL.brutEur / FORFAIT_MENSUEL.heures;
       <div class="wrap">
         <div class="section-head">
           <span class="eyebrow"><span class="eyebrow__num">04</span>Aides &amp; financement</span>
-          <h2 class="h2" id="aides-title">Trois façons d’<em>alléger la facture</em></h2>
+          <h2 class="h2" id="aides-title">Ce qui <em>allège la note</em> des familles</h2>
         </div>
         <div class="grid grid-3">
-          <article class="card reveal"><span class="card__icon card__icon--sauge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 15l8-8M8.5 8.5h.01M15.5 15.5h.01"/></svg></span><h3 class="h3">Crédit d’impôt de 50 %</h3><p class="muted small">La moitié des sommes versées vous est remboursée par l’État, dans la limite des plafonds en vigueur, que vous soyez imposable ou non.</p></article>
-          <article class="card reveal"><span class="card__icon card__icon--bleu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><h3 class="h3">L’Avance immédiate URSSAF</h3><p class="muted small">Vous ne payez que la moitié de la facture : l’URSSAF verse directement l’autre moitié. Plus besoin d’attendre l’année suivante.</p></article>
-          <article class="card reveal"><span class="card__icon card__icon--jaune"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span><h3 class="h3">Les CESU préfinancés</h3><p class="muted small">Offerts par certaines caisses de retraite, mutuelles ou employeurs : acceptés lorsque le devis ou le contrat le prévoit.</p></article>
+          <article class="card reveal"><span class="card__icon card__icon--sauge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 15l8-8M8.5 8.5h.01M15.5 15.5h.01"/></svg></span><h3 class="h3">Crédit d’impôt de 50 %</h3><p class="muted small">La moitié du salaire et des cotisations vous revient, que vous soyez imposable ou non, dans la limite des plafonds en vigueur. Il vaut aussi en emploi direct.</p></article>
+          <article class="card reveal"><span class="card__icon card__icon--bleu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><h3 class="h3">L’avance immédiate</h3><p class="muted small">Avec le service Cesu+, activez l’avance immédiate du crédit d’impôt (avec l’accord de Céline) : l’Urssaf ne prélève que la moitié, chaque mois. Plus besoin d’attendre l’année suivante.</p></article>
+          <article class="card reveal"><span class="card__icon card__icon--jaune"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h3 class="h3">APA et exonérations</h3><p class="muted small">L’APA peut payer une aide à domicile employée en direct, si le plan d’aide du Département le prévoit. À 80 ans et plus, ou avec l’APA ou la PCH, une partie des cotisations patronales est exonérée.</p></article>
         </div>
-        <div class="notice reveal" style="margin-top: 24px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>L’APA et la PCH ne financent pas ces prestations, mais Céline peut intervenir en complément des aides déjà en place.</span></div>
-        <p class="footnote" style="margin-top: 20px">* Crédit d’impôt prévu à l’article 199 sexdecies du CGI : payé par la personne aidée, hors espèces. Pour les sorties, il est limité aux heures passées au domicile sur l’année. La rédaction d’une biographie n’y ouvre pas droit. Montants indicatifs, précisés au devis.</p>
+        <div class="notice reveal" style="margin-top: 24px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Vous recevez des CESU préfinancés ? Ils peuvent servir à payer tout ou partie du salaire de Céline, avec son accord. <a class="link" href="/remunerer-celine">Toutes les étapes →</a></span></div>
+        <p class="footnote" style="margin-top: 20px">* Crédit d’impôt pour l’emploi d’un salarié à domicile (art. 199 sexdecies du CGI), calculé sur le salaire et les cotisations, déduction faite des aides reçues (APA, CESU préfinancés…), dans la limite des plafonds annuels. Les sorties n’y ouvrent droit que dans le cadre d’un accompagnement qui comprend aussi des heures au domicile. Exemple : 8 h par mois coûtent environ {exemple.avantCredit} €, soit {exemple.apresCredit} € après crédit d’impôt. Montants indicatifs.</p>
       </div>
     </section>
 </BaseLayout>

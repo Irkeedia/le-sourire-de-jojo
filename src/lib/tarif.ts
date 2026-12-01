@@ -1,52 +1,74 @@
-/** Tarif horaire brut SAP indicatif (€/h), confirmé dans le business plan v3. */
-export const TARIF_HORAIRE_BRUT_EUR = 38;
+/**
+ * Chiffres du modèle économique après le refus de la déclaration SAP (DDETS 82).
+ * Source unique : fiche de faits v6 du business plan (01/12/2026). Ne rien changer ici sans la mettre à jour.
+ *
+ * 1. Accompagnement à domicile = emploi direct : la famille devient particulier employeur et déclare
+ *    Céline par CESU. Pas de facture, pas de devis, pas de numéro SAP pour ces heures.
+ * 2. Ateliers collectifs = micro-entreprise : vendus aux structures (devis, bon de commande, facture).
+ */
 
-/** Taux crédit d’impôt SAP (50 %). */
-export const CREDIT_IMPOT_SAP_TAUX = 0.5;
+/** Salaire demandé : 17 € net de l'heure, congés payés (10 %) inclus. */
+export const SALAIRE_NET_HORAIRE_EUR = 17;
+/** Équivalent brut indicatif (environ). */
+export const SALAIRE_BRUT_HORAIRE_EUR = 21.77;
+
+/** Taux du crédit d'impôt pour l'emploi d'un salarié à domicile (art. 199 sexdecies du CGI). */
+export const CREDIT_IMPOT_TAUX = 0.5;
+
+export type ProfilEmployeur = "standard" | "exonere";
 
 /**
- * Coût après crédit d’impôt de 50 % (19 €). À afficher détaché du prix et toujours en plus petit que lui
- * (arrêté du 17 mars 2015, art. 5) : le prix TTC (38 €) reste l’information principale.
+ * Coût réel pour la famille, par heure, salaire + cotisations.
+ * - standard : moins de 80 ans, après la déduction forfaitaire de 2 €/h ;
+ * - exonere : 80 ans et plus, ou bénéficiaire de l'APA ou de la PCH (exonération partielle de cotisations patronales,
+ *   plafonnée chaque mois par l'Urssaf).
  */
-export const TARIF_HORAIRE_NET_EUR = TARIF_HORAIRE_BRUT_EUR * (1 - CREDIT_IMPOT_SAP_TAUX);
-
-/** Forfaits du business plan (version 3, novembre 2026) : volumes et prix TTC fixés par Céline. */
-export const FORFAIT_MENSUEL = { heures: 8, brutEur: 280 } as const;
-export const PACK_DECOUVERTE = { heures: 3, brutEur: 108 } as const;
-
-export type ForfaitActivite = {
-  label: string;
-  duree: string;
-  heures: number;
-  brutEur: number;
+export const COUT_EMPLOYEUR_HORAIRE: Record<ProfilEmployeur, { avantCredit: number; apresCredit: number }> = {
+  standard: { avantCredit: 29.79, apresCredit: 14.89 },
+  exonere: { avantCredit: 25.49, apresCredit: 12.74 },
 };
 
-/**
- * Prix par pôle d'activité (business plan v3) : 38 € l'heure, 74 € les 2 h (37 €/h),
- * 108 € les 3 h (36 €/h). Les sorties durent au moins 2 h.
- */
-export const FORFAITS_ACTIVITES: ForfaitActivite[] = [
-  { label: "Compagnie & lien social", duree: "1 h", heures: 1, brutEur: 38 },
-  { label: "Compagnie & lien social", duree: "2 h", heures: 2, brutEur: 74 },
-  { label: "Mobilité & vie sociale (sorties)", duree: "2 h", heures: 2, brutEur: 74 },
-  { label: "Mobilité & vie sociale (sorties)", duree: "3 h", heures: 3, brutEur: 108 },
-  { label: "Répit & vie pratique", duree: "1 h", heures: 1, brutEur: 38 },
-  { label: "Répit & vie pratique", duree: "2 h", heures: 2, brutEur: 74 },
-];
+/** Âge à partir duquel l'exonération est automatique (80 ans depuis juillet 2026, plus 70 ans). */
+export const AGE_EXONERATION = 80;
 
-export function tarifNetApresCredit(brutEur: number): number {
-  return Math.round(brutEur * (1 - CREDIT_IMPOT_SAP_TAUX));
+/** Indemnités kilométriques pour les trajets faits pour l'employeur (courses, rendez-vous), à écrire au contrat. */
+export const IK_EUR_PAR_KM = 0.4;
+
+/** Convention collective des particuliers employeurs et de l'emploi à domicile. */
+export const IDCC = "3239";
+
+/** Ateliers collectifs pour les structures (micro-entreprise). */
+export const ATELIER = {
+  prixEur: 80,
+  duree: "1 h à 1 h 30",
+  participants: "6 à 12 participants",
+  kmInclusAllerRetour: 25,
+  cycleSeances: 8,
+  cyclePrixEur: 640,
+  acomptePct: 30,
+  delaiPaiementJours: 30,
+} as const;
+
+export const MENTION_TVA = "TVA non applicable, art. 293 B du CGI";
+
+/** « 14,89 € », « 17 € », « 640 € » */
+export function euros(montant: number): string {
+  const entier = Number.isInteger(montant);
+  return (
+    new Intl.NumberFormat("fr-FR", {
+      minimumFractionDigits: entier ? 0 : 2,
+      maximumFractionDigits: 2,
+    }).format(montant) + " €"
+  );
 }
 
-export function formatEuros(montant: number): string {
-  return `${montant} €`;
-}
-
-export function forfaitTableRows(): string[][] {
-  return FORFAITS_ACTIVITES.map((f) => [
-    f.label,
-    f.duree,
-    formatEuros(f.brutEur),
-    formatEuros(tarifNetApresCredit(f.brutEur)),
-  ]);
+/** Coût mensuel pour un nombre d'heures, avant et après crédit d'impôt (arrondi à l'euro). */
+export function coutMensuel(heuresParMois: number, profil: ProfilEmployeur = "standard") {
+  const c = COUT_EMPLOYEUR_HORAIRE[profil];
+  return {
+    heures: heuresParMois,
+    salaireNet: Math.round(heuresParMois * SALAIRE_NET_HORAIRE_EUR),
+    avantCredit: Math.round(heuresParMois * c.avantCredit),
+    apresCredit: Math.round(heuresParMois * c.apresCredit),
+  };
 }

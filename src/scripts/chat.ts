@@ -22,6 +22,10 @@ import {
 /* 1. Compréhension du texte                                              */
 /* ===================================================================== */
 
+/** « 14,89 € », « 80 € » */
+const eur = (n: number) =>
+  new Intl.NumberFormat("fr-FR", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }).format(n) + "\u00a0€";
+
 const norm = (t: string) =>
   t
     .toLowerCase()
@@ -309,9 +313,9 @@ function renderAnswer(a: Answer, kind?: "summary" | "done") {
       const line = el("div", "jojo-price");
       line.appendChild(el("span", "jojo-price__label", p.label));
       const main = el("span", "jojo-price__main");
-      main.append(el("strong", "jojo-price__ttc", `${p.ttc} €`), el("span", "jojo-price__unit", p.unit));
+      main.append(el("strong", "jojo-price__ttc", eur(p.ttc)), el("span", "jojo-price__unit", p.unit));
       line.appendChild(main);
-      if (p.net != null) line.appendChild(el("span", "jojo-price__net", `Soit ${p.net} € ${p.netUnit ?? ""}`.trim()));
+      if (p.net != null) line.appendChild(el("span", "jojo-price__net", `Soit ${eur(p.net)} ${p.netUnit ?? ""}`.trim()));
       box.appendChild(line);
     });
     bubble.appendChild(box);
@@ -776,8 +780,8 @@ function understand(raw: string) {
   if (town && (scored[0]?.intent.id === "zone" || p.tokens.length <= 4 || has(p, /\b(venez|intervenez|deplacez|habite|zone|secteur|commune)\b/))) {
     return reply(
       town.inZone
-        ? { text: [`Oui ! ${town.name} fait partie de la zone d’intervention : les déplacements sont compris dans le tarif.`], actions: [{ label: "Demander la visite offerte", flow: "booking", primary: true }], next: ["tarifs", "zone"], mood: "joie" }
-        : { text: [`${town.name} n’est pas dans la zone habituelle (Corbarieu et ses alentours). Céline peut parfois venir : les frais de trajet suivent alors le barème kilométrique, au cas par cas.`], actions: [{ label: "Lui demander", flow: "booking", primary: true }, { label: "Voir la zone", href: "/a-propos#zone" }], mood: "reflechit" }
+        ? { text: [`Oui ! ${town.name} fait partie de la zone d’intervention : le trajet de Céline jusqu’à chez vous n’est pas à votre charge.`], actions: [{ label: "Demander la visite offerte", flow: "booking", primary: true }], next: ["tarifs", "zone"], mood: "joie" }
+        : { text: [`${town.name} n’est pas dans la zone habituelle (Corbarieu et ses alentours). Céline peut parfois venir : on en parle au cas par cas.`], actions: [{ label: "Lui demander", flow: "booking", primary: true }, { label: "Voir la zone", href: "/a-propos#zone" }], mood: "reflechit" }
     );
   }
 

@@ -4,18 +4,11 @@ import MonRole from "@/components/MonRole.astro";
 import Formation from "@/components/Formation.astro";
 import { COMMUNES_ZONE } from "@/lib/catalogue";
 import { absoluteUrl, buildFaqPage, HOME_FAQ, resolveSiteUrl } from "@/lib/seo";
-import {
-  FORFAIT_MENSUEL,
-  PACK_DECOUVERTE,
-  TARIF_HORAIRE_BRUT_EUR as H,
-  TARIF_HORAIRE_NET_EUR as HN,
-  tarifNetApresCredit as net,
-} from "@/lib/tarif";
+import { ATELIER, COUT_EMPLOYEUR_HORAIRE as C, MENTION_TVA, SALAIRE_NET_HORAIRE_EUR as S, euros } from "@/lib/tarif";
 
 const title = "Le Sourire de Jojo — Dame de compagnie à domicile, Corbarieu et Montauban";
 const description =
   "Accompagnement social et bienveillant à domicile par Céline Meunier Ben Neji : seniors autonomes, personnes temporairement immobilisées, parents solos. Corbarieu, Montauban et alentours (Tarn-et-Garonne).";
-const HM = FORFAIT_MENSUEL.brutEur / FORFAIT_MENSUEL.heures;
 
 const siteUrl = resolveSiteUrl(Astro.site?.href, Astro.url.origin);
 const homeUrl = absoluteUrl("/", siteUrl);
@@ -41,7 +34,7 @@ const homeUrl = absoluteUrl("/", siteUrl);
           </div>
           <ul class="hero__trust">
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Visite d’évaluation offerte</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Service à la personne déclaré</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Emploi direct en CESU, crédit d’impôt de 50&nbsp;%</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>Matériel apporté sur place</li>
           </ul>
         </div>
@@ -57,9 +50,9 @@ const homeUrl = absoluteUrl("/", siteUrl);
           </div>
           <div class="float-card float-card--price">
             <div class="price">
-              <span class="price__label">Tarif horaire</span>
-              <span class="price__main"><span class="price__amount">{H}&nbsp;€</span><span class="price__unit">TTC / heure</span></span>
-              <p class="price__note">Soit <strong>{HN} € / h</strong> après crédit d’impôt de 50&nbsp;%, sous conditions*.</p>
+              <span class="price__label">Coût d’une heure (salaire + cotisations)</span>
+              <span class="price__main"><span class="price__amount">{euros(C.standard.avantCredit)}</span><span class="price__unit">/ heure</span></span>
+              <p class="price__note">Soit <strong>{euros(C.standard.apresCredit)} / h</strong> après crédit d’impôt de 50&nbsp;%, sous conditions*.</p>
             </div>
           </div>
         </div>
@@ -173,7 +166,7 @@ const homeUrl = absoluteUrl("/", siteUrl);
         <ol class="steps reveal">
           <li class="step"><span class="step__num">1</span><span class="step__tag">Par téléphone ou formulaire</span><h3 class="h3">Premier échange</h3><p class="muted small">Vos attentes, vos contraintes, vos envies, sans promesse irréaliste.</p></li>
           <li class="step"><span class="step__num">2</span><span class="step__tag">Offerte · environ 45 min</span><h3 class="h3">Visite d’évaluation</h3><p class="muted small">À domicile, avec la famille si vous le souhaitez, pour cadrer les besoins et le rythme.</p></li>
-          <li class="step"><span class="step__num">3</span><span class="step__tag">Devis &amp; contrat signé en ligne</span><h3 class="h3">Des visites à votre rythme</h3><p class="muted small">Pas de « coaching » culpabilisant : un silence partagé, c’est aussi du lien.</p></li>
+          <li class="step"><span class="step__num">3</span><span class="step__tag">Contrat de travail &amp; CESU</span><h3 class="h3">Des visites à votre rythme</h3><p class="muted small">Pas de « coaching » culpabilisant : un silence partagé, c’est aussi du lien.</p></li>
           <li class="step"><span class="step__num">4</span><span class="step__tag">Carnet &amp; espace familles</span><h3 class="h3">Suivi et ajustement</h3><p class="muted small">Le carnet relie les séances ; on ajuste selon la fatigue, les envies, la saison.</p></li>
         </ol>
       </div>
@@ -212,32 +205,32 @@ const homeUrl = absoluteUrl("/", siteUrl);
         <div class="section-head section-head--row">
           <div class="stack">
             <span class="eyebrow"><span class="eyebrow__num">05</span>Tarifs</span>
-            <h2 class="h2" id="tarifs-title">Des tarifs <em>clairs</em>, déplacements compris</h2>
+            <h2 class="h2" id="tarifs-title">Des tarifs <em>clairs</em>, la moitié remboursée</h2>
           </div>
-          <a class="link" href="/offres">Grille complète &amp; simulateur <span aria-hidden="true">→</span></a>
+          <a class="link" href="/offres">Détail &amp; simulateur <span aria-hidden="true">→</span></a>
         </div>
         <div class="plans plans--3">
-          <article class="plan reveal">
-            <div class="stack"><h3 class="h3">Pack découverte</h3><p class="muted small">Faire connaissance avant un engagement plus long.</p></div>
-            <div class="price"><span class="price__label">{PACK_DECOUVERTE.heures} heures</span><span class="price__main"><span class="price__amount">{PACK_DECOUVERTE.brutEur}&nbsp;€</span><span class="price__unit">TTC</span></span><p class="price__note">Soit <strong>{net(PACK_DECOUVERTE.brutEur)} €</strong> après crédit d’impôt, sous conditions*.</p></div>
-            <ul class="checklist"><li>À répartir selon vos disponibilités</li><li>Sans engagement sur la suite</li></ul>
-            <a class="btn btn--secondary" href="/contact?pack=decouverte#formulaire">Choisir ce pack</a>
-          </article>
           <article class="plan plan--featured reveal">
-            <span class="plan__ribbon">Recommandé</span>
-            <div class="stack"><h3 class="h3">Forfait mensuel</h3><p class="muted small">Des créneaux réguliers pour ancrer le lien dans le temps.</p></div>
-            <div class="price"><span class="price__label">{FORFAIT_MENSUEL.heures} heures / mois</span><span class="price__main"><span class="price__amount">{FORFAIT_MENSUEL.brutEur}&nbsp;€</span><span class="price__unit">TTC / mois</span></span><p class="price__note">Soit <strong>{net(FORFAIT_MENSUEL.brutEur)} € / mois</strong> après crédit d’impôt, sous conditions*.</p></div>
-            <ul class="checklist"><li>{HM} € TTC de l’heure au lieu de {H} €</li><li>Planning prévisible, volume ajustable</li></ul>
-            <a class="btn btn--light" href="/contact?pack=mensuel#formulaire">Choisir ce forfait</a>
+            <span class="plan__ribbon">Familles</span>
+            <div class="stack"><h3 class="h3">À domicile, moins de 80 ans</h3><p class="muted small">Vous employez Céline et la déclarez par le CESU ({S} € net de l’heure).</p></div>
+            <div class="price"><span class="price__label">Salaire + cotisations</span><span class="price__main"><span class="price__amount">{euros(C.standard.avantCredit)}</span><span class="price__unit">/ heure</span></span><p class="price__note">Soit <strong>{euros(C.standard.apresCredit)} / h</strong> après crédit d’impôt, sous conditions*.</p></div>
+            <ul class="checklist"><li>Avance immédiate : vous ne payez que la moitié</li><li>Pas de facture, pas d’intermédiaire</li></ul>
+            <a class="btn btn--light" href="/remunerer-celine">Comment rémunérer Céline</a>
           </article>
           <article class="plan reveal">
-            <div class="stack"><h3 class="h3">Accompagnement ponctuel</h3><p class="muted small">À la demande, selon vos besoins du moment.</p></div>
-            <div class="price"><span class="price__label">À l’heure</span><span class="price__main"><span class="price__amount">{H}&nbsp;€</span><span class="price__unit">TTC / heure</span></span><p class="price__note">Soit <strong>{HN} € / h</strong> après crédit d’impôt, sous conditions*.</p></div>
-            <ul class="checklist"><li>Sortie, lecture, démarche, jeu</li><li>En complément des aidants</li></ul>
-            <a class="btn btn--secondary" href="/contact?pack=ponctuel#formulaire">Demander un créneau</a>
+            <div class="stack"><h3 class="h3">À domicile, 80 ans et plus</h3><p class="muted small">Ou bénéficiaire de l’APA ou de la PCH : cotisations en partie exonérées.</p></div>
+            <div class="price"><span class="price__label">Salaire + cotisations</span><span class="price__main"><span class="price__amount">{euros(C.exonere.avantCredit)}</span><span class="price__unit">/ heure</span></span><p class="price__note">Soit <strong>{euros(C.exonere.apresCredit)} / h</strong> après crédit d’impôt, sous conditions*.</p></div>
+            <ul class="checklist"><li>Automatique à partir de 80 ans</li><li>L’APA peut aussi financer l’emploi direct</li></ul>
+            <a class="btn btn--secondary" href="/contact?pack=regulier#formulaire">Demander la visite offerte</a>
+          </article>
+          <article class="plan reveal">
+            <div class="stack"><h3 class="h3">Ateliers collectifs</h3><p class="muted small">Pour les EHPAD, résidences, CCAS, associations et clubs.</p></div>
+            <div class="price"><span class="price__label">Par séance</span><span class="price__main"><span class="price__amount">{ATELIER.prixEur}&nbsp;€</span><span class="price__unit">net</span></span><p class="price__note">{ATELIER.duree}, {ATELIER.participants}, matériel fourni. {MENTION_TVA}.</p></div>
+            <ul class="checklist"><li>Sur devis, facture à {ATELIER.delaiPaiementJours} jours</li><li>Cycle de {ATELIER.cycleSeances} séances : {ATELIER.cyclePrixEur} €</li></ul>
+            <a class="btn btn--secondary" href="/offres#ateliers">Voir les ateliers</a>
           </article>
         </div>
-        <p class="footnote" style="margin-top: 20px">* Crédit d’impôt de 50 % des sommes versées pour un service à la personne (art. 199 sexdecies du CGI), dans la limite des plafonds en vigueur, payé par la personne aidée et hors espèces. Possibilité d’Avance immédiate via l’URSSAF. La rédaction d’une biographie n’y ouvre pas droit.</p>
+        <p class="footnote" style="margin-top: 20px">* À domicile, Céline est la salariée de la famille (emploi direct, déclaration CESU) : {S} € net de l’heure, congés payés inclus, plus les cotisations calculées par l’Urssaf. Crédit d’impôt de 50 % pour l’emploi d’un salarié à domicile (art. 199 sexdecies du CGI), dans la limite des plafonds en vigueur ; avance immédiate possible avec le service Cesu+. Les sorties n’y ouvrent droit que dans le cadre d’un accompagnement qui comprend aussi des heures au domicile.</p>
       </div>
     </section>
 
@@ -288,13 +281,13 @@ const homeUrl = absoluteUrl("/", siteUrl);
         </div>
         <div class="zone reveal">
           <div class="zone__info">
-            <p class="muted">Dans ces communes, les déplacements sont compris dans le tarif. Au-delà, ils sont facturés selon le barème kilométrique de l’administration : chaque demande est étudiée au cas par cas.</p>
+            <p class="muted">Dans ces communes, venir chez vous ne vous coûte rien de plus : le trajet de Céline jusqu’à votre domicile n’est jamais à votre charge. Les trajets faits pour vous (courses, rendez-vous) sont indemnisés 0,40 € / km, comme prévu au contrat. Au-delà de la zone, chaque demande est étudiée au cas par cas.</p>
             <ul class="communes">{COMMUNES_ZONE.map((c, i) => <li class={i === 0 ? "is-main" : undefined}>{c}</li>)}</ul>
             <dl class="dl">
               <div><dt>Point de départ</dt><dd>Corbarieu</dd></div>
               <div><dt>Ville voisine</dt><dd>Montauban</dd></div>
               <div><dt>Département</dt><dd>Tarn-et-Garonne (82)</dd></div>
-              <div><dt>Frais de déplacement</dt><dd>Compris dans la zone</dd></div>
+              <div><dt>Trajet jusqu’à chez vous</dt><dd>Jamais à votre charge</dd></div>
             </dl>
           </div>
           <div class="zone__map">

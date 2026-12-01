@@ -1,10 +1,6 @@
 /** Contenu inspiré de « Présentation Céline 18.05.pptx » */
 
-import {
-  TARIF_HORAIRE_BRUT_EUR,
-  forfaitTableRows,
-  tarifNetApresCredit,
-} from "@/lib/tarif";
+import { ATELIER, COUT_EMPLOYEUR_HORAIRE as C, MENTION_TVA, SALAIRE_NET_HORAIRE_EUR, euros } from "@/lib/tarif";
 
 export type SlideImage = {
   src: string;
@@ -225,16 +221,20 @@ export const presentationSlides: PresentationSlide[] = [
   },
   {
     kind: "table",
-    title: "Offres & forfaits",
-    intro: `Tarif horaire : ${TARIF_HORAIRE_BRUT_EUR} € TTC. Devis gratuit.`,
-    headers: ["Pôle", "Heures", "Prix TTC", "Après crédit d’impôt*"],
-    rows: forfaitTableRows(),
-    note: `* Soit ${tarifNetApresCredit(TARIF_HORAIRE_BRUT_EUR)} € / h après crédit d’impôt de 50 % (services à la personne), sous conditions d’éligibilité. Toutes les activités peuvent aussi se faire à l’heure. Hors zone : sur devis.`,
+    title: "Tarifs",
+    intro: `À domicile : emploi direct, déclaré par le CESU (${SALAIRE_NET_HORAIRE_EUR} € net de l’heure, congés payés inclus). Pour les structures : ateliers collectifs.`,
+    headers: ["Formule", "Pour qui", "Coût", "Après crédit d’impôt*"],
+    rows: [
+      ["Accompagnement à domicile", "Moins de 80 ans", `${euros(C.standard.avantCredit)} / h`, `${euros(C.standard.apresCredit)} / h`],
+      ["Accompagnement à domicile", "80 ans et plus, APA ou PCH", `${euros(C.exonere.avantCredit)} / h`, `${euros(C.exonere.apresCredit)} / h`],
+      ["Atelier collectif", "EHPAD, résidences, CCAS, associations", `${ATELIER.prixEur} € net / séance`, "—"],
+    ],
+    note: `* Coût = salaire + cotisations ; crédit d’impôt de 50 % pour l’emploi d’un salarié à domicile, sous conditions (art. 199 sexdecies du CGI). Ateliers : ${MENTION_TVA}.`,
   },
   {
     kind: "split",
     title: "Les aides possibles",
-    text: "Crédit d’impôt de 50 % automatique (service à la personne) · Avance immédiate URSSAF : vous ne payez que la moitié · CESU préfinancés acceptés (caisses de retraite, mutuelles, employeurs) · En complément de l’APA ou de la PCH déjà en place.",
+    text: "Crédit d’impôt de 50 % en emploi direct · Avance immédiate avec Cesu+ : l’Urssaf ne prélève que la moitié · Exonération partielle de cotisations à 80 ans et plus, ou avec l’APA ou la PCH · L’APA peut financer l’emploi direct si le plan d’aide le prévoit.",
     image: {
       src: "/presentation/assets/image26.webp",
       alt: "Zone d’intervention — Corbarieu, Montauban et alentours (Tarn-et-Garonne)",

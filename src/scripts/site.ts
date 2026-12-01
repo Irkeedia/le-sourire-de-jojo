@@ -60,35 +60,43 @@ if (subLinks.length && "IntersectionObserver" in window) {
   map.forEach((_, t) => so.observe(t));
 }
 
-// Simulateur indicatif (38 € TTC / h, crédit d'impôt 50 % sous conditions)
+// Simulateur indicatif : coût réel d'un salarié en emploi direct (CESU), crédit d'impôt 50 % sous conditions
 const sim = document.querySelector<HTMLElement>("[data-sim]");
 if (sim) {
-  const RATE = Number(sim.dataset.rate) || 38;
+  const COST: Record<string, number> = {
+    standard: Number(sim.dataset.costStandard) || 29.79,
+    exonere: Number(sim.dataset.costExonere) || 25.49,
+  };
+  const NET = Number(sim.dataset.net) || 17;
   const hours = sim.querySelector<HTMLInputElement>("[data-sim-hours]")!;
   const hoursOut = sim.querySelector<HTMLElement>("[data-sim-hours-out]")!;
   const freqBtns = sim.querySelectorAll<HTMLButtonElement>("[data-freq]");
-  const outTtc = sim.querySelector<HTMLElement>("[data-sim-ttc]")!;
+  const profilBtns = sim.querySelectorAll<HTMLButtonElement>("[data-profil]");
+  const outSalaire = sim.querySelector<HTMLElement>("[data-sim-salaire]")!;
   const outMonth = sim.querySelector<HTMLElement>("[data-sim-month]")!;
   const outNet = sim.querySelector<HTMLElement>("[data-sim-net]")!;
   let perMonth = 4;
+  let profil = "standard";
   const fmt = (n: number) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(n) + " €";
   const render = () => {
     const h = Number(hours.value);
     hoursOut.textContent = h + " h";
-    const visit = h * RATE;
-    const month = visit * perMonth;
-    outTtc.textContent = fmt(visit);
-    outMonth.textContent = fmt(month);
-    outNet.textContent = fmt(month / 2);
+    const monthHours = h * perMonth;
+    outSalaire.textContent = fmt(Math.round(monthHours * NET));
+    outMonth.textContent = fmt(Math.round(monthHours * COST[profil]));
+    outNet.textContent = fmt(Math.round((monthHours * COST[profil]) / 2));
   };
-  freqBtns.forEach((b) =>
-    b.addEventListener("click", () => {
-      freqBtns.forEach((x) => x.setAttribute("aria-pressed", "false"));
-      b.setAttribute("aria-pressed", "true");
-      perMonth = Number(b.dataset.freq);
-      render();
-    })
-  );
+  const group = (btns: NodeListOf<HTMLButtonElement>, onPick: (b: HTMLButtonElement) => void) =>
+    btns.forEach((b) =>
+      b.addEventListener("click", () => {
+        btns.forEach((x) => x.setAttribute("aria-pressed", "false"));
+        b.setAttribute("aria-pressed", "true");
+        onPick(b);
+        render();
+      })
+    );
+  group(freqBtns, (b) => (perMonth = Number(b.dataset.freq)));
+  group(profilBtns, (b) => (profil = b.dataset.profil === "exonere" ? "exonere" : "standard"));
   hours.addEventListener("input", render);
   render();
 }

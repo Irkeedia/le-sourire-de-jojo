@@ -6,6 +6,7 @@ export const AUDIENCE_IDS = [
   "parent_solo",
   "adulte_isole",
   "aidant_recherche_repit",
+  "structure_ateliers",
   "autre_situation",
 ] as const;
 export type AudienceId = (typeof AUDIENCE_IDS)[number];
@@ -16,6 +17,7 @@ export const AUDIENCE_LABELS: Record<AudienceId, string> = {
   parent_solo: "Parent solo (garde ponctuelle d’enfants de plus de 3 ans)",
   adulte_isole: "Adulte isolé (hors senior)",
   aidant_recherche_repit: "Aidant : besoin de répit / relais",
+  structure_ateliers: "Structure (EHPAD, résidence, CCAS, association) : ateliers collectifs",
   autre_situation: "Autre situation (précisez dans le message)",
 };
 
