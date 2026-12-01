@@ -41,7 +41,7 @@ Par défaut, le site reste en **noindex** tant que `PUBLIC_ALLOW_INDEXING` n’e
 | Site vitrine | En ligne, à jour des retours du call du 8 novembre (zone Corbarieu, parents solos, activités en pause retirées, prix TTC conforme) |
 | Formulaire de contact | Réparé en production (script et API) ; envoi d’e-mail selon la configuration SMTP |
 | Espace familles | Fusionné mais **inactif** : à brancher sur une base MongoDB Atlas (via le Marketplace Vercel) + `ADMIN_EMAIL`. Refonte « tableau de bord à tuiles » en cours sur une branche dédiée |
-| Numéros officiels | SIRET demandé le 7 novembre ; NOVA (déclaration SAP) et médiateur de la consommation à suivre. À reporter dans les mentions légales, CGV, contrat, conditions d’annulation |
+| Numéros officiels | SIRET 132 633 868 00014 (EI, APE 88.10A) affiché dans le pied de page et les documents légaux. Déclaration SAP **refusée** par la DDETS 82 : pas de numéro SAP. Médiateur : NotreAccord Consommation. RC Pro à souscrire (champ « [Assureur — n° de contrat] ») |
 | Nom de domaine | `le-sourire-de-jojo.fr` prévu, pas encore acheté. Ensuite : `PUBLIC_SITE_URL`, puis `PUBLIC_ALLOW_INDEXING=true` |
 | À faire sur le site | Retirer l’option « senior avec perte d’autonomie » du formulaire, renommer le forfait « Biographie de vie », retirer le PowerPoint téléchargeable de `public/presentation/` (données internes) |
 
@@ -53,11 +53,12 @@ Les supports imprimés (cartes, flyer, carnet, logos HD et vectoriels) sont gén
 
 Décisions prises avec Céline ; à garder en tête pour toute modification de texte.
 
-- **Prix** : le prix TTC (38 € / h) est toujours affiché **en plus gros** que le montant après crédit d’impôt (19 € / h), qui reste détaché du prix et marqué « sous conditions » (arrêté du 17 mars 2015, art. 5). Voir `src/lib/tarif.ts`.
-- **Publics** : simple déclaration SAP, donc **seniors autonomes** uniquement (pas de personnes âgées dépendantes / bénéficiaires de l’APA), personnes temporairement immobilisées, **parents solos** (garde ponctuelle d’enfants de plus de 3 ans, en journée hors week-end).
+- **Modèle** (depuis le refus SAP, décembre 2026) : à domicile, **emploi direct** — la famille est particulier employeur et déclare Céline par le **CESU** (17 € net / h congés payés inclus) ; pas de facture, pas de devis, pas de numéro SAP. Les **ateliers collectifs** (80 € la séance) sont vendus aux structures par la micro-entreprise : CGV, devis, contrat d’ateliers. Chiffres dans `src/lib/tarif.ts` (source : fiche de faits v6 du business plan).
+- **Prix** : le coût total de l’heure (29,79 € ; 25,49 € à 80 ans et plus ou avec l’APA / la PCH) est affiché **en plus gros** que le coût après crédit d’impôt (14,89 € ; 12,74 €), marqué « sous conditions ». Seuil d’exonération : **80 ans** (pas 70). Contrat de travail écrit obligatoire **au-delà de 3 h par semaine** ou de 4 semaines consécutives. Ne pas promettre d’aide des caisses de retraite.
+- **Publics** : **seniors autonomes**, personnes temporairement immobilisées, **parents solos** (garde ponctuelle d’enfants de plus de 3 ans, en journée hors week-end) ; pas de soins ni d’aide à la toilette. Structures (EHPAD, résidences, CCAS, associations) pour les ateliers.
 - **En pause** (ne pas mentionner) : accompagnement PMR, fauteuil roulant, activités avec le chien (Lili, « visite duo »), post-opératoire, pack famille & aidants.
 - **Nom** : « Céline Meunier Ben Neji ». **Zone** : Corbarieu en premier, Montauban en ville voisine.
-- **Crédit d’impôt** : payé par la personne aidée, hors espèces ; sorties limitées aux heures passées au domicile sur l’année ; la rédaction d’une biographie n’y ouvre pas droit.
+- **Crédit d’impôt** : 50 % en emploi direct (art. 199 sexdecies du CGI), avance immédiate via Cesu+ ; les sorties n’y ouvrent droit que si l’accompagnement comprend aussi des heures au domicile. Le carnet de sourires est inclus, jamais vendu ; plus de livrets de souvenirs.
 - **Photos de clients** : uniquement avec un accord écrit (droit à l’image).
 
 ---
@@ -192,10 +193,11 @@ Pour ajouter ou remplacer une photo : déposer l’original dans `assets-src/ima
 | `/` | `src/pages/index.astro` | Accueil, services, missions, méthode |
 | `/a-propos` | `src/pages/a-propos.astro` | Histoire et posture |
 | `/services` | `src/pages/services.astro` | Détail de l’accompagnement |
-| `/offres` | `src/pages/offres.astro` | Formules, tarifs indicatifs, simulateur |
+| `/offres` | `src/pages/offres.astro` | Coût réel en CESU, simulateur, ateliers pour les structures, aides |
+| `/remunerer-celine` | `src/pages/remunerer-celine.astro` | Mode d’emploi des familles : CESU, contrat, avance immédiate, 80 ans / APA, IK |
 | `/carnet` | `src/pages/carnet.astro` | Carnet de sourires |
 | `/contact` | `src/pages/contact.astro` | Carte, formulaire, mentions et RGPD |
-| `/contrat` | `src/pages/contrat.astro` | Contrat renforcé avec double signature |
+| `/contrat` | `src/pages/contrat.astro` | Contrat d’ateliers collectifs (structures) avec double signature |
 | `/legal` | `src/pages/legal/index.astro` | Hub des documents juridiques |
 | `/cgv` | `src/pages/cgv.astro` | Conditions générales |
 | `/conditions-annulation` | `src/pages/conditions-annulation.astro` | Annulation et résiliation |
