@@ -99,13 +99,14 @@ const SOURCES = [
       </div>
       <div class="table-wrap reveal">
         <table class="table">
-          <thead><tr><th scope="col">Votre situation</th><th scope="col" class="num">Coût d’une heure</th><th scope="col" class="num">Après crédit d’impôt*</th><th scope="col" class="num">Exemple : 8 h / mois</th></tr></thead>
+          <thead><tr><th scope="col">Votre situation</th><th scope="col" class="num">Coût d’une heure</th><th scope="col" class="num">Après crédit d’impôt*</th></tr></thead>
           <tbody>
-            <tr><td>Moins de {AGE_EXONERATION} ans</td><td class="num ttc">{euros(C.standard.avantCredit)}</td><td class="num net">{euros(C.standard.apresCredit)}</td><td class="num">{ex8.avantCredit} €, soit {ex8.apresCredit} € après crédit*</td></tr>
-            <tr><td>{AGE_EXONERATION} ans et plus, ou bénéficiaire de l’APA ou de la PCH</td><td class="num ttc">{euros(C.exonere.avantCredit)}</td><td class="num net">{euros(C.exonere.apresCredit)}</td><td class="num">{ex8b.avantCredit} €, soit {ex8b.apresCredit} € après crédit*</td></tr>
+            <tr><td>Moins de {AGE_EXONERATION} ans</td><td class="num ttc">{euros(C.standard.avantCredit)}</td><td class="num net">{euros(C.standard.apresCredit)}</td></tr>
+            <tr><td>{AGE_EXONERATION} ans et plus, ou bénéficiaire de l’APA ou de la PCH</td><td class="num ttc">{euros(C.exonere.avantCredit)}</td><td class="num net">{euros(C.exonere.apresCredit)}</td></tr>
           </tbody>
         </table>
       </div>
+      <p class="muted small" style="margin-top: 16px"><strong>Exemple, 8 h par mois :</strong> environ {ex8.avantCredit} € (soit {ex8.apresCredit} € après crédit d’impôt) ; {ex8b.avantCredit} € (soit {ex8b.apresCredit} €) à 80 ans et plus, ou avec l’APA ou la PCH.</p>
       <p class="footnote" style="margin-top: 16px">* Crédit d’impôt de 50 % (art. 199 sexdecies du CGI), que vous soyez imposable ou non, sur le salaire et les cotisations, déduction faite des aides reçues (APA, CESU préfinancés…), dans la limite d’un plafond annuel de dépenses (12 000 € en général, majoré dans certains cas, 15 000 € la première année d’emploi direct). Les sorties n’y ouvrent droit que dans le cadre d’un accompagnement qui comprend aussi des heures au domicile. Le coût « moins de {AGE_EXONERATION} ans » tient compte de la déduction forfaitaire de 2 € par heure. Montants indicatifs : le calcul exact est fait chaque mois par l’Urssaf.</p>
       <div class="btn-row" style="margin-top: 20px">
         <a class="btn btn--secondary" href="/offres#simulateur">Simuler mon budget</a>
