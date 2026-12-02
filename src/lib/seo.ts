@@ -18,6 +18,7 @@ export const allowIndexing =
 export const SITEMAP_ROUTES: { path: string; changefreq: string; priority: number }[] = [
   { path: "/", changefreq: "weekly", priority: 1 },
   { path: "/services", changefreq: "monthly", priority: 0.9 },
+  { path: "/dame-de-compagnie-montauban", changefreq: "monthly", priority: 0.9 },
   { path: "/offres", changefreq: "monthly", priority: 0.9 },
   { path: "/remunerer-celine", changefreq: "monthly", priority: 0.85 },
   { path: "/a-propos", changefreq: "monthly", priority: 0.85 },

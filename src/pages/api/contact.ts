@@ -3,7 +3,7 @@ import { contactSchema } from "@/lib/zod-contact";
 import { jsonBodyTooLarge } from "@/lib/request-body";
 import { connectDb } from "@/lib/db";
 import { ContactMessage } from "@/models/ContactMessage";
-import { sendContactNotification } from "@/lib/mail";
+import { isSmtpConfigured, sendContactNotification } from "@/lib/mail";
 import { packLabel } from "@/lib/packs";
 import {
   audienceLabel,
@@ -78,16 +78,25 @@ export const POST: APIRoute = async ({ request }) => {
     deglutition_risk_alert: encryptAtRest(alertTrimmed, encKey),
   };
 
+  let saved = false;
   try {
     const mongo = await connectDb();
     if (mongo) {
       await ContactMessage.create(mongoPayload);
+      saved = true;
     }
   } catch (e) {
     console.error("MongoDB:", e);
   }
 
   const notifyTo = import.meta.env.CONTACT_TO_EMAIL;
+  // Jamais de « bien envoyé » si le message n'est arrivé nulle part.
+  if (!saved && !(notifyTo && isSmtpConfigured())) {
+    return new Response(
+      JSON.stringify({ ok: false, error: "L’envoi en ligne n’est pas disponible. Appelez Céline au 06 66 30 96 22." }),
+      { status: 503, headers: { "Content-Type": "application/json" } },
+    );
+  }
   if (notifyTo) {
     try {
       await sendContactNotification({

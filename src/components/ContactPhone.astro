@@ -1,0 +1,15 @@
+---
+/** Remplace le formulaire tant que l'envoi n'est pas branché (voir src/lib/contact-status.ts). */
+import { CONTACT_PHONE, CONTACT_PHONE_E164 } from "@/lib/seo";
+---
+
+<div class="card stack" style="padding: clamp(24px, 4vw, 40px)">
+  <img src="/images/mascotte/agenda.webp" alt="" width="96" height="96" loading="lazy" />
+  <h2 class="h2" style="font-size: var(--fs-xl)">Appelez Céline au <span style="white-space: nowrap">{CONTACT_PHONE}</span></h2>
+  <p class="muted">Le formulaire en ligne n’est pas encore disponible. Le plus simple est d’appeler ou d’envoyer un SMS, pour une visite d’évaluation offerte, un devis d’atelier ou une simple question.</p>
+  <div class="btn-row">
+    <a class="btn btn--primary btn--lg" href={`tel:${CONTACT_PHONE_E164}`}>Appeler le {CONTACT_PHONE}</a>
+    <a class="btn btn--secondary btn--lg" href={`sms:${CONTACT_PHONE_E164}`}>Envoyer un SMS</a>
+  </div>
+  <p class="small muted">Pour gagner du temps, dites pour qui c’est, votre commune et les jours qui vous arrangent. En cas d’urgence vitale, appelez d’abord les secours (15, 18, 112 ou 114).</p>
+</div>

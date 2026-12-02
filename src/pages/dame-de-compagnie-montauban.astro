@@ -1,0 +1,110 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { COMMUNES_ZONE, EXCLUSIONS, POLES } from "@/lib/catalogue";
+import { buildFaqPage, absoluteUrl, resolveSiteUrl } from "@/lib/seo";
+import { AGE_EXONERATION, COUT_EMPLOYEUR_HORAIRE as C, SALAIRE_NET_HORAIRE_EUR as S, euros } from "@/lib/tarif";
+
+const title = "Dame de compagnie à Montauban (82) — Le Sourire de Jojo";
+const description =
+  "Dame de compagnie à Montauban et Corbarieu : conversation, jeux, sorties, répit des aidants. Emploi direct en CESU, visite d’évaluation offerte.";
+
+const FAQ = [
+  {
+    question: "Que fait une dame de compagnie ?",
+    answer:
+      "Elle apporte une présence et du lien : conversation, lecture, jeux, activités créatives, balades, accompagnement à un rendez-vous, aide aux papiers simples. Céline ne fait ni soins, ni aide à la toilette, ni prise de médicaments.",
+  },
+  {
+    question: "Combien coûte une dame de compagnie à Montauban ?",
+    answer: `Avec Céline : ${S} € net de l’heure, congés payés inclus, déclarés en CESU. Le coût d’une heure est de ${euros(C.standard.avantCredit)} avec les cotisations, soit ${euros(C.standard.apresCredit)} après crédit d’impôt, sous conditions. À ${AGE_EXONERATION} ans et plus, ou avec l’APA ou la PCH : ${euros(C.exonere.avantCredit)}, soit ${euros(C.exonere.apresCredit)}. Montants indicatifs, calculés par l’Urssaf chaque mois.`,
+  },
+  {
+    question: "Faut-il payer le trajet jusqu’à Montauban ?",
+    answer:
+      "Non : le trajet de Céline jusqu’à votre domicile n’est pas à votre charge. Seuls les trajets faits pour vous pendant la visite, avec sa voiture, sont indemnisés au kilomètre, comme prévu au contrat.",
+  },
+  {
+    question: "Comment commencer ?",
+    answer:
+      "Vous appelez Céline au 06 66 30 96 22, puis elle vient chez vous pour une visite d’évaluation offerte d’environ 45 minutes, sans engagement.",
+  },
+];
+const pageUrl = absoluteUrl("/dame-de-compagnie-montauban", resolveSiteUrl(Astro.site?.href, Astro.url.origin));
+---
+
+<BaseLayout title={title} description={description} breadcrumb={[{ href: "/", label: "Accueil" }, { label: "Dame de compagnie à Montauban" }]} jsonLd={buildFaqPage(FAQ, pageUrl)}>
+  <section class="page-hero" aria-labelledby="page-title">
+    <img class="page-hero__flower" src="/images/fleurs/3.webp" alt="" aria-hidden="true" />
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="/">Accueil</a><span aria-hidden="true">/</span><span aria-current="page">Dame de compagnie à Montauban</span></nav>
+      <div class="split split--7-5" style="align-items: end">
+        <div class="stack">
+          <span class="eyebrow">Montauban · Corbarieu · Tarn-et-Garonne</span>
+          <h1 class="display" id="page-title">Dame de compagnie <em>à Montauban</em></h1>
+        </div>
+        <p class="lead">Céline Meunier Ben Neji vient à domicile, depuis Corbarieu, auprès des seniors autonomes, des personnes temporairement immobilisées et des parents solos. Du temps, de l’écoute et de la bonne humeur.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="avec-vous">
+    <div class="wrap">
+      <div class="section-head"><h2 class="h2" id="avec-vous">Ce que Céline <em>fait avec vous</em></h2></div>
+      <div class="grid grid-3">
+        {POLES.map((pole) => (
+          <article class="card reveal">
+            <h3 class="h3">{pole.titre}</h3>
+            <p class="muted small">{pole.accroche}</p>
+            <ul class="checklist small">{pole.activites.slice(0, 4).map((a) => <li>{a.detail ? `${a.nom} : ${a.detail}` : a.nom}</li>)}</ul>
+            <div class="card__foot"><a class="link small" href={`/services#${pole.id}`}>Toutes les activités</a></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white rule-y" aria-labelledby="cadre">
+    <div class="wrap grid grid-2">
+      <div class="card reveal">
+        <h2 class="h3" id="cadre">Ce que Céline ne fait pas</h2>
+        <ul class="checklist checklist--no small">{EXCLUSIONS.map((e) => <li>{e}</li>)}</ul>
+      </div>
+      <div class="card reveal">
+        <h2 class="h3">Un emploi direct, déclaré en CESU</h2>
+        <p class="muted small">Vous employez Céline directement&nbsp;: {S} € net de l’heure, congés payés inclus. Le Sourire de Jojo n’est pas un organisme de services à la personne&nbsp;: c’est l’Urssaf service Cesu qui délivre votre attestation fiscale.</p>
+        <div class="card__foot"><a class="link small" href="/remunerer-celine">Comment rémunérer Céline</a><a class="link small" href="/offres#simulateur">Simuler mon budget</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="communes">
+    <div class="wrap">
+      <div class="section-head"><h2 class="h2" id="communes">Montauban <em>et autour</em></h2></div>
+      <ul class="communes">{COMMUNES_ZONE.map((c) => <li class={c === "Montauban" ? "is-main" : undefined}>{c}</li>)}</ul>
+      <p class="muted small" style="margin-top: 16px">Vous habitez ailleurs en Tarn-et-Garonne&nbsp;? Appelez&nbsp;: on regarde au cas par cas. <a class="link" href="/a-propos#zone">Voir la carte</a></p>
+    </div>
+  </section>
+
+  <section class="section section--white rule-y" aria-labelledby="questions">
+    <div class="wrap split split--5-7" style="align-items: start">
+      <div class="section-head"><h2 class="h2" id="questions">Vos <em>questions</em></h2></div>
+      <div class="faq reveal">{FAQ.map((f, i) => <details open={i === 0}><summary>{f.question}</summary><p>{f.answer}</p></details>)}</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="cta reveal">
+        <img class="cta__flower" src="/images/fleurs/3.webp" alt="" aria-hidden="true" />
+        <div class="stack" style="position: relative">
+          <h2 class="h2">Une visite d’évaluation <em style="color: var(--jaune)">offerte</em>, chez vous.</h2>
+          <p class="lead" style="color: rgb(245 243 231 / 0.78)">Environ 45 minutes pour faire connaissance et parler de vos besoins. Sans engagement.</p>
+        </div>
+        <div class="cta__contact">
+          <a class="btn btn--light" href="/contact#formulaire">Prendre rendez-vous</a>
+          <a class="cta__phone" href="tel:+33666309622">06 66 30 96 22</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,12 +1,14 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import ContactForm from "@/components/ContactForm.astro";
+import ContactPhone from "@/components/ContactPhone.astro";
+import { CONTACT_FORM_ENABLED } from "@/lib/contact-status";
 import { COMMUNES_ZONE } from "@/lib/catalogue";
 import { PACK_IDS, PACK_LABELS, type PackId } from "@/lib/packs";
 
-const title = "Contact — Le Sourire de Jojo";
+const title = "Contacter une dame de compagnie à Montauban — Le Sourire de Jojo";
 const description =
-  "Demandez votre visite d’évaluation offerte à domicile : Corbarieu, Montauban et alentours (Tarn-et-Garonne). Réponse personnalisée, sans engagement.";
+  "Appelez Céline au 06 66 30 96 22 pour une visite d’évaluation offerte, sans engagement, à Corbarieu, Montauban et alentours.";
 
 const packParam = Astro.url.searchParams.get("pack") ?? "";
 const objetParam = Astro.url.searchParams.get("objet") ?? "";
@@ -36,18 +38,18 @@ const defaultSubject = safePack
   <section class="section">
     <div class="wrap split split--7-5" style="align-items: start">
       <div class="contact-form-slot" id="formulaire" style="scroll-margin-top: 100px">
-        <ContactForm initialPack={safePack} defaultSubject={defaultSubject} />
+        {CONTACT_FORM_ENABLED ? <ContactForm initialPack={safePack} defaultSubject={defaultSubject} /> : <ContactPhone />}
       </div>
 
       <aside class="stack" aria-label="Coordonnées">
-        <div class="card jojo-card">
+        {CONTACT_FORM_ENABLED && <div class="card jojo-card">
           <img src="/images/mascotte/agenda.webp" alt="" width="88" height="88" loading="lazy" />
           <div>
             <span class="eyebrow">Encore plus simple</span>
             <p class="small" style="margin: 6px 0 12px">Jojo, l’assistant du site, vous pose les questions une par une, comme dans une conversation.</p>
             <button type="button" class="btn btn--secondary" data-jojo-start="booking">Remplir avec Jojo</button>
           </div>
-        </div>
+        </div>}
         <div class="card">
           <span class="eyebrow">Par téléphone</span>
           <a class="h2" href="tel:+33666309622" style="text-decoration: none; font-size: var(--fs-xl)">06 66 30 96 22</a>

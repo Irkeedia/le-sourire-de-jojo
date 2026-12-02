@@ -8,7 +8,7 @@ import { ATELIER, COUT_EMPLOYEUR_HORAIRE as C, MENTION_TVA, SALAIRE_NET_HORAIRE_
 
 const title = "Le Sourire de Jojo — Dame de compagnie à domicile, Corbarieu et Montauban";
 const description =
-  "Accompagnement social et bienveillant à domicile par Céline Meunier Ben Neji : seniors autonomes, personnes temporairement immobilisées, parents solos. Corbarieu, Montauban et alentours (Tarn-et-Garonne).";
+  "Céline, dame de compagnie à domicile à Corbarieu, Montauban et alentours : seniors autonomes, personnes immobilisées, parents solos.";
 
 const siteUrl = resolveSiteUrl(Astro.site?.href, Astro.url.origin);
 const homeUrl = absoluteUrl("/", siteUrl);
@@ -164,7 +164,7 @@ const homeUrl = absoluteUrl("/", siteUrl);
           <p class="lead">La qualité d’un accompagnement se joue dans les détails : ton de voix, ponctualité, discrétion.</p>
         </div>
         <ol class="steps reveal">
-          <li class="step"><span class="step__num">1</span><span class="step__tag">Par téléphone ou formulaire</span><h3 class="h3">Premier échange</h3><p class="muted small">Vos attentes, vos contraintes, vos envies, sans promesse irréaliste.</p></li>
+          <li class="step"><span class="step__num">1</span><span class="step__tag">Par téléphone</span><h3 class="h3">Premier échange</h3><p class="muted small">Vos attentes, vos contraintes, vos envies, sans promesse irréaliste.</p></li>
           <li class="step"><span class="step__num">2</span><span class="step__tag">Offerte · environ 45 min</span><h3 class="h3">Visite d’évaluation</h3><p class="muted small">À domicile, avec la famille si vous le souhaitez, pour cadrer les besoins et le rythme.</p></li>
           <li class="step"><span class="step__num">3</span><span class="step__tag">Contrat de travail &amp; CESU</span><h3 class="h3">Des visites à votre rythme</h3><p class="muted small">Pas de « coaching » culpabilisant : un silence partagé, c’est aussi du lien.</p></li>
           <li class="step"><span class="step__num">4</span><span class="step__tag">Carnet &amp; espace familles</span><h3 class="h3">Suivi et ajustement</h3><p class="muted small">Le carnet relie les séances ; on ajuste selon la fatigue, les envies, la saison.</p></li>
@@ -327,7 +327,7 @@ const homeUrl = absoluteUrl("/", siteUrl);
         <div class="section-head section-head--sticky" style="--sticky-top: 120px">
           <span class="eyebrow"><span class="eyebrow__num">09</span>Questions fréquentes</span>
           <h2 class="h2" id="faq-title">Vous vous <em>demandez</em> peut-être…</h2>
-          <p class="muted"><a class="link" href="/a-propos#faq">Toutes les questions</a> · <a class="link" href="/contact#formulaire">Écrivez-nous</a></p>
+          <p class="muted"><a class="link" href="/a-propos#faq">Toutes les questions</a> · <a class="link" href="/contact#formulaire">Appelez Céline</a></p>
         </div>
         <div class="faq reveal">
           {HOME_FAQ.map((item, i) => (
@@ -350,7 +350,6 @@ const homeUrl = absoluteUrl("/", siteUrl);
           <div class="cta__contact">
             <a class="btn btn--light" href="/contact#formulaire">Prendre rendez-vous</a>
             <a class="cta__phone" href="tel:+33666309622">06 66 30 96 22</a>
-            <span class="xs" style="color: rgb(245 243 231 / 0.6)">Ou par le formulaire de contact</span>
           </div>
         </div>
       </div>

@@ -79,8 +79,8 @@ export const INTENTS: Intent[] = [
     chip: "Prendre rendez-vous",
     keys: ["!rendez vous", "!rdv", "!reserver", "!creneau", "prendre", "disponibilite", "dispo", "inscrire", "inscription service", "demande", "commencer", "rappeler", "rappel", "!visite offerte"],
     answer: {
-      text: ["Avec plaisir ! Je vous pose quelques questions ici, ça prend une minute. Céline vous rappelle ensuite pour fixer le jour exact de la visite d’évaluation offerte."],
-      actions: [{ label: "C’est parti", flow: "booking", primary: true }, TEL],
+      text: ["Avec plaisir ! Appelez Céline pour fixer le jour de la visite d’évaluation offerte."],
+      actions: [{ ...TEL, primary: true }],
       mood: "agenda",
     },
   },
@@ -339,7 +339,7 @@ export const INTENTS: Intent[] = [
     answer: {
       text: ["Quatre étapes, sans engagement au départ :"],
       list: [
-        "Premier échange, par téléphone ou formulaire",
+        "Premier échange, par téléphone",
         "Visite d’évaluation offerte à domicile (environ 45 min)",
         "Contrat de travail et déclaration CESU (on vous guide), puis les visites à votre rythme",
         "Suivi et ajustements grâce au carnet et à l’espace familles",
@@ -387,7 +387,7 @@ export const INTENTS: Intent[] = [
     chip: "Date d’ouverture",
     keys: ["!ouverture", "!ouvrir", "!ouvre", "!ouvrez", "lancement", "2027", "janvier", "debut", "quand commencez"],
     answer: {
-      text: ["Le Sourire de Jojo ouvre prochainement. Vous pouvez déjà faire votre demande : Céline vous recontacte pour organiser la visite d’évaluation."],
+      text: ["Le Sourire de Jojo ouvre prochainement. Vous pouvez déjà appeler Céline pour organiser la visite d’évaluation."],
       actions: [BOOK],
     },
   },
@@ -472,7 +472,7 @@ export const INTENTS: Intent[] = [
     chip: "Qui es-tu ?",
     keys: ["!qui es tu", "!tu es qui", "robot", "!ia", "intelligence artificielle", "humain", "chatgpt", "bot", "jojo"],
     answer: {
-      text: ["Je suis Jojo, l’assistant du site ! Je ne suis pas une intelligence artificielle : je connais simplement tout le site par cœur, et je peux transmettre votre demande à Céline."],
+      text: ["Je suis Jojo, l’assistant du site ! Je ne suis pas une intelligence artificielle : je connais simplement tout le site par cœur, et je vous donne le numéro de Céline quand il faut lui parler."],
       next: ["rdv", "tarifs", "activites"],
       mood: "bonjour",
     },
@@ -495,7 +495,7 @@ export const INTENTS: Intent[] = [
     chip: "Partenariats",
     keys: ["!partenaire", "!partenariat", "professionnel", "ccas", "association", "collaborer", "collaboration", "structure"],
     answer: {
-      text: ["Le réseau de partenaires locaux est en construction (santé, mairies, structures locales), pour orienter sans jamais remplacer les soins. Pour devenir partenaire, le plus simple est d’écrire via le formulaire.", "Vous êtes une structure ? Céline propose aussi des ateliers collectifs, sur devis."],
+      text: ["Le réseau de partenaires locaux est en construction (santé, mairies, structures locales), pour orienter sans jamais remplacer les soins. Pour devenir partenaire, le plus simple est d’appeler Céline.", "Vous êtes une structure ? Céline propose aussi des ateliers collectifs, sur devis."],
       actions: [{ label: "Proposer un partenariat", href: "/contact?objet=partenariat#formulaire" }, { label: "Les ateliers", href: "/offres#ateliers" }],
     },
   },
@@ -504,8 +504,8 @@ export const INTENTS: Intent[] = [
     chip: "Contacter Céline",
     keys: ["!telephone", "!appeler", "!numero", "joindre", "contacter", "contact", "mail", "email", "e mail", "ecrire", "message", "adresse"],
     answer: {
-      text: [`Vous pouvez joindre Céline au ${CONTACT_PHONE}, ou lui laisser une demande ici : je la lui transmets.`],
-      actions: [TEL, { label: "Laisser une demande", flow: "booking", primary: true }, { label: "Formulaire de contact", href: "/contact#formulaire" }],
+      text: [`Vous pouvez joindre Céline au ${CONTACT_PHONE}, par téléphone ou par SMS.`],
+      actions: [{ ...TEL, primary: true }, { label: "Page contact", href: "/contact" }],
       mood: "telephone",
     },
   },
@@ -530,7 +530,7 @@ export const AU_REVOIR: Answer = { text: ["Au revoir, et belle journée ! Je res
 
 /** Suggestions d'accueil selon la page visitée */
 export const PAGE_HINTS: Record<string, { text: string; next: string[] }> = {
-  "/": { text: "Je connais le site par cœur. Je peux vous renseigner, calculer un prix ou demander une visite pour vous.", next: ["rdv", "tarifs", "activites", "zone", "credit", "espace"] },
+  "/": { text: "Je connais le site par cœur. Je peux vous renseigner, calculer un prix ou vous donner le numéro de Céline.", next: ["rdv", "tarifs", "activites", "zone", "credit", "espace"] },
   "/services": { text: "Vous regardez les activités : je peux vous détailler un pôle ou vous dire ce qui est compris.", next: ["compagnie", "sorties", "repit", "rdv"] },
   "/offres": { text: "Une question de prix ? Dites-moi un nombre d’heures, par exemple « 3 h par semaine », et je calcule.", next: ["emploi", "credit", "apa", "ateliers"] },
   "/remunerer-celine": { text: "Une question sur le CESU, le contrat ou l’avance immédiate ? Demandez-moi.", next: ["emploi", "credit", "apa", "rdv"] },

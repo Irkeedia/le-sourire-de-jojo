@@ -2,6 +2,7 @@
 // Chargé à la demande (premier toucher du bouton). Tout le texte affiché vient de
 // src/lib/chat-knowledge.ts ; ce que tape la personne n'est jamais injecté en HTML.
 
+import { CONTACT_FORM_ENABLED } from "@/lib/contact-status";
 import {
   AU_REVOIR,
   BONJOUR,
@@ -453,6 +454,17 @@ function ask(label: string, then: () => void) {
 
 /* ---------- Le parcours ---------- */
 function startFlow(mode: BookingData["mode"], question?: string) {
+  if (!CONTACT_FORM_ENABLED) {
+    state.flow = null;
+    save();
+    reply({
+      text: [`Le plus simple est d’appeler Céline au ${PHONE.display}, ou de lui envoyer un SMS.`],
+      actions: [{ label: `Appeler ${PHONE.display}`, href: `tel:${PHONE.e164}`, primary: true }],
+      next: ["tarifs", "activites", "zone"],
+      mood: "agenda",
+    });
+    return;
+  }
   state.flow = { step: 0, editing: false, data: { mode, question, askQuestion: mode === "question" && !question } };
   save();
   if (mode === "booking") {
@@ -812,8 +824,14 @@ function fallback(raw: string, p: Parsed) {
     .map((x) => x.i.id);
   reply(
     {
-      text: ["Je ne suis pas sûr d’avoir compris. Je peux transmettre votre question telle quelle à Céline, ou vous pouvez choisir un sujet :"],
-      actions: [{ label: "Transmettre ma question à Céline", flow: "question", primary: true }],
+      text: [CONTACT_FORM_ENABLED
+          ? "Je ne suis pas sûr d’avoir compris. Je peux transmettre votre question telle quelle à Céline, ou vous pouvez choisir un sujet :"
+          : "Je ne suis pas sûr d’avoir compris. Vous pouvez poser la question à Céline par téléphone, ou choisir un sujet :"],
+      actions: [
+        CONTACT_FORM_ENABLED
+          ? { label: "Transmettre ma question à Céline", flow: "question", primary: true }
+          : { label: `Appeler ${PHONE.display}`, href: `tel:${PHONE.e164}`, primary: true },
+      ],
       next: [...loose, "tarifs", "activites", "rdv"].slice(0, 5),
       mood: "oups",
     },
@@ -899,6 +917,7 @@ function build() {
   built = true;
   msgsEl.replaceChildren();
   renderWelcome();
+  if (!CONTACT_FORM_ENABLED) state.flow = null;
   state.msgs.forEach((m) => (m.from === "user" ? renderUser(m.text) : renderAnswer(m.answer, m.kind)));
   if (state.flow) {
     const step = currentStep();

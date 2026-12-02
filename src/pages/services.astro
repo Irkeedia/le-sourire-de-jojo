@@ -3,9 +3,9 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import { POLES, type PoleId } from "@/lib/catalogue";
 import { ATELIER, COUT_EMPLOYEUR_HORAIRE as C, euros } from "@/lib/tarif";
 
-const title = "Nos services — Le Sourire de Jojo";
+const title = "Compagnie et activités à domicile, Montauban — Le Sourire de Jojo";
 const description =
-  "Compagnie et lien social, mobilité et vie sociale, répit et vie pratique, carnet de sourires : l’accompagnement à domicile autour de Corbarieu et Montauban.";
+  "Conversation, jeux, sorties, répit des aidants et vie pratique : l’accompagnement à domicile de Céline à Corbarieu, Montauban et alentours.";
 
 /** Même coût horaire pour tous les pôles : Céline est salariée de la famille (emploi direct, CESU). */
 function prixPole(id: PoleId): string {
@@ -75,7 +75,7 @@ function prixPole(id: PoleId): string {
           <h2 class="h2" id="deroule-title">Quatre étapes, <em>sans engagement</em> au départ</h2>
         </div>
         <ol class="steps reveal">
-          <li class="step"><span class="step__num">1</span><span class="step__tag">Par téléphone ou formulaire</span><h3 class="h3">Premier échange</h3><p class="muted small">Vos attentes, vos contraintes, vos envies, sans promesse irréaliste.</p></li>
+          <li class="step"><span class="step__num">1</span><span class="step__tag">Par téléphone</span><h3 class="h3">Premier échange</h3><p class="muted small">Vos attentes, vos contraintes, vos envies, sans promesse irréaliste.</p></li>
           <li class="step"><span class="step__num">2</span><span class="step__tag">Offerte · environ 45 min</span><h3 class="h3">Visite d’évaluation</h3><p class="muted small">À domicile, avec la famille si vous le souhaitez, pour cadrer les besoins et le rythme.</p></li>
           <li class="step"><span class="step__num">3</span><span class="step__tag">Contrat de travail &amp; CESU</span><h3 class="h3">Des visites à votre rythme</h3><p class="muted small">Pas de « coaching » culpabilisant : un silence partagé, c’est aussi du lien.</p></li>
           <li class="step"><span class="step__num">4</span><span class="step__tag">Carnet &amp; espace familles</span><h3 class="h3">Suivi et ajustement</h3><p class="muted small">Le carnet relie les séances ; on ajuste selon la fatigue, les envies, la saison.</p></li>
