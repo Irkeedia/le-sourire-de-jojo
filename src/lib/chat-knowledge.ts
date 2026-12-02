@@ -387,7 +387,7 @@ export const INTENTS: Intent[] = [
     chip: "Date d’ouverture",
     keys: ["!ouverture", "!ouvrir", "!ouvre", "!ouvrez", "lancement", "2027", "janvier", "debut", "quand commencez"],
     answer: {
-      text: ["Le Sourire de Jojo ouvre le 2 janvier 2027. Vous pouvez déjà faire votre demande : Céline vous recontacte pour organiser la visite d’évaluation."],
+      text: ["Le Sourire de Jojo ouvre prochainement. Vous pouvez déjà faire votre demande : Céline vous recontacte pour organiser la visite d’évaluation."],
       actions: [BOOK],
     },
   },
