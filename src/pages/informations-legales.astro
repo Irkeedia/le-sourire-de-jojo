@@ -6,7 +6,7 @@ import AnnulationContent from "@/components/legal/AnnulationContent.astro";
 
 const title = "Informations légales — Le Sourire de Jojo";
 const description =
-  "Mentions légales, RGPD, conditions générales des ateliers, annulation et résiliation, consentement et contrat : tous les documents du Sourire de Jojo sur une seule page. SIRET 132 633 868 00014.";
+  "Mentions légales, RGPD, conditions générales des ateliers, annulation et résiliation, consentement : tous les documents du Sourire de Jojo sur une seule page. SIRET 132 633 868 00014.";
 ---
 
 <BaseLayout title={title} description={description} breadcrumb={[{ href: "/", label: "Accueil" }, { label: "Informations légales" }]}>
@@ -33,7 +33,6 @@ const description =
         <a href="#cgv">CGV des ateliers <span>03</span></a>
         <a href="#annulation">Annulation &amp; résiliation <span>04</span></a>
         <a href="#consentement">Consentement <span>05</span></a>
-        <a href="#contrat">Contrat d’ateliers <span>06</span></a>
       </nav>
 
       <div class="doc">
@@ -43,10 +42,11 @@ const description =
           </div>
           <dl class="kv">
             <dt>Entrepreneure</dt><dd>Céline Meunier Ben Neji, EI</dd>
-            <dt>SIRET</dt><dd>132 633 868 00014</dd>
+            <dt>SIRET</dt><dd>132 633 868 00014 — ouverture prochaine</dd>
+            <dt>Adresse</dt><dd>781 Chemin de la Serre, 82370 Corbarieu</dd>
             <dt>Code APE</dt><dd>88.10A (aide à domicile)</dd>
             <dt>TVA</dt><dd>Non applicable, art. 293 B du CGI</dd>
-            <dt>Assurance RC professionnelle</dt><dd><span class="tag-todo">[Assureur — n° de contrat]</span></dd>
+            <dt>Assurance RC professionnelle</dt><dd>À souscrire avant le premier atelier</dd>
             <dt>Médiation de la consommation (clients particuliers)</dt><dd><a href="#mediation">NotreAccord Consommation</a></dd>
           </dl>
           <MentionsContent />
@@ -81,13 +81,6 @@ const description =
             <div class="doc-block__dl"><a class="btn btn--secondary btn--sm" href="/consentement">Ouvrir le document</a></div>
           </div>
           <p class="muted small">Le consentement se donne en ligne, par les cases du <a class="link" href="/contact#formulaire">formulaire de contact</a>, ou sur papier avec ce document à compléter, imprimer ou enregistrer en PDF, puis à signer à la main.</p>
-        </article>
-
-        <article class="doc-block" id="contrat" aria-labelledby="t-contrat" style="background: var(--ivoire)">
-          <div class="doc-block__head" style="border: 0; padding: 0">
-            <div class="stack"><h2 class="h2" id="t-contrat" style="font-size: var(--fs-xl)">Contrat d’ateliers collectifs</h2><p class="muted small">Pour les structures : après le devis, Céline prépare le contrat d’ateliers. Vous le relisez, le signez en ligne (au doigt, au stylet ou à la souris), puis l’imprimez ou l’enregistrez en PDF ou en Word.</p></div>
-            <a class="btn btn--primary" href="/contrat">Ouvrir le contrat</a>
-          </div>
         </article>
       </div>
     </div>

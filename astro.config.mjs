@@ -22,6 +22,7 @@ export default defineConfig({
     "/legal": "/informations-legales",
     "/cgv": "/informations-legales#cgv",
     "/conditions-annulation": "/informations-legales#annulation",
+    "/contrat": "/informations-legales",
     "/plan-du-site": "/",
     "/presentation": "/",
   },

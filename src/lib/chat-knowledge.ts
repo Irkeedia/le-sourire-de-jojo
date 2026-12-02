@@ -126,9 +126,9 @@ export const INTENTS: Intent[] = [
     answer: {
       text: [`Pour les EHPAD, résidences autonomie, CCAS, associations et clubs, Céline anime des ateliers collectifs : ${ATELIER.prixEur} € net la séance de ${ATELIER.duree}, ${ATELIER.participants}, matériel fourni.`],
       list: [
-        `Déplacement compris jusqu’à ${ATELIER.kmInclusAllerRetour} km aller-retour autour de Corbarieu ; au-delà, ${euros(IK_EUR_PAR_KM)} / km`,
+        `Déplacement compris jusqu’à ${ATELIER.rayonInclusKm} km autour de Corbarieu ; au-delà, ${euros(IK_EUR_PAR_KM)} / km`,
         `Cycle type de ${ATELIER.cycleSeances} séances : ${ATELIER.cyclePrixEur} €`,
-        `Devis, bon de commande et facture ; paiement à ${ATELIER.delaiPaiementJours} jours`,
+        `Devis gratuit et facture ; paiement à ${ATELIER.delaiPaiementJours} jours`,
       ],
       note: `${MENTION_TVA}.`,
       actions: [{ label: "Demander un devis", href: "/contact?pack=ateliers&objet=ateliers#formulaire", primary: true }, { label: "Voir les ateliers", href: "/offres#ateliers" }],
@@ -423,7 +423,7 @@ export const INTENTS: Intent[] = [
     keys: ["!contrat", "signer", "signature", "engagement", "resilier", "resiliation", "devis"],
     answer: {
       text: [faq("Comment se passe la signature"), "Il n’y a aucun engagement au moment de la visite d’évaluation."],
-      actions: [MODE_EMPLOI, { label: "Contrat des ateliers", href: "/informations-legales#contrat" }],
+      actions: [MODE_EMPLOI],
       next: ["annulation", "emploi"],
     },
   },
@@ -484,7 +484,7 @@ export const INTENTS: Intent[] = [
     answer: {
       text: [
         "Le Sourire de Jojo, c’est Céline Meunier Ben Neji, entrepreneure individuelle (EI), SIRET 132 633 868 00014. Ce n’est pas un organisme de services à la personne : à domicile, Céline est salariée de la famille ; les ateliers pour les structures sont facturés par sa micro-entreprise.",
-        "Mentions légales, conditions des ateliers, annulation, consentement et contrat sont réunis sur une seule page. Ce qui se dit à la maison reste à la maison : les données sont traitées dans le cadre du RGPD.",
+        "Mentions légales, conditions des ateliers, annulation et consentement sont réunis sur une seule page. Ce qui se dit à la maison reste à la maison : les données sont traitées dans le cadre du RGPD.",
         "Médiation de la consommation (clients particuliers) : NotreAccord Consommation (mediation-consommation.notreaccord.com).",
       ],
       actions: [{ label: "Informations légales", href: "/informations-legales" }],

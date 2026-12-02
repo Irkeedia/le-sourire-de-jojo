@@ -12,8 +12,8 @@ import { ATELIER, IK_EUR_PAR_KM, MENTION_TVA, euros } from "@/lib/tarif";
   <p class="mt-6 leading-relaxed text-marine/85">
       Les présentes conditions générales de vente encadrent les <strong>ateliers collectifs</strong> proposés par
       <strong>Céline Meunier Ben Neji, EI</strong> (Le Sourire de Jojo, SIRET 132 633 868 00014) aux structures : EHPAD, résidences
-      autonomie, CCAS, associations, clubs (ci-après « le Client »). Elles complètent le <strong>devis</strong> et le
-      <strong>bon de commande</strong> : en cas d’écart, les documents signés prévalent. Voir aussi les
+      autonomie, CCAS, associations, clubs (ci-après « le Client »). Elles complètent le <strong>devis</strong> :
+      en cas d’écart, le devis signé prévaut. Voir aussi les
       <a href="#annulation" class="font-medium text-aquarelle-bleu underline underline-offset-2 hover:text-marine">conditions d’annulation</a>
       et leur <a href="/imprimer/conditions-annulation" class="font-medium text-aquarelle-bleu underline underline-offset-2 hover:text-marine">version PDF</a>.
     </p>
@@ -31,7 +31,7 @@ import { ATELIER, IK_EUR_PAR_KM, MENTION_TVA, euros } from "@/lib/tarif";
       <p>
         Les présentes CGV s’appliquent aux <strong>ateliers collectifs</strong> de lien social, de mémoire et de créativité animés par
         Céline Meunier Ben Neji (ci-après « la Prestataire ») dans les locaux du Client. Chaque commande fait l’objet d’un
-        <strong>devis</strong>, puis d’un <strong>bon de commande</strong> ou d’un devis signé précisant le nombre de séances, les dates,
+        <strong>devis</strong>, puis d’un devis signé précisant le nombre de séances, les dates,
         le lieu et le prix. Une feuille d’émargement est tenue à chaque séance.
       </p>
     </div>
@@ -52,8 +52,8 @@ import { ATELIER, IK_EUR_PAR_KM, MENTION_TVA, euros } from "@/lib/tarif";
     <div class="legal-prose">
       <p>
         <strong>{ATELIER.prixEur} € net par séance</strong> ({MENTION_TVA}). Exemple : cycle de {ATELIER.cycleSeances} séances,
-        {ATELIER.cyclePrixEur} €. Le déplacement est compris jusqu’à {ATELIER.kmInclusAllerRetour} km aller-retour autour de Corbarieu ;
-        au-delà, il est facturé {euros(IK_EUR_PAR_KM)} par kilomètre, indiqué au devis. Le prix applicable est celui du devis accepté.
+        {ATELIER.cyclePrixEur} €. Le déplacement est compris jusqu’à {ATELIER.rayonInclusKm} km autour de Corbarieu ;
+        au-delà, les kilomètres supplémentaires (aller et retour) sont facturés {euros(IK_EUR_PAR_KM)} chacun, indiqués au devis. Le prix applicable est celui du devis accepté.
       </p>
     </div>
   </details>
@@ -87,7 +87,7 @@ import { ATELIER, IK_EUR_PAR_KM, MENTION_TVA, euros } from "@/lib/tarif";
       <p>
         Conformément à l’<strong>art. 1240 du Code civil</strong>, la responsabilité de la Prestataire ne peut être engagée qu’en cas de
         <strong>faute</strong> dans l’exécution de la prestation, dans la limite du lien causal. Assurance responsabilité civile
-        professionnelle : <strong>[Assureur — n° de contrat]</strong> ; les garanties réelles sont celles du contrat d’assurance.
+        professionnelle : <strong>à souscrire avant le premier atelier</strong> ; les garanties réelles sont celles du contrat d’assurance.
       </p>
     </div>
   </details>
@@ -104,7 +104,7 @@ import { ATELIER, IK_EUR_PAR_KM, MENTION_TVA, euros } from "@/lib/tarif";
     <summary><span class="n">8</span>Capacité à contracter</summary>
     <div class="legal-prose">
       <p>
-        Le signataire du devis ou du bon de commande garantit être habilité à engager la structure.
+        Le signataire du devis garantit être habilité à engager la structure.
       </p>
     </div>
   </details>

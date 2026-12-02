@@ -31,8 +31,11 @@ export const COUT_EMPLOYEUR_HORAIRE: Record<ProfilEmployeur, { avantCredit: numb
 /** Âge à partir duquel l'exonération est automatique (80 ans depuis juillet 2026, et non plus 70 ans). */
 export const AGE_EXONERATION = 80;
 
-/** Indemnités kilométriques pour les trajets faits pour l'employeur (courses, rendez-vous), à écrire au contrat. */
-export const IK_EUR_PAR_KM = 0.4;
+/**
+ * Indemnités kilométriques pour les trajets faits pour l'employeur (courses, rendez-vous), à écrire au contrat.
+ * Voiture de 6 CV : minimum 0,41 €/km jusqu'à 2 000 km par an (barème de l'administration, service-public F527 ; F142).
+ */
+export const IK_EUR_PAR_KM = 0.41;
 
 /** Convention collective des particuliers employeurs et de l'emploi à domicile. */
 export const IDCC = "3239";
@@ -42,7 +45,8 @@ export const ATELIER = {
   prixEur: 80,
   duree: "1 h à 1 h 30",
   participants: "6 à 12 participants",
-  kmInclusAllerRetour: 25,
+  /** Rayon autour de Corbarieu (réponse de Céline, 02/12/2026). */
+  rayonInclusKm: 25,
   cycleSeances: 8,
   cyclePrixEur: 640,
   acomptePct: 30,

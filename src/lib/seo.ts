@@ -23,7 +23,6 @@ export const SITEMAP_ROUTES: { path: string; changefreq: string; priority: numbe
   { path: "/a-propos", changefreq: "monthly", priority: 0.85 },
   { path: "/contact", changefreq: "monthly", priority: 0.9 },
   { path: "/informations-legales", changefreq: "yearly", priority: 0.6 },
-  { path: "/contrat", changefreq: "yearly", priority: 0.5 },
   { path: "/consentement", changefreq: "yearly", priority: 0.5 },
 ];
 
@@ -65,7 +64,7 @@ export const MORE_FAQ = [
   {
     question: "Comment se passe la signature du contrat ?",
     answer:
-      "À domicile, Céline est votre salariée : après la visite d’évaluation, on prépare ensemble le contrat de travail (obligatoire au-delà de 3 h par semaine, ou au-delà de 4 semaines de suite), selon la convention collective des particuliers employeurs. Pour les ateliers des structures, un contrat d’atelier se signe en ligne, au doigt, au stylet ou à la souris.",
+      "À domicile, Céline est votre salariée : après la visite d’évaluation, on prépare ensemble le contrat de travail (obligatoire au-delà de 3 h par semaine, ou au-delà de 4 semaines de suite), selon la convention collective des particuliers employeurs. Pour les ateliers des structures, tout commence par un devis gratuit.",
   },
 ] as const;
 
