@@ -134,7 +134,7 @@ Guide complet : [`docs/ENVIRONNEMENT.md`](docs/ENVIRONNEMENT.md).
 | `npm run start` | Démarrage Node après build |
 | `npm run images` | Regénère les images du site depuis `assets-src/` |
 | `npm run dev:familles` | Site + Postgres local (`.local-db/`) pour essayer l’espace familles |
-| `npm run test:familles` | Test de bout en bout de l’espace familles, 131 vérifications (à lancer après `npm run build`) |
+| `npm run test:familles` | Test de bout en bout de l’espace familles, 131 vérifications (137 avec PUBLIC_SITE_URL) (à lancer après `npm run build`) |
 
 ---
 
@@ -309,7 +309,7 @@ Espace privé où Céline publie ses comptes-rendus de visite (mot, photos, page
 - **Cloisonnement** : un proche ne voit que les dossiers auxquels il est rattaché. Chaque page (`loadDossierPage`) et chaque API (`guard`) vérifie l’accès ; un dossier inaccessible répond « introuvable » sans révéler son existence. Les écritures venant d’un autre site sont refusées.
 - **Photos et documents** : photos réduites dans le navigateur (1600 px, une par une pour rester sous la limite de 4,5 Mo de Vercel) puis ré-encodées en WebP ; documents images ré-encodés en JPEG ; les **métadonnées sont effacées** (position GPS, modèle du téléphone). Les PDF sont vérifiés (signature `%PDF-`). Tout est stocké dans Postgres (table `files`), servi aux seuls membres du dossier, avec un cache privé.
 - Code : `src/lib/family-space.ts` (règles d’accès, garde des API), `src/lib/dossier-data.ts` (messagerie, agenda, documents, album, tableau de bord, notifications), `src/lib/password-reset.ts`, `src/lib/dossier-page.ts`, `src/layouts/EspaceLayout.astro`, `src/layouts/AuthLayout.astro`, `src/components/espace/`, `src/models/`, `src/pages/compte/`, `src/pages/api/`.
-- Test : `npm run build && npm run test:familles` (131 vérifications : cloisonnement de chaque rubrique et de la cloche, mot de passe oublié et liens de réinitialisation, heure de Paris, absence de script intégré sans nonce dans les 15 pages).
+- Test : `npm run build && npm run test:familles` (131 vérifications (137 avec PUBLIC_SITE_URL) : cloisonnement de chaque rubrique et de la cloche, mot de passe oublié et liens de réinitialisation, heure de Paris, absence de script intégré sans nonce dans les 15 pages).
 
 **Essayer en local**
 

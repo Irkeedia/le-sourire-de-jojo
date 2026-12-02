@@ -105,6 +105,7 @@ try {
   const tokenOf = async (dossierId, label) => {
     const res = await celine.request(`/api/dossiers/${dossierId}/invitations`, { method: "POST", json: { label } });
     const link = (await celine.data(res)).link ?? "";
+    if (process.env.PUBLIC_SITE_URL) check(`le lien d'invitation « ${label} » porte l'adresse du site`, link.startsWith(process.env.PUBLIC_SITE_URL + "/"), link.split("?")[0]);
     return new URL(link).searchParams.get("invitation");
   };
   const tokenA = await tokenOf(dossierA, "son fils Paul");

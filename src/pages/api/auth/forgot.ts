@@ -4,6 +4,7 @@ import { isSameOriginRequest, json, readJson } from "@/lib/family-space";
 import { isDbConfigured } from "@/lib/db-config";
 import { isSmtpConfigured, sendSiteMail } from "@/lib/mail";
 import { createPasswordReset, resetLink } from "@/lib/password-reset";
+import { resolveSiteUrl } from "@/lib/seo";
 import { forgotSchema } from "@/lib/zod-auth";
 
 export const prerender = false;
@@ -12,7 +13,7 @@ export const prerender = false;
  * Mot de passe oublié. Réponse identique que le compte existe ou non
  * (on ne révèle jamais si une adresse est inscrite). Limité par le middleware (/api/auth/).
  */
-export const POST: APIRoute = async ({ request, url }) => {
+export const POST: APIRoute = async ({ request, url, site }) => {
   if (!isDbConfigured()) return json({ ok: false, error: "Espace familles pas encore activé." }, 503);
   if (!isSameOriginRequest(request, url)) return json({ ok: false, error: "Requête refusée." }, 403);
 
@@ -33,7 +34,7 @@ export const POST: APIRoute = async ({ request, url }) => {
       ]);
       if (user) {
         const token = await createPasswordReset(user.id);
-        // Le lien utilise l'adresse du site telle que reçue : sur Vercel, seuls nos domaines arrivent ici.
+        // Adresse officielle du site (PUBLIC_SITE_URL) : sur Vercel, le serveur se voit comme « localhost ».
         await sendSiteMail({
           to: user.email,
           subject: "Votre nouveau mot de passe — Le Sourire de Jojo",
@@ -42,7 +43,7 @@ export const POST: APIRoute = async ({ request, url }) => {
             "",
             "Vous avez demandé à changer le mot de passe de votre espace familles.",
             "Cliquez sur ce lien (valable une heure, une seule fois) :",
-            resetLink(url.origin, token),
+            resetLink(resolveSiteUrl(site?.href, url.origin), token),
             "",
             "Si vous n’êtes pas à l’origine de cette demande, ignorez simplement ce message.",
             "",

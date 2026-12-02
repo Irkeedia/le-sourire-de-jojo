@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { createInvitation, guard, INVITATION_TTL_DAYS, json, readJson } from "@/lib/family-space";
+import { resolveSiteUrl } from "@/lib/seo";
 import { invitationSchema } from "@/lib/zod-auth";
 
 export const prerender = false;
@@ -20,6 +21,6 @@ export const POST: APIRoute = async (ctx) => {
   if (!parsed.success) return json({ ok: false, errors: parsed.error.flatten().fieldErrors }, 422);
 
   const token = await createInvitation(dossierId, parsed.data.label);
-  const link = new URL(`/compte/inscription?invitation=${encodeURIComponent(token)}`, ctx.url.origin).href;
+  const link = new URL(`/compte/inscription?invitation=${encodeURIComponent(token)}`, resolveSiteUrl(ctx.site?.href, ctx.url.origin)).href;
   return json({ ok: true, link, expiresInDays: INVITATION_TTL_DAYS }, 201);
 };
