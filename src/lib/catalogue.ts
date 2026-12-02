@@ -74,7 +74,7 @@ export const POLES: Pole[] = [
 export const INCLUS = [
   "Une visite d’évaluation offerte à domicile (environ 45 minutes)",
   "Le carnet des sourires, rempli à chaque visite",
-  "L’espace familles en ligne, pour suivre les visites à distance",
+  "Bientôt, l’espace familles en ligne, pour suivre les visites à distance",
   "Aucun frais de trajet pour venir chez vous dans la zone d’intervention",
 ];
 

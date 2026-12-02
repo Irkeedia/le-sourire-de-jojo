@@ -402,7 +402,7 @@ export const INTENTS: Intent[] = [
     chip: "Le carnet de sourires",
     keys: ["!carnet", "sourires", "journal", "suivi", "nouvelles", "liaison", "raconter"],
     answer: {
-      text: ["Le carnet de sourires est rempli à chaque visite : petits faits marquants, préférences, photos, envies. Pas un dossier médical : une histoire à plusieurs voix.", "Les familles peuvent aussi suivre les visites à distance dans l’espace familles."],
+      text: ["Le carnet de sourires est rempli à chaque visite : petits faits marquants, préférences, photos, envies. Pas un dossier médical : une histoire à plusieurs voix.", "Bientôt, les familles pourront aussi suivre les visites à distance dans l’espace familles."],
       actions: [{ label: "Découvrir le carnet", href: "/services#carnet" }],
       next: ["espace"],
     },
@@ -412,7 +412,7 @@ export const INTENTS: Intent[] = [
     chip: "Espace familles",
     keys: ["!espace familles", "!espace famille", "!compte", "connexion", "connecter", "identifiant", "mot de passe", "!s inscrire", "creer un compte", "login", "acces"],
     answer: {
-      text: ["Chaque famille accompagnée reçoit un compte personnel pour suivre les visites. Il se crée avec le lien d’invitation envoyé par Céline, une fois l’accompagnement mis en place."],
+      text: ["L’espace familles ouvre bientôt. Chaque famille accompagnée aura un compte personnel pour suivre les visites, créé avec le lien d’invitation envoyé par Céline."],
       actions: [{ label: "Se connecter", href: "/compte/connexion" }, { label: "Mot de passe oublié", href: "/compte/mot-de-passe-oublie" }],
       next: ["carnet", "rdv"],
     },
