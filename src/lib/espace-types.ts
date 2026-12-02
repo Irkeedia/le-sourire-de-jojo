@@ -10,7 +10,8 @@ export type EspaceSection =
   | "proches"
   | "reglages"
   | "compte"
-  | "dossiers";
+  | "dossiers"
+  | "visites";
 
 export type IconName =
   | "carnet"
@@ -38,4 +39,5 @@ export type IconName =
   | "close"
   | "sun"
   | "key"
-  | "folders";
+  | "folders"
+  | "chart";

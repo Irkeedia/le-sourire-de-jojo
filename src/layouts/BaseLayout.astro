@@ -3,9 +3,11 @@ import "../styles/fonts";
 import "../styles/global.css";
 import "../styles/site.css";
 import "../styles/chat.css";
+import "../styles/cookies.css";
 import SiteHeader from "@/components/SiteHeader.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
 import ChatBot from "@/components/ChatBot.astro";
+import CookieConsent from "@/components/CookieConsent.astro";
 import { APPLE_TOUCH_ICON_SRC, FAVICON_SRC } from "@/lib/brand";
 import {
   allowIndexing,
@@ -104,8 +106,10 @@ const structured = mergeJsonLd(schemas);
     </main>
     <SiteFooter />
     <ChatBot />
+    <CookieConsent />
     <script>
       import "@/scripts/site";
+      import "@/scripts/cookies";
     </script>
   </body>
 </html>

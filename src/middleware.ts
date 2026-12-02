@@ -101,6 +101,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
   }
 
+  if (url.pathname === "/api/cookies" && request.method === "POST") {
+    const rl = await rateLimitAsync(`cookies:${getClientIp(request)}`, 30, 15 * 60 * 1000, "cookies");
+    if (!rl.ok) return forbiddenResponse(request, "Trop de demandes. Réessayez plus tard.", 429);
+  }
+
   if (url.pathname === "/api/contact" && request.method === "POST") {
     const ip = getClientIp(request);
     const rl = await rateLimitAsync(
@@ -123,6 +128,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   const response = await next();
+  if (!url.pathname.startsWith("/api/") && !url.pathname.startsWith("/compte")) {
+    try {
+      const { countPageView } = await import("@/lib/audience");
+      countPageView({ request, url, cookies, response, signedIn: Boolean(context.locals.user), siteHost: context.site?.hostname });
+    } catch (e) {
+      console.error("Compteur de visites:", e);
+    }
+  }
   const out = new Headers(response.headers);
   applySecurityHeaders(request, out, { cspNonce: context.locals.cspNonce });
 

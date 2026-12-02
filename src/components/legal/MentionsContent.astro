@@ -90,7 +90,7 @@ import MediationNotice from "@/components/legal/MediationNotice.astro";
             <strong>Bases juridiques :</strong> notamment l’exécution de mesures précontractuelles ou du contrat ; le respect
             d’obligations légales (comptabilité, fiscalité, archivage lorsque requis) ; l’intérêt légitime pour la sécurité du site et
             la lutte contre les abus ; le <strong>consentement</strong> lorsqu’il est requis pour des traitements non indispensables
-            au cœur du service (par exemple certaines communications facultatives), recueilli de façon distincte et documentée le cas
+            au cœur du service (par exemple le cookie de visite ou certaines communications facultatives), recueilli de façon distincte et documentée le cas
             échéant.
           </p>
           <p class="mt-4">
@@ -126,17 +126,31 @@ import MediationNotice from "@/components/legal/MediationNotice.astro";
           </p>
     </div>
   </details>
-  <details>
-    <summary><span class="n">E</span>Cookies &amp; traceurs</summary>
+  <details id="cookies">
+    <summary><span class="n">E</span>Cookies &amp; mesure des visites</summary>
     <div class="legal-prose">
       <p class="mt-4">
-            Ce site <strong>n’utilise aucun cookie publicitaire ni outil de mesure d’audience</strong>. C’est pourquoi aucun
-            bandeau de consentement ne vous est présenté.
+            Ce site <strong>n’utilise aucun cookie publicitaire</strong> et aucun outil de mesure extérieur. Le comptage des visites est
+            fait par le site lui-même, pour Céline Meunier Ben Neji, dans sa base de données hébergée à Francfort. Vous pouvez revoir
+            votre choix à tout moment avec le lien « Gérer mes cookies », en bas de chaque page.
           </p>
           <p class="mt-4">
-            <strong>Cookie strictement nécessaire :</strong> uniquement si vous vous connectez à l’espace famille, un cookie de
-            session (<code>sdcj_session</code>) vous garde connecté, au plus 30 jours. Il est exempté de consentement car
-            indispensable au service que vous demandez.
+            <strong>Avec votre accord seulement :</strong> le cookie <code>sdcj_visite</code> contient un numéro tiré au hasard, qui sert
+            uniquement à compter les personnes différentes qui visitent ce site. Il dure 6 mois, sans prolongation automatique. La base
+            n’en garde qu’une empreinte, avec les jours de visite et la date de votre accord, pendant 13 mois au plus. Il n’est relié ni à
+            votre nom ni à l’espace familles. Refuser n’a aucune conséquence sur le site ; refuser après avoir accepté efface le cookie et
+            ces informations.
+          </p>
+          <p class="mt-4">
+            <strong>Comptage sans cookie :</strong> pour tous les visiteurs non connectés, le site additionne par jour les pages ouvertes et
+            leur provenance (moteur de recherche, réseau social, autre site, accès direct). Ce sont des totaux anonymes, conservés 25 mois
+            au plus : ce compteur n’enregistre ni adresse IP, ni appareil, ni parcours individuel. Si votre navigateur demande à ne pas être
+            suivi, votre passage n’est pas compté.
+          </p>
+          <p class="mt-4">
+            <strong>Cookies strictement nécessaires</strong>, exemptés de consentement : <code>sdcj_choix</code> retient votre réponse sur
+            les cookies pendant 6 mois ; <code>sdcj_session</code>, uniquement si vous vous connectez à l’espace familles, vous garde
+            connecté, au plus 30 jours.
           </p>
           <p class="mt-4">
             <strong>Carte Google Maps :</strong> elle n’est pas chargée à l’ouverture des pages. Elle ne s’affiche que si vous

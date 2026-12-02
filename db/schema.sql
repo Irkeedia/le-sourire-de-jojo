@@ -119,3 +119,28 @@ create table if not exists files (
   created_at timestamptz not null default now()
 );
 create index if not exists files_dossier on files (dossier_id, kind, created_at desc);
+
+-- Visites du site public : des totaux par jour, sans cookie, sans adresse IP, sans personne identifiée.
+create table if not exists visit_counts (
+  day date not null,
+  path text not null check (char_length(path) <= 80),
+  source text not null check (char_length(source) <= 20),
+  views integer not null default 0,
+  arrivals integer not null default 0,
+  primary key (day, path, source)
+);
+
+-- Visiteurs différents : seulement les personnes qui ont accepté le cookie sdcj_visite (hash, jamais le cookie).
+create table if not exists visit_visitors (
+  day date not null,
+  visitor_hash text not null,
+  primary key (day, visitor_hash)
+);
+create index if not exists visit_visitors_hash on visit_visitors (visitor_hash);
+
+-- Preuve de l'accord : version du bandeau et date. Effacée si la personne change d'avis.
+create table if not exists cookie_consents (
+  visitor_hash text primary key,
+  version text not null,
+  accepted_at timestamptz not null default now()
+);

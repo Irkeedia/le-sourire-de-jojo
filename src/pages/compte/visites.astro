@@ -1,0 +1,214 @@
+---
+import EspaceLayout from "@/layouts/EspaceLayout.astro";
+import { audienceStats, PAGE_LABELS, SOURCE_LABELS, type AudienceStats } from "@/lib/audience";
+import { isDbConfigured } from "@/lib/db-config";
+import { isAdmin } from "@/lib/family-space";
+
+/** Visites du site public : réservé à Céline et à l'administration informatique. */
+if (!isAdmin(Astro.locals.user)) return Astro.redirect("/compte");
+
+const PERIODS = [
+  { days: 7, label: "7 jours" },
+  { days: 30, label: "30 jours" },
+  { days: 90, label: "3 mois" },
+  { days: 365, label: "12 mois" },
+];
+const asked = Number(Astro.url.searchParams.get("jours"));
+const period = PERIODS.find((p) => p.days === asked) ?? PERIODS[1];
+
+let stats: AudienceStats | null = null;
+if (isDbConfigured()) {
+  try {
+    stats = await audienceStats(period.days);
+  } catch (e) {
+    console.error("Visites du site:", e);
+  }
+}
+
+const monthly = period.days > 92;
+const weekly = !monthly && period.days > 31;
+const unitLabel = monthly ? "Mois" : weekly ? "Semaine du" : "Jour";
+const nf = new Intl.NumberFormat("fr-FR");
+const toDate = (day: string) => new Date(`${day}T12:00:00Z`);
+const fmtDay = (day: string, long = false) =>
+  new Intl.DateTimeFormat("fr-FR", monthly ? { month: long ? "long" : "short", year: long ? "numeric" : undefined, timeZone: "UTC" } : { weekday: long && !weekly ? "long" : undefined, day: "numeric", month: long ? "long" : "short", timeZone: "UTC" }).format(toDate(day));
+const count = (n: number, one: string, many: string) => `${nf.format(n)} ${n > 1 ? many : one}`;
+
+const series = stats?.series ?? [];
+const peak = Math.max(0, ...series.map((s) => s.arrivals));
+/** Haut de l'axe : un nombre rond, toujours pair pour que la ligne du milieu soit un entier. */
+const top = (() => {
+  if (peak <= 4) return 4;
+  const step = 10 ** Math.floor(Math.log10(peak));
+  return [1, 2, 4, 6, 8, 10].map((m) => m * step).find((v) => v >= peak && v % 2 === 0) ?? peak;
+})();
+const labelEvery = Math.max(1, Math.ceil(series.length / 7));
+const pagesMax = Math.max(1, ...(stats?.pages ?? []).map((p) => p.views));
+const sourcesMax = Math.max(1, ...(stats?.sources ?? []).map((s) => s.arrivals));
+const card = "rounded-[26px] bg-white/90 p-5 shadow-[0_12px_30px_rgba(29,53,87,0.07)] ring-1 ring-marine/5 sm:p-6";
+const sinceLabel = stats?.since ? new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(stats.since) : null;
+---
+
+<EspaceLayout title="Visites du site" active="visites" back={{ href: "/compte", label: "Tous mes dossiers" }}>
+  <div class="mt-3 max-w-5xl space-y-5">
+    <nav class="flex flex-wrap gap-2" aria-label="Période">
+      {
+        PERIODS.map((p) => (
+          <a
+            href={`/compte/visites?jours=${p.days}`}
+            aria-current={p.days === period.days ? "page" : undefined}
+            class:list={[
+              "inline-flex min-h-[48px] items-center rounded-full px-5 text-base font-semibold",
+              p.days === period.days ? "bg-marine text-ivoire shadow" : "bg-white/90 text-marine ring-1 ring-marine/15 hover:bg-cream",
+            ]}
+          >
+            {p.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    {!stats && <p class={`${card} text-lg text-marine`} role="alert">Les chiffres ne sont pas disponibles pour le moment. Réessayez dans un instant.</p>}
+
+    {
+      stats && (
+        <>
+          <section class={card} aria-labelledby="t-visites">
+            <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+              <div>
+                <h2 id="t-visites" class="text-lg font-semibold text-marine/80">Visites</h2>
+                <p class="vis__num font-hero text-5xl font-bold leading-tight text-marine">{nf.format(stats.arrivals)}</p>
+                <p class="text-base text-marine/75">
+                  {stats.previousArrivals !== null ? `${nf.format(stats.previousArrivals)} sur la période d’avant` : sinceLabel ? `Comptées depuis le ${sinceLabel}` : "Le comptage vient de commencer"}
+                </p>
+              </div>
+              <dl class="flex gap-8">
+                <div>
+                  <dt class="text-base text-marine/75">Pages ouvertes</dt>
+                  <dd class="vis__num font-hero text-2xl font-bold text-marine">{nf.format(stats.views)}</dd>
+                </div>
+                <div>
+                  <dt class="text-base text-marine/75">Personnes différentes*</dt>
+                  <dd class="vis__num font-hero text-2xl font-bold text-marine">{nf.format(stats.visitors)}</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="vis mt-6" data-vis>
+              <div class="vis__plot" role="img" aria-label={`Visites ${monthly ? "par mois" : weekly ? "par semaine" : "par jour"} : ${count(stats.arrivals, "visite", "visites")} au total, ${nf.format(peak)} au maximum. Le détail est dans le tableau.`}>
+                {[top, top / 2, 0].map((v) => (
+                  <span class="vis__grid" style={`bottom:${(v / top) * 100}%`}><span>{nf.format(v)}</span></span>
+                ))}
+                <div class="vis__bars">
+                  {series.map((s) => (
+                    <span class="vis__slot" data-tip={`${weekly ? "Semaine du " : ""}${fmtDay(s.day, true)} : ${count(s.arrivals, "visite", "visites")}, ${count(s.views, "page ouverte", "pages ouvertes")}`}>
+                      <span class="vis__bar" style={`height:${(s.arrivals / top) * 100}%`} />
+                    </span>
+                  ))}
+                </div>
+                <span class="vis__tip" data-vis-tip hidden />
+              </div>
+              <div class="vis__axis" aria-hidden="true">
+                {series.map((s, i) => (
+                  <span>{i % labelEvery === 0 && <span>{fmtDay(s.day)}</span>}</span>
+                ))}
+              </div>
+            </div>
+
+            <details class="mt-4">
+              <summary class="inline-flex min-h-[48px] cursor-pointer items-center text-base font-semibold text-marine underline underline-offset-4">Voir les chiffres en tableau</summary>
+              <div class="max-h-96 overflow-auto">
+                <table class="w-full text-left text-base text-marine">
+                  <thead><tr class="border-b border-marine/15"><th class="py-2 font-semibold">{unitLabel}</th><th class="py-2 text-right font-semibold">Visites</th><th class="py-2 text-right font-semibold">Pages</th></tr></thead>
+                  <tbody>
+                    {[...series].reverse().map((s) => (
+                      <tr class="border-b border-marine/5"><td class="py-2">{fmtDay(s.day, true)}</td><td class="py-2 text-right tabular-nums">{nf.format(s.arrivals)}</td><td class="py-2 text-right tabular-nums">{nf.format(s.views)}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </section>
+
+          <div class="grid gap-5 lg:grid-cols-2">
+            <section class={card} aria-labelledby="t-sources">
+              <h2 id="t-sources" class="font-hero text-xl font-semibold text-marine">D’où viennent les visites</h2>
+              {stats.sources.length === 0 && <p class="mt-3 text-lg text-marine/75">Rien pour l’instant.</p>}
+              <ul class="mt-3 space-y-3">
+                {stats.sources.map((s) => (
+                  <li>
+                    <span class="flex justify-between gap-4 text-base text-marine"><span>{SOURCE_LABELS[s.source] ?? s.source}</span><strong class="tabular-nums">{nf.format(s.arrivals)}</strong></span>
+                    <span class="vis__line"><span style={`width:${(s.arrivals / sourcesMax) * 100}%`} /></span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section class={card} aria-labelledby="t-pages">
+              <h2 id="t-pages" class="font-hero text-xl font-semibold text-marine">Pages les plus ouvertes</h2>
+              {stats.pages.length === 0 && <p class="mt-3 text-lg text-marine/75">Rien pour l’instant.</p>}
+              <ul class="mt-3 space-y-3">
+                {stats.pages.map((p) => (
+                  <li>
+                    <span class="flex justify-between gap-4 text-base text-marine"><span>{PAGE_LABELS[p.path] ?? p.path}</span><strong class="tabular-nums">{nf.format(p.views)}</strong></span>
+                    <span class="vis__line"><span style={`width:${(p.views / pagesMax) * 100}%`} /></span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+
+          <section class="rounded-[26px] bg-cream/80 p-5 text-base leading-relaxed text-marine/85 ring-1 ring-marine/5 sm:p-6" aria-labelledby="t-lire">
+            <h2 id="t-lire" class="font-semibold text-marine">Pour bien lire ces chiffres</h2>
+            <p class="mt-2">Une <strong>visite</strong>, c’est une arrivée sur le site. La même personne qui revient compte à nouveau. Les robots connus sont écartés, donc c’est un ordre de grandeur.</p>
+            <p class="mt-2">* <strong>Personnes différentes</strong> : seulement celles qui ont accepté le cookie. Le vrai nombre est plus grand.</p>
+            <p class="mt-2">Vos visites ne comptent pas tant que vous êtes connectée à votre espace sur l’appareil.</p>
+          </section>
+        </>
+      )
+    }
+  </div>
+</EspaceLayout>
+
+<style>
+  .vis__num { font-variant-numeric: lining-nums; }
+  .vis { --vis-bar: #457b9d; padding-left: 2.4rem; }
+  .vis__plot { position: relative; height: 220px; }
+  .vis__grid { position: absolute; left: 0; right: 0; border-top: 1px solid rgb(29 53 87 / 0.12); }
+  .vis__grid > span { position: absolute; right: calc(100% + 8px); top: -0.7em; font-size: 0.85rem; line-height: 1.4; color: rgb(29 53 87 / 0.75); font-variant-numeric: tabular-nums; }
+  .vis__bars, .vis__axis { display: flex; }
+  .vis__bars { position: absolute; inset: 0; }
+  .vis__slot { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; padding: 0 1px; }
+  .vis__bar { display: block; width: 100%; max-width: 26px; border-radius: 4px 4px 0 0; background: var(--vis-bar); }
+  .vis__slot:hover .vis__bar, .vis__slot.is-on .vis__bar { background: #1d3557; }
+  .vis__axis { margin-top: 8px; height: 1.4em; font-size: 0.85rem; color: rgb(29 53 87 / 0.75); }
+  .vis__axis > span { flex: 1 1 0; min-width: 0; position: relative; }
+  .vis__axis > span > span { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; }
+  .vis__tip { position: absolute; bottom: calc(100% + 4px); z-index: 2; max-width: 240px; padding: 8px 12px; border-radius: 12px; background: #1d3557; color: #f5f3e7; font-size: 0.9rem; line-height: 1.35; pointer-events: none; }
+  .vis__tip[hidden] { display: none; }
+  .vis__line { display: block; margin-top: 4px; height: 8px; border-radius: 4px; background: rgb(69 123 157 / 0.14); }
+  .vis__line > span { display: block; height: 100%; border-radius: 4px; background: #457b9d; }
+</style>
+
+<script>
+  const plot = document.querySelector<HTMLElement>(".vis__plot");
+  const tip = document.querySelector<HTMLElement>("[data-vis-tip]");
+  if (plot && tip) {
+    const slots = [...plot.querySelectorAll<HTMLElement>(".vis__slot")];
+    const clear = () => {
+      tip.hidden = true;
+      slots.forEach((s) => s.classList.remove("is-on"));
+    };
+    plot.addEventListener("pointermove", (e) => {
+      const box = plot.getBoundingClientRect();
+      const slot = slots[Math.floor(((e.clientX - box.left) / box.width) * slots.length)];
+      clear();
+      if (!slot) return;
+      slot.classList.add("is-on");
+      tip.textContent = slot.dataset.tip ?? "";
+      tip.hidden = false;
+      const x = slot.offsetLeft + slot.offsetWidth / 2 - tip.offsetWidth / 2;
+      tip.style.left = `${Math.max(-30, Math.min(box.width - tip.offsetWidth, x))}px`;
+    });
+    plot.addEventListener("pointerleave", clear);
+  }
+</script>

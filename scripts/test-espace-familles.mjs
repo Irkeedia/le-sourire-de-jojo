@@ -491,6 +491,74 @@ try {
   );
   check("effacer un dossier efface tout ce qu'il contient", Number(restes.n) === 0, `${restes.n} restes`);
 
+  console.log("\nVisites du site et cookies");
+  const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0 Safari/537.36";
+  const browse = (path, headers = {}, method = "GET") =>
+    fetch(BASE + path, { method, redirect: "manual", headers: { "user-agent": CHROME, "sec-fetch-dest": "document", "sec-fetch-site": "none", ...headers } });
+  const settle = () => new Promise((res) => setTimeout(res, 250));
+  const totals = async () => {
+    await settle();
+    return one("select coalesce(sum(views), 0)::int as v, coalesce(sum(arrivals), 0)::int as a from visit_counts");
+  };
+  const start = await totals();
+  r = await browse("/");
+  check("une visite ne dépose aucun cookie", !r.headers.get("set-cookie"));
+  let t = await totals();
+  check("une arrivée est comptée", t.v === start.v + 1 && t.a === start.a + 1, JSON.stringify(t));
+  await browse("/services", { "sec-fetch-site": "same-origin", referer: BASE + "/" });
+  t = await totals();
+  check("une page ouverte depuis le site n'est pas une nouvelle visite", t.v === start.v + 2 && t.a === start.a + 1, JSON.stringify(t));
+  await browse("/", { "sec-fetch-site": "cross-site", referer: "https://www.google.com/" });
+  await browse("/", { "sec-fetch-site": "cross-site", referer: "https://google.com.pirate.example/" });
+  await browse("/?src=carte");
+  t = await totals();
+  const src = Object.fromEntries((await db.query("select source, sum(arrivals)::int as n from visit_counts group by source")).rows.map((x) => [x.source, x.n]));
+  check("provenances : Google, QR de la carte, autre site", src.google === 1 && src["qr-carte"] === 1 && src.autre === 1, JSON.stringify(src));
+  await browse("/", { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" });
+  await browse("/", { "sec-purpose": "prefetch" });
+  await browse("/", { "sec-gpc": "1" });
+  await browse("/", { "sec-fetch-dest": "empty" });
+  await browse("/nimporte-quoi");
+  await browse("/compte/connexion");
+  await celine.request("/", { headers: { "user-agent": CHROME, "sec-fetch-dest": "document", "sec-fetch-site": "none" } });
+  const after = await totals();
+  check("robots, préchargements, refus de suivi, pages inconnues et personnes connectées ne comptent pas", after.v === t.v, `${after.v} au lieu de ${t.v}`);
+  check("aucune adresse IP ni navigateur dans les tables", (await one("select count(*)::int as n from information_schema.columns where table_name in ('visit_counts', 'visit_visitors', 'cookie_consents') and column_name ~ 'ip|agent|user'")).n === 0);
+
+  const choose = (choix, { cookie = "", origin = BASE } = {}) =>
+    fetch(BASE + "/api/cookies", { method: "POST", headers: { "content-type": "application/json", origin, cookie, "user-agent": CHROME }, body: JSON.stringify({ choix }) });
+  const jar = (res) => Object.fromEntries(res.headers.getSetCookie().map((c) => c.split(";")[0].split("=")));
+  r = await choose("oui", { origin: "https://site-malveillant.example" });
+  check("choix envoyé par un autre site refusé", r.status === 403, `statut ${r.status}`);
+  r = await choose("peut-etre");
+  check("choix inconnu refusé", r.status === 422, `statut ${r.status}`);
+  r = await choose("non");
+  check("refuser : seul le choix est retenu", r.ok && jar(r).sdcj_choix === "non-1" && !jar(r).sdcj_visite, JSON.stringify(jar(r)));
+  check("refuser n'enregistre personne", (await one("select (select count(*) from visit_visitors) + (select count(*) from cookie_consents) as n")).n === "0");
+  r = await choose("oui");
+  const accepted = jar(r);
+  const visitCookie = r.headers.getSetCookie().find((c) => c.startsWith("sdcj_visite="));
+  check("accepter : cookie maison illisible par les scripts, 6 mois", accepted.sdcj_choix === "oui-1" && /HttpOnly/i.test(visitCookie ?? "") && /Max-Age=15552000/i.test(visitCookie ?? ""), visitCookie?.replace(/=[^;]*/, "=…"));
+  check("la base garde une empreinte, jamais le cookie", Boolean(await one("select 1 from cookie_consents where visitor_hash <> $1 and version = '1'", [accepted.sdcj_visite])));
+  const cookieHeader = `sdcj_choix=oui-1; sdcj_visite=${accepted.sdcj_visite}`;
+  await browse("/", { cookie: cookieHeader });
+  await browse("/contact", { cookie: cookieHeader });
+  await browse("/", { cookie: "sdcj_choix=oui-1; sdcj_visite=invente" });
+  await settle();
+  check("la même personne compte une fois, un cookie inventé jamais", (await one("select count(*)::int as n from visit_visitors")).n === 1);
+  r = await celine.request("/compte/visites");
+  const page = await r.text();
+  check("Céline voit les visites", r.status === 200 && page.includes("Personnes différentes") && page.includes("QR code de la carte"), `statut ${r.status}`);
+  for (const jours of [7, 90, 365]) check(`période de ${jours} jours`, (await celine.request(`/compte/visites?jours=${jours}`)).status === 200);
+  r = await familleB.request("/compte/visites");
+  check("un proche ne voit pas les visites", r.status === 302, `statut ${r.status}`);
+  r = await intrus.request("/compte/visites");
+  check("un inconnu ne voit pas les visites", r.status === 302, `statut ${r.status}`);
+  r = await choose("non", { cookie: cookieHeader });
+  check("changer d'avis efface le cookie et la trace", /sdcj_visite=(deleted)?;.*(Max-Age=0|Expires=Thu, 01 Jan 1970)/i.test(r.headers.getSetCookie().find((c) => c.startsWith("sdcj_visite=")) ?? "") && (await one("select (select count(*) from visit_visitors) + (select count(*) from cookie_consents) as n")).n === "0", JSON.stringify(jar(r)));
+  const home = await (await browse("/")).text();
+  check("bandeau masqué sans script, refuser et accepter au même niveau", /data-cookies-banner[^>]*hidden/.test(home) && home.includes('data-cookies-choice="non"') && home.includes('data-cookies-choice="oui"') && home.includes("Gérer mes cookies"));
+
   await db.end();
 } catch (e) {
   failures++;

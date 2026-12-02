@@ -1,0 +1,64 @@
+---
+/**
+ * Cookies du site : bandeau maison + fenêtre « Gérer mes cookies » (lien du pied de page).
+ * Masqué tant que le script n'a pas lu le choix : sans JavaScript, aucun choix et donc aucun cookie.
+ * Refuser et accepter ont la même taille, au même endroit.
+ */
+import { CONSENT_DAYS } from "@/lib/cookie-choice";
+const months = Math.round(CONSENT_DAYS / 30);
+---
+
+<section class="ck" data-cookies-banner aria-labelledby="ck-titre" hidden>
+  <div class="ck__row">
+    <svg class="ck__art" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M32 5c1.2 0 2.4.1 3.5.3a8 8 0 0 0 9.3 9.7 8.6 8.6 0 0 0 11.6 8.4A27 27 0 1 1 32 5Z" fill="#E9C46A" />
+      <path d="M32 5c1.2 0 2.4.1 3.5.3a8 8 0 0 0 9.3 9.7 8.6 8.6 0 0 0 11.6 8.4A27 27 0 1 1 32 5Z" fill="none" stroke="#1D3557" stroke-opacity=".16" stroke-width="2" />
+      <g fill="#9C5D5D"><circle cx="18" cy="20" r="3.2" /><circle cx="31" cy="14.5" r="2.4" /><circle cx="14" cy="35" r="2.6" /><circle cx="50" cy="40" r="3" /><circle cx="32" cy="51.5" r="2.6" /></g>
+      <g fill="#1D3557"><circle cx="25" cy="30" r="2.6" /><circle cx="39" cy="30" r="2.6" /></g>
+      <path d="M24 38c3.6 5.4 12.4 5.4 16 0" fill="none" stroke="#1D3557" stroke-width="2.8" stroke-linecap="round" />
+      <g fill="#E76F51" fill-opacity=".35"><circle cx="20" cy="36" r="2.8" /><circle cx="44" cy="36" r="2.8" /></g>
+    </svg>
+    <div>
+      <h2 class="ck__title" id="ck-titre">Un petit cookie maison ?</h2>
+      <p class="ck__text">
+        Il compte les visiteurs du site pour Céline. Pas de publicité, rien n’est vendu. Si vous refusez, rien ne change pour vous.
+      </p>
+    </div>
+  </div>
+  <div class="ck__actions">
+    <button type="button" class="ck__btn" data-cookies-choice="non">Refuser</button>
+    <button type="button" class="ck__btn" data-cookies-choice="oui">Accepter</button>
+  </div>
+  <button type="button" class="ck__more" data-cookies-open>Tout savoir sur ce cookie</button>
+  <p class="ck__status" data-cookies-status role="status"></p>
+</section>
+
+<dialog class="ckd" data-cookies-dialog aria-labelledby="ckd-titre">
+  <div class="ckd__head">
+    <h2 class="ckd__title" id="ckd-titre">Vos cookies</h2>
+    <button type="button" class="ckd__close" data-cookies-close aria-label="Fermer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+  <p class="ckd__lead">Responsable : Céline Meunier Ben Neji, Le Sourire de Jojo. Vous pouvez changer d’avis à tout moment, avec le lien « Gérer mes cookies » en bas de page.</p>
+
+  <div class="ckd__item">
+    <div class="ckd__itemhead"><h3>Compter les visiteurs</h3><span class="ckd__tag ckd__tag--choice" data-cookies-state>À vous de choisir</span></div>
+    <p>Un numéro tiré au hasard (<code>sdcj_visite</code>) compte les personnes différentes qui viennent sur le site. Il dure {months} mois et ne sert qu’à ce site. Ni nom, ni publicité, ni suivi ailleurs. Si vous refusez après avoir accepté, il est effacé.</p>
+  </div>
+  <div class="ckd__item">
+    <div class="ckd__itemhead"><h3>Indispensables</h3><span class="ckd__tag">Toujours actifs</span></div>
+    <p><code>sdcj_choix</code> retient votre réponse {months} mois. <code>sdcj_session</code> garde connectées les familles qui ouvrent leur espace, 30 jours au plus.</p>
+  </div>
+  <div class="ckd__item">
+    <div class="ckd__itemhead"><h3>Carte Google</h3><span class="ckd__tag">À votre demande</span></div>
+    <p>La carte ne se charge que si vous cliquez sur « Afficher la carte ». Google peut alors déposer ses propres cookies.</p>
+  </div>
+  <p class="ckd__note">Pour tout le monde, le site compte aussi les pages ouvertes et d’où l’on vient (Google, réseau social…). Ce sont des totaux par jour, sans cookie, sans adresse IP et sans savoir qui. <a href="/informations-legales#cookies">Le détail dans les mentions légales</a></p>
+
+  <div class="ck__actions">
+    <button type="button" class="ck__btn" data-cookies-choice="non">Refuser</button>
+    <button type="button" class="ck__btn" data-cookies-choice="oui">Accepter</button>
+  </div>
+  <p class="ck__status" data-cookies-status role="status"></p>
+</dialog>
