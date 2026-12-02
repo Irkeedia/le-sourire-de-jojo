@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
+import { query } from "@/lib/db";
 import { guard, isValidId, json } from "@/lib/family-space";
-import { Membership } from "@/models/Membership";
 
 export const prerender = false;
 
@@ -12,7 +12,7 @@ export const DELETE: APIRoute = async (ctx) => {
   if (denied) return denied;
   if (!isValidId(userId)) return json({ ok: false, error: "Proche introuvable." }, 404);
 
-  const res = await Membership.deleteOne({ dossierId, userId });
-  if (res.deletedCount === 0) return json({ ok: false, error: "Proche introuvable." }, 404);
+  const removed = await query("delete from memberships where dossier_id = $1 and user_id = $2 returning user_id", [dossierId, userId]);
+  if (removed.length === 0) return json({ ok: false, error: "Proche introuvable." }, 404);
   return json({ ok: true });
 };

@@ -1,7 +1,6 @@
 import type { APIRoute } from "astro";
-import { canAccessDossier, deletePhotos, guard, isAdmin, isValidId, json } from "@/lib/family-space";
-import { connectDb } from "@/lib/db";
-import { Post } from "@/models/Post";
+import { canAccessDossier, guard, isAdmin, isValidId, json } from "@/lib/family-space";
+import { queryOne, transaction } from "@/lib/db";
 
 export const prerender = false;
 
@@ -13,16 +12,20 @@ export const DELETE: APIRoute = async (ctx) => {
   const id = ctx.params.id ?? "";
   if (!isValidId(id)) return json({ ok: false, error: "Publication introuvable." }, 404);
 
-  await connectDb();
-  const post = await Post.findById(id).lean();
-  if (!post || !(await canAccessDossier(user, String(post.dossierId)))) {
+  const post = await queryOne<{ dossierId: string; authorId: string | null; photoIds: string[] }>(
+    `select dossier_id as "dossierId", author_id as "authorId", photo_ids as "photoIds" from posts where id = $1`,
+    [id],
+  );
+  if (!post || !(await canAccessDossier(user, post.dossierId))) {
     return json({ ok: false, error: "Publication introuvable." }, 404);
   }
-  if (!isAdmin(user) && String(post.authorId) !== user.id) {
+  if (!isAdmin(user) && post.authorId !== user.id) {
     return json({ ok: false, error: "Vous ne pouvez supprimer que vos propres messages." }, 403);
   }
 
-  await Post.deleteOne({ _id: id });
-  await deletePhotos(post.photoIds ?? []);
+  await transaction(async (q) => {
+    await q("delete from posts where id = $1", [id]);
+    await q("delete from files where id = any($1::uuid[]) and dossier_id = $2 and kind = 'photo'", [post.photoIds, post.dossierId]);
+  });
   return json({ ok: true });
 };

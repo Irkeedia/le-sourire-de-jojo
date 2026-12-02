@@ -37,7 +37,7 @@ La carte est **toujours affichée dans une iframe** sur le site (pas de simple l
 
 | Variable | Obligatoire | Description |
 |----------|-------------|-------------|
-| `MONGODB_URI` | Non | Messages contact, comptes utilisateurs, sessions et carnet en ligne (MongoDB Atlas recommandé sur Vercel). |
+| `DATABASE_URL` | Non | Espace familles : comptes, sessions, dossiers, photos (PostgreSQL ; Neon en production, adresse « pooled »). |
 
 ## Comptes utilisateurs (espace famille)
 

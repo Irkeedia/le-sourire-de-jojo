@@ -1,12 +1,11 @@
 import type { APIRoute } from "astro";
-import { connectDb, getMongoUri } from "@/lib/db";
-import { getAdminEmail } from "@/lib/db-config";
+import { queryOne } from "@/lib/db";
+import { getAdminEmail, isDbConfigured } from "@/lib/db-config";
 import { hashPassword } from "@/lib/auth-crypto";
 import { createUserSession } from "@/lib/auth-session";
 import { acceptInvitation, findValidInvitation, isSameOriginRequest, json } from "@/lib/family-space";
 import { registerSchema } from "@/lib/zod-auth";
 import { jsonBodyTooLarge } from "@/lib/request-body";
-import { User } from "@/models/User";
 
 export const prerender = false;
 
@@ -16,7 +15,7 @@ export const prerender = false;
  * - un proche : uniquement avec un lien d'invitation valide → rattaché au dossier de l'invitation.
  */
 export const POST: APIRoute = async ({ request, cookies, url }) => {
-  if (!getMongoUri()) {
+  if (!isDbConfigured()) {
     return json({ ok: false, error: "Espace familles pas encore activé." }, 503);
   }
   if (!isSameOriginRequest(request, url)) return json({ ok: false, error: "Requête refusée." }, 403);
@@ -40,8 +39,6 @@ export const POST: APIRoute = async ({ request, cookies, url }) => {
   const isAdminSignup = Boolean(adminEmail) && email === adminEmail;
 
   try {
-    await connectDb();
-
     if (!isAdminSignup) {
       const inv = await findValidInvitation(invitation);
       if (!inv) {
@@ -57,16 +54,19 @@ export const POST: APIRoute = async ({ request, cookies, url }) => {
     }
 
     const passwordHash = await hashPassword(password);
-    const user = await User.create({ name, email, passwordHash, role: isAdminSignup ? "admin" : "family" });
+    const user = (await queryOne<{ id: string; name: string; email: string; role: string }>(
+      "insert into users (name, email, password_hash, role) values ($1, $2, $3, $4) returning id, name, email, role",
+      [name, email, passwordHash, isAdminSignup ? "admin" : "family"],
+    ))!;
 
     if (!isAdminSignup && invitation) {
-      await acceptInvitation(invitation, String(user._id));
+      await acceptInvitation(invitation, user.id);
     }
 
-    await createUserSession(String(user._id), cookies);
+    await createUserSession(user.id, cookies);
     return json({ ok: true, user: { name: user.name, email: user.email, role: user.role } });
   } catch (e: unknown) {
-    if (e && typeof e === "object" && "code" in e && e.code === 11000) {
+    if (e && typeof e === "object" && "code" in e && e.code === "23505") {
       return json(
         { ok: false, error: "Un compte existe déjà avec cet e-mail : connectez-vous plutôt (le lien d’invitation sera pris en compte)." },
         409,

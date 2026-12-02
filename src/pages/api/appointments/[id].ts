@@ -1,7 +1,6 @@
 import type { APIRoute } from "astro";
-import { connectDb } from "@/lib/db";
+import { query, queryOne } from "@/lib/db";
 import { canAccessDossier, guard, isValidId, json } from "@/lib/family-space";
-import { Appointment } from "@/models/Appointment";
 
 export const prerender = false;
 
@@ -12,11 +11,10 @@ export const DELETE: APIRoute = async (ctx) => {
   const id = ctx.params.id ?? "";
   if (!isValidId(id)) return json({ ok: false, error: "Visite introuvable." }, 404);
 
-  await connectDb();
-  const appointment = await Appointment.findById(id).lean();
-  if (!appointment || !(await canAccessDossier(ctx.locals.user, String(appointment.dossierId)))) {
+  const appointment = await queryOne<{ dossierId: string }>(`select dossier_id as "dossierId" from appointments where id = $1`, [id]);
+  if (!appointment || !(await canAccessDossier(ctx.locals.user, appointment.dossierId))) {
     return json({ ok: false, error: "Visite introuvable." }, 404);
   }
-  await Appointment.deleteOne({ _id: id });
+  await query("delete from appointments where id = $1", [id]);
   return json({ ok: true });
 };

@@ -1,8 +1,8 @@
 import type { APIRoute } from "astro";
+import { queryOne } from "@/lib/db";
 import { parisToUtc } from "@/lib/dossier-data";
 import { guard, json, readJson } from "@/lib/family-space";
 import { appointmentSchema } from "@/lib/zod-auth";
-import { Appointment } from "@/models/Appointment";
 
 export const prerender = false;
 
@@ -24,11 +24,9 @@ export const POST: APIRoute = async (ctx) => {
   const startsAt = parisToUtc(parsed.data.date, parsed.data.time);
   if (Number.isNaN(startsAt.getTime())) return json({ ok: false, errors: { date: ["Date invalide."] } }, 422);
 
-  const appointment = await Appointment.create({
-    dossierId,
-    startsAt,
-    durationMinutes: parsed.data.durationMinutes,
-    note: parsed.data.note,
-  });
-  return json({ ok: true, id: String(appointment._id) }, 201);
+  const appointment = await queryOne<{ id: string }>(
+    "insert into appointments (dossier_id, starts_at, duration_minutes, note) values ($1, $2, $3, $4) returning id",
+    [dossierId, startsAt, parsed.data.durationMinutes, parsed.data.note ?? ""],
+  );
+  return json({ ok: true, id: appointment!.id }, 201);
 };

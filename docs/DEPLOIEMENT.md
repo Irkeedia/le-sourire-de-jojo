@@ -9,7 +9,7 @@ Ce dépôt utilise le SSR Astro avec **deux adaptateurs** selon l’environnemen
 
 Sur Vercel : connecter le dépôt Git, laisser la **commande de build** par défaut (`npm run build`), le **répertoire de sortie** est géré par l’adaptateur. Définir les variables d’environnement (voir ci-dessous) dans le tableau *Settings → Environment Variables*.
 
-**MongoDB** : en serverless, privilégier une connexion réutilisée (pool) et des timeouts adaptés ; le premier appel après inactivité peut être plus lent (cold start).
+**PostgreSQL (Neon)** : la connexion est réutilisée (pool de 5) et les coupures sont gérées ; le premier appel après inactivité peut être plus lent (cold start).
 
 ## Build
 
@@ -30,7 +30,7 @@ Indispensables pour un formulaire fonctionnel :
 - `CONTACT_TO_EMAIL`
 - Paramètres SMTP complets
 
-Optionnel : `MONGODB_URI` si vous enregistrez les messages.
+Optionnel : `DATABASE_URL` + `ADMIN_EMAIL` pour l’espace familles (voir README).
 
 ## Reverse proxy (recommandé)
 

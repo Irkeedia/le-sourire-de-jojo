@@ -1,7 +1,6 @@
 import type { APIRoute } from "astro";
-import { Readable } from "node:stream";
 import { isDbConfigured } from "@/lib/db-config";
-import { deleteDocument, findDocument, openDocumentStream } from "@/lib/dossier-data";
+import { deleteDocument, findDocument, readDocument } from "@/lib/dossier-data";
 import { canAccessDossier, guard, json } from "@/lib/family-space";
 
 export const prerender = false;
@@ -17,11 +16,12 @@ export const GET: APIRoute = async ({ params, locals, url }) => {
   const ext = doc.contentType === "application/pdf" ? "pdf" : "jpg";
   const filename = `${doc.title.replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "document"}.${ext}`;
   const disposition = url.searchParams.has("telecharger") ? "attachment" : "inline";
-  const stream = Readable.toWeb(openDocumentStream(doc.id) as Readable) as ReadableStream;
-  return new Response(stream, {
+  const data = await readDocument(doc.id);
+  if (!data) return notFound();
+  return new Response(new Uint8Array(data), {
     headers: {
       "Content-Type": doc.contentType,
-      "Content-Length": String(doc.length),
+      "Content-Length": String(data.length),
       "Content-Disposition": `${disposition}; filename*=UTF-8''${encodeURIComponent(filename)}`,
       "Cache-Control": "private, max-age=600",
       "X-Content-Type-Options": "nosniff",

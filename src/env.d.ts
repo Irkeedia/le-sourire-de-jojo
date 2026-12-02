@@ -31,7 +31,8 @@ interface ImportMetaEnv {
   readonly SMTP_SECURE?: string;
   readonly SMTP_USER?: string;
   readonly SMTP_PASS?: string;
-  readonly MONGODB_URI?: string;
+  /** Base de l’espace familles (PostgreSQL, Neon en production). */
+  readonly DATABASE_URL?: string;
   /** E-mail de Céline : seul compte créé sans invitation, avec le rôle administratrice de l’espace familles. */
   readonly ADMIN_EMAIL?: string;
   /** Durée de session en jours (défaut 30). */
@@ -52,8 +53,6 @@ interface ImportMetaEnv {
   /** Upstash Redis REST — rate limiting partagé (Vercel multi-instance). */
   readonly UPSTASH_REDIS_REST_URL?: string;
   readonly UPSTASH_REDIS_REST_TOKEN?: string;
-  /** Base64 de 32 octets — chiffrement AES-256-GCM des champs sensibles en base (recommandé en prod). */
-  readonly ENCRYPTION_KEY?: string;
   /** Intégration future signature électronique (ex. Yousign). */
   readonly YOUSIGN_API_KEY?: string;
   readonly HELLOSIGN_API_KEY?: string;

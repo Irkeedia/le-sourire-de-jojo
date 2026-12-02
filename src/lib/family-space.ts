@@ -5,15 +5,9 @@
  * Céline (rôle admin) voit tous les dossiers. Chaque page et chaque API passe par
  * `canAccessDossier` avant de lire ou d'écrire quoi que ce soit.
  */
-import mongoose from "mongoose";
 import sharp from "sharp";
-import { Readable } from "node:stream";
 import { createSessionToken, hashSessionToken } from "@/lib/auth-crypto";
-import { connectDb } from "@/lib/db";
-import { Dossier } from "@/models/Dossier";
-import { Invitation } from "@/models/Invitation";
-import { Membership } from "@/models/Membership";
-import { Post } from "@/models/Post";
+import { query, queryOne } from "@/lib/db";
 
 export type SpaceUser = NonNullable<App.Locals["user"]>;
 
@@ -21,48 +15,45 @@ export const INVITATION_TTL_DAYS = 14;
 /** Limite du corps de requête sur Vercel (4,5 Mo) : les photos sont réduites dans le navigateur avant l'envoi. */
 export const MAX_PHOTO_UPLOAD_BYTES = 4 * 1024 * 1024;
 export const MAX_PHOTOS_PER_POST = 12;
-const PHOTO_BUCKET = "photos";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function isAdmin(user: App.Locals["user"]): boolean {
   return user?.role === "admin";
 }
 
 export function isValidId(id: unknown): id is string {
-  return typeof id === "string" && mongoose.isValidObjectId(id) && /^[a-f0-9]{24}$/i.test(id);
+  return typeof id === "string" && UUID.test(id);
 }
 
 export async function canAccessDossier(user: App.Locals["user"], dossierId: string): Promise<boolean> {
   if (!user || !isValidId(dossierId)) return false;
-  await connectDb();
-  if (isAdmin(user)) return Boolean(await Dossier.exists({ _id: dossierId }));
-  return Boolean(await Membership.exists({ dossierId, userId: user.id }));
+  const row = isAdmin(user)
+    ? await queryOne("select 1 from dossiers where id = $1", [dossierId])
+    : await queryOne("select 1 from memberships where dossier_id = $1 and user_id = $2", [dossierId, user.id]);
+  return Boolean(row);
 }
 
 export type DossierSummary = { id: string; name: string };
 
 export async function listDossiersFor(user: SpaceUser): Promise<DossierSummary[]> {
-  await connectDb();
-  let rows: { _id: unknown; name: string }[];
-  if (isAdmin(user)) {
-    rows = await Dossier.find().sort({ name: 1 }).lean();
-  } else {
-    const ids = (await Membership.find({ userId: user.id }).lean()).map((m) => m.dossierId);
-    rows = await Dossier.find({ _id: { $in: ids } }).sort({ name: 1 }).lean();
-  }
-  return rows.map((d) => ({ id: String(d._id), name: d.name }));
+  if (isAdmin(user)) return query<DossierSummary>("select id, name from dossiers order by name");
+  return query<DossierSummary>(
+    "select d.id, d.name from dossiers d join memberships m on m.dossier_id = d.id where m.user_id = $1 order by d.name",
+    [user.id],
+  );
 }
 
 /* ---------- Invitations ---------- */
 
 export async function createInvitation(dossierId: string, label: string): Promise<string> {
-  await connectDb();
   const token = createSessionToken();
-  await Invitation.create({
+  await query("insert into invitations (dossier_id, label, token_hash, expires_at) values ($1, $2, $3, $4)", [
     dossierId,
     label,
-    tokenHash: hashSessionToken(token),
-    expiresAt: new Date(Date.now() + INVITATION_TTL_DAYS * 24 * 60 * 60 * 1000),
-  });
+    hashSessionToken(token),
+    new Date(Date.now() + INVITATION_TTL_DAYS * 24 * 60 * 60 * 1000),
+  ]);
   return token;
 }
 
@@ -70,42 +61,31 @@ export type ValidInvitation = { id: string; dossierId: string; dossierName: stri
 
 export async function findValidInvitation(token: string | null | undefined): Promise<ValidInvitation | null> {
   if (!token || token.length > 128) return null;
-  await connectDb();
-  const inv = await Invitation.findOne({
-    tokenHash: hashSessionToken(token),
-    usedAt: { $exists: false },
-    expiresAt: { $gt: new Date() },
-  }).lean();
-  if (!inv) return null;
-  const dossier = await Dossier.findById(inv.dossierId).lean();
-  if (!dossier) return null;
-  return { id: String(inv._id), dossierId: String(inv.dossierId), dossierName: dossier.name, label: inv.label };
+  return queryOne<ValidInvitation>(
+    `select i.id, i.dossier_id as "dossierId", d.name as "dossierName", i.label
+       from invitations i join dossiers d on d.id = i.dossier_id
+      where i.token_hash = $1 and i.used_at is null and i.expires_at > now()`,
+    [hashSessionToken(token)],
+  );
 }
 
-/** Rattache le compte au dossier de l'invitation et la marque comme utilisée (usage unique). */
+/** Rattache le compte au dossier de l'invitation et la marque comme utilisée (usage unique, en une seule requête). */
 export async function acceptInvitation(token: string, userId: string): Promise<ValidInvitation | null> {
   const inv = await findValidInvitation(token);
   if (!inv) return null;
-  const claimed = await Invitation.findOneAndUpdate(
-    { _id: inv.id, usedAt: { $exists: false } },
-    { $set: { usedAt: new Date(), usedBy: userId } },
+  const claimed = await queryOne(
+    `with claimed as (
+       update invitations set used_at = now(), used_by = $2 where id = $1 and used_at is null returning dossier_id
+     ), linked as (
+       insert into memberships (dossier_id, user_id) select dossier_id, $2 from claimed on conflict do nothing
+     )
+     select dossier_id from claimed`,
+    [inv.id, userId],
   );
-  if (!claimed) return null;
-  await Membership.updateOne(
-    { dossierId: inv.dossierId, userId },
-    { $setOnInsert: { dossierId: inv.dossierId, userId, createdAt: new Date() } },
-    { upsert: true },
-  );
-  return inv;
+  return claimed ? inv : null;
 }
 
-/* ---------- Photos (stockées dans MongoDB, servies uniquement aux membres du dossier) ---------- */
-
-function photoBucket() {
-  const db = mongoose.connection.db;
-  if (!db) throw new Error("Base de données non connectée.");
-  return new mongoose.mongo.GridFSBucket(db, { bucketName: PHOTO_BUCKET });
-}
+/* ---------- Photos (stockées dans Postgres, servies uniquement aux membres du dossier) ---------- */
 
 /**
  * Ré-encode la photo (WebP, 1600 px max) : poids réduit et métadonnées supprimées
@@ -117,56 +97,38 @@ export async function storePhoto(input: Buffer, dossierId: string, uploadedBy: s
     .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
     .webp({ quality: 80 })
     .toBuffer();
-  await connectDb();
-  const id = new mongoose.Types.ObjectId();
-  await new Promise<void>((resolve, reject) => {
-    const upload = photoBucket().openUploadStreamWithId(id, `${id}.webp`, {
-      metadata: { dossierId: new mongoose.Types.ObjectId(dossierId), uploadedBy, contentType: "image/webp" },
-    });
-    Readable.from(webp).pipe(upload).on("finish", () => resolve()).on("error", reject);
-  });
-  return String(id);
+  const row = await queryOne<{ id: string }>(
+    `insert into files (dossier_id, uploaded_by, kind, content_type, size, data)
+     values ($1, $2, 'photo', 'image/webp', $3, $4) returning id`,
+    [dossierId, uploadedBy, webp.length, webp],
+  );
+  return row!.id;
 }
 
+/** Dossier d'une photo, sans charger l'image (pour vérifier l'accès d'abord). */
 export async function findPhoto(photoId: string): Promise<{ dossierId: string; length: number } | null> {
   if (!isValidId(photoId)) return null;
-  await connectDb();
-  const file = await photoBucket()
-    .find({ _id: new mongoose.Types.ObjectId(photoId) })
-    .limit(1)
-    .next();
-  if (!file?.metadata?.dossierId) return null;
-  return { dossierId: String(file.metadata.dossierId), length: file.length };
+  return queryOne<{ dossierId: string; length: number }>(
+    `select dossier_id as "dossierId", size as length from files where id = $1 and kind = 'photo'`,
+    [photoId],
+  );
 }
 
-export function openPhotoStream(photoId: string): NodeJS.ReadableStream {
-  return photoBucket().openDownloadStream(new mongoose.Types.ObjectId(photoId));
+export async function readPhoto(photoId: string): Promise<Buffer | null> {
+  const row = await queryOne<{ data: Buffer }>("select data from files where id = $1 and kind = 'photo'", [photoId]);
+  return row?.data ?? null;
 }
 
 /** Garde seulement les photos qui appartiennent bien au dossier (empêche de « voler » une photo d'un autre dossier). */
 export async function photosOfDossier(photoIds: string[], dossierId: string): Promise<string[]> {
-  const valid = photoIds.filter(isValidId);
+  const valid = photoIds.filter(isValidId).map((id) => id.toLowerCase());
   if (valid.length === 0) return [];
-  await connectDb();
-  const files = await photoBucket()
-    .find({
-      _id: { $in: valid.map((id) => new mongoose.Types.ObjectId(id)) },
-      "metadata.dossierId": new mongoose.Types.ObjectId(dossierId),
-    })
-    .toArray();
-  const owned = new Set(files.map((f) => String(f._id)));
+  const rows = await query<{ id: string }>(
+    "select id from files where id = any($1::uuid[]) and dossier_id = $2 and kind = 'photo'",
+    [valid, dossierId],
+  );
+  const owned = new Set(rows.map((r) => r.id));
   return valid.filter((id) => owned.has(id));
-}
-
-export async function deletePhotos(photoIds: unknown[]): Promise<void> {
-  const bucket = photoBucket();
-  for (const id of photoIds) {
-    try {
-      await bucket.delete(new mongoose.Types.ObjectId(String(id)));
-    } catch {
-      /* déjà supprimée */
-    }
-  }
 }
 
 /* ---------- Fil du dossier ---------- */
@@ -177,26 +139,19 @@ export type PostView = {
   text: string;
   authorName: string;
   authorRole: "family" | "admin";
-  authorId: string;
+  authorId: string | null;
   visitDate: Date | null;
   createdAt: Date;
   photoIds: string[];
 };
 
 export async function listPosts(dossierId: string, limit = 60): Promise<PostView[]> {
-  await connectDb();
-  const rows = await Post.find({ dossierId }).sort({ createdAt: -1 }).limit(limit).lean();
-  return rows.map((p) => ({
-    id: String(p._id),
-    kind: p.kind,
-    text: p.text ?? "",
-    authorName: p.authorName,
-    authorRole: p.authorRole,
-    authorId: String(p.authorId),
-    visitDate: p.visitDate ?? null,
-    createdAt: p.createdAt,
-    photoIds: (p.photoIds ?? []).map(String),
-  }));
+  return query<PostView>(
+    `select id, kind, text, author_name as "authorName", author_role as "authorRole", author_id as "authorId",
+            visit_date as "visitDate", created_at as "createdAt", photo_ids as "photoIds"
+       from posts where dossier_id = $1 order by created_at desc limit $2`,
+    [dossierId, limit],
+  );
 }
 
 /* ---------- Sécurité des requêtes ---------- */

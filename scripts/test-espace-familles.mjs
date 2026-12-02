@@ -1,14 +1,17 @@
 /**
  * Test de bout en bout de l'espace familles, contre le serveur de PRODUCTION (CSP et règles actives)
- * et une base MongoDB temporaire. À lancer après `npm run build` :
+ * et un Postgres temporaire. À lancer après `npm run build` :
  *
  *   npm run build && npm run test:familles
  *
  * Joue Céline (admin) et deux familles, et vérifie surtout le cloisonnement entre dossiers.
  */
 import { spawn } from "node:child_process";
-import { MongoClient } from "mongodb";
-import { MongoMemoryServer } from "mongodb-memory-server";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import pg from "pg";
+import { startLocalPostgres } from "./local-postgres.mjs";
 import sharp from "sharp";
 
 const PORT = 4330;
@@ -57,14 +60,14 @@ async function waitForServer() {
   throw new Error("Le serveur n'a pas démarré.");
 }
 
-const mongo = await MongoMemoryServer.create();
-const uri = mongo.getUri("test-familles");
+const tmp = mkdtempSync(join(tmpdir(), "jojo-pg-"));
+const postgres = await startLocalPostgres({ dataDir: join(tmp, "data"), port: 5438, persistent: false });
 const server = spawn("node", ["dist/server/entry.mjs"], {
   env: {
     ...process.env,
     HOST: "127.0.0.1",
     PORT: String(PORT),
-    MONGODB_URI: uri,
+    DATABASE_URL: postgres.url,
     ADMIN_EMAIL,
     AUTH_RATE_LIMIT: "1000",
   },
@@ -73,8 +76,9 @@ const server = spawn("node", ["dist/server/entry.mjs"], {
 
 try {
   await waitForServer();
-  const db = new MongoClient(uri);
+  const db = new pg.Client({ connectionString: postgres.url });
   await db.connect();
+  const one = async (sql, params) => (await db.query(sql, params)).rows[0];
 
   const celine = actor();
   const familleA = actor();
@@ -114,7 +118,7 @@ try {
   check("le proche B s'inscrit avec son invitation", r.ok, `statut ${r.status}`);
 
   const tokenExpired = await tokenOf(dossierA, "cousin");
-  await db.db().collection("invitations").updateOne({ label: "cousin" }, { $set: { expiresAt: new Date(Date.now() - 1000) } });
+  await db.query("update invitations set expires_at = now() - interval '1 second' where label = 'cousin'");
   r = await intrus.request("/api/auth/register", { method: "POST", json: { name: "Intrus", email: "intrus@test.local", password: pwd, invitation: tokenExpired } });
   check("invitation expirée refusée", r.status === 403, `statut ${r.status}`);
 
@@ -267,8 +271,8 @@ try {
   check("une heure invalide est refusée", r.status === 422, `statut ${r.status}`);
   await celine.request(`/api/dossiers/${dossierA}/appointments`, { method: "POST", json: { date: "2027-07-15", time: "14:00", durationMinutes: 60, note: "été" } });
   await celine.request(`/api/dossiers/${dossierA}/appointments`, { method: "POST", json: { date: "2027-01-15", time: "14:00", durationMinutes: 60, note: "hiver" } });
-  const ete = await db.db().collection("appointments").findOne({ note: "été" });
-  const hiver = await db.db().collection("appointments").findOne({ note: "hiver" });
+  const ete = await one(`select starts_at as "startsAt" from appointments where note = $1`, ["été"]);
+  const hiver = await one(`select starts_at as "startsAt" from appointments where note = $1`, ["hiver"]);
   check("14 h l'été à Paris = 12 h UTC", ete?.startsAt.toISOString() === "2027-07-15T12:00:00.000Z", ete?.startsAt.toISOString());
   check("14 h l'hiver à Paris = 13 h UTC", hiver?.startsAt.toISOString() === "2027-01-15T13:00:00.000Z", hiver?.startsAt.toISOString());
   r = await celine.request(`/api/appointments/${apptA}`, { method: "DELETE" });
@@ -354,13 +358,13 @@ try {
   r = await intrus.request("/api/auth/forgot", { method: "POST", json: { email: "paul@test.local" }, origin: "https://site-malveillant.example" });
   check("demande venant d'un autre site refusée", r.status === 403, `statut ${r.status}`);
 
-  const paul = await db.db().collection("users").findOne({ email: "paul@test.local" });
-  const anne = await db.db().collection("users").findOne({ email: "anne@test.local" });
-  r = await familleA.request(`/api/dossiers/${dossierA}/members/${anne._id}/reset`, { method: "POST", json: {} });
+  const paul = await one("select id from users where email = $1", ["paul@test.local"]);
+  const anne = await one("select id from users where email = $1", ["anne@test.local"]);
+  r = await familleA.request(`/api/dossiers/${dossierA}/members/${anne.id}/reset`, { method: "POST", json: {} });
   check("un proche ne peut pas créer de lien de mot de passe", r.status === 403, `statut ${r.status}`);
-  r = await celine.request(`/api/dossiers/${dossierA}/members/${anne._id}/reset`, { method: "POST", json: {} });
+  r = await celine.request(`/api/dossiers/${dossierA}/members/${anne.id}/reset`, { method: "POST", json: {} });
   check("Céline ne peut pas créer de lien pour un proche d'un autre dossier", r.status === 404, `statut ${r.status}`);
-  r = await celine.request(`/api/dossiers/${dossierA}/members/${paul._id}/reset`, { method: "POST", json: {} });
+  r = await celine.request(`/api/dossiers/${dossierA}/members/${paul.id}/reset`, { method: "POST", json: {} });
   const resetUrl = new URL((await celine.data(r)).link ?? "http://x/");
   const resetToken = resetUrl.searchParams.get("jeton");
   check("Céline crée un lien de mot de passe pour Paul", r.status === 201 && resetUrl.pathname === "/compte/reinitialiser" && Boolean(resetToken));
@@ -383,9 +387,9 @@ try {
   check("l'ancien mot de passe ne marche plus", r.status === 401, `statut ${r.status}`);
   await familleA.request("/api/auth/login", { method: "POST", json: { email: "paul@test.local", password: "NouveauMot2" } });
 
-  const expired = await celine.request(`/api/dossiers/${dossierA}/members/${paul._id}/reset`, { method: "POST", json: {} });
+  const expired = await celine.request(`/api/dossiers/${dossierA}/members/${paul.id}/reset`, { method: "POST", json: {} });
   const expiredToken = new URL((await celine.data(expired)).link).searchParams.get("jeton");
-  await db.db().collection("password_resets").updateMany({ usedAt: { $exists: false } }, { $set: { expiresAt: new Date(Date.now() - 1000) } });
+  await db.query("update password_resets set expires_at = now() - interval '1 second' where used_at is null");
   r = await intrus.request("/api/auth/reset", { method: "POST", json: { token: expiredToken, password: "EncoreUn3" } });
   check("un lien de plus d'une heure est refusé", r.status === 410, `statut ${r.status}`);
 
@@ -405,8 +409,8 @@ try {
   check("Anne voit maintenant le dossier A", r.ok, `statut ${r.status}`);
 
   console.log("\nRetrait d'accès et suppression");
-  const pauls = await db.db().collection("users").findOne({ email: "paul@test.local" });
-  r = await celine.request(`/api/dossiers/${dossierA}/members/${pauls._id}`, { method: "DELETE" });
+  const pauls = await one("select id from users where email = $1", ["paul@test.local"]);
+  r = await celine.request(`/api/dossiers/${dossierA}/members/${pauls.id}`, { method: "DELETE" });
   check("Céline retire l'accès de Paul", r.ok, `statut ${r.status}`);
   r = await familleA.request(`/compte/dossier/${dossierA}`);
   check("Paul ne voit plus le dossier A", r.status === 302, `statut ${r.status}`);
@@ -416,13 +420,47 @@ try {
   r = await celine.request(`/api/photos/${photoA}`);
   check("la photo de la visite supprimée n'existe plus", r.status === 404, `statut ${r.status}`);
 
-  await db.close();
+  console.log("\nBase Postgres");
+  const resteFichiers = await one("select count(*)::int as n from files where id = $1", [photoA]);
+  check("les octets de la photo supprimée ont quitté la base", resteFichiers.n === 0);
+  r = await celine.request("/api/photos/pas-un-identifiant");
+  check("un identifiant mal formé répond 404, sans erreur serveur", r.status === 404, `statut ${r.status}`);
+  r = await celine.request(`/compte/dossier/${"a".repeat(24)}`);
+  check("un ancien identifiant (24 caractères) est refusé proprement", r.status === 302, `statut ${r.status}`);
+  r = await celine.request("/api/messages/' or 1=1 --", { method: "DELETE" });
+  check("une tentative d'injection SQL répond 404", r.status === 404, `statut ${r.status}`);
+  const piege = "L'été, \"Robert\"; drop table messages; -- 👵 œuf";
+  r = await celine.request(`/api/dossiers/${dossierA}/messages`, { method: "POST", json: { text: piege } });
+  const relu = await one("select text from messages where text = $1", [piege]);
+  check("accents, guillemets, emoji et SQL sont gardés tels quels", r.status === 201 && relu?.text === piege);
+  const jetonX2 = await tokenOf(dossierA, "double clic");
+  const duo = await Promise.all(
+    [actor(), actor()].map((a, i) =>
+      a.request("/api/auth/register", { method: "POST", json: { name: `Duo ${i}`, email: `duo${i}@test.local`, password: "MotDePasse1", invitation: jetonX2 } }),
+    ),
+  );
+  const liens = await one("select count(*)::int as n from memberships m join users u on u.id = m.user_id where u.email like 'duo%'");
+  check("une invitation utilisée deux fois en même temps ne donne qu'un accès", liens.n === 1, `${liens.n} accès, statuts ${duo.map((x) => x.status)}`);
+  await db.query("select pg_terminate_backend(pid) from pg_stat_activity where pid <> pg_backend_pid() and datname = current_database()");
+  await new Promise((res) => setTimeout(res, 500));
+  r = await celine.request("/compte");
+  check("le site survit à une coupure des connexions (mise en veille de la base)", r.ok, `statut ${r.status}`);
+  await db.query("delete from dossiers where id = $1", [dossierA]);
+  const restes = await one(
+    `select (select count(*) from files where dossier_id = $1) + (select count(*) from messages where dossier_id = $1)
+          + (select count(*) from posts where dossier_id = $1) + (select count(*) from memberships where dossier_id = $1) as n`,
+    [dossierA],
+  );
+  check("effacer un dossier efface tout ce qu'il contient", Number(restes.n) === 0, `${restes.n} restes`);
+
+  await db.end();
 } catch (e) {
   failures++;
   console.error("\nErreur pendant le test :", e);
 } finally {
   server.kill();
-  await mongo.stop();
+  await postgres.stop();
+  rmSync(tmp, { recursive: true, force: true });
 }
 
 console.log(failures === 0 ? "\nTout est bon ✅\n" : `\n${failures} vérification(s) en échec ❌\n`);

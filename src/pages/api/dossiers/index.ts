@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
+import { queryOne } from "@/lib/db";
 import { guard, json, readJson } from "@/lib/family-space";
 import { dossierSchema } from "@/lib/zod-auth";
-import { Dossier } from "@/models/Dossier";
 
 export const prerender = false;
 
@@ -19,6 +19,6 @@ export const POST: APIRoute = async (ctx) => {
   const parsed = dossierSchema.safeParse(body);
   if (!parsed.success) return json({ ok: false, errors: parsed.error.flatten().fieldErrors }, 422);
 
-  const dossier = await Dossier.create({ name: parsed.data.name });
-  return json({ ok: true, dossier: { id: String(dossier._id), name: dossier.name } }, 201);
+  const dossier = await queryOne<{ id: string; name: string }>("insert into dossiers (name) values ($1) returning id, name", [parsed.data.name]);
+  return json({ ok: true, dossier }, 201);
 };

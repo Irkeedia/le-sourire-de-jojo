@@ -1,11 +1,10 @@
 import type { APIRoute } from "astro";
-import { connectDb } from "@/lib/db";
+import { queryOne } from "@/lib/db";
 import { isSameOriginRequest, json, readJson } from "@/lib/family-space";
 import { isDbConfigured } from "@/lib/db-config";
 import { isSmtpConfigured, sendSiteMail } from "@/lib/mail";
 import { createPasswordReset, resetLink } from "@/lib/password-reset";
 import { forgotSchema } from "@/lib/zod-auth";
-import { User } from "@/models/User";
 
 export const prerender = false;
 
@@ -29,10 +28,11 @@ export const POST: APIRoute = async ({ request, url }) => {
   const emailEnabled = isSmtpConfigured();
   if (emailEnabled) {
     try {
-      await connectDb();
-      const user = await User.findOne({ email: parsed.data.email.toLowerCase() }).lean();
+      const user = await queryOne<{ id: string; email: string; name: string }>("select id, email, name from users where email = $1", [
+        parsed.data.email.toLowerCase(),
+      ]);
       if (user) {
-        const token = await createPasswordReset(String(user._id));
+        const token = await createPasswordReset(user.id);
         // Le lien utilise l'adresse du site telle que reçue : sur Vercel, seuls nos domaines arrivent ici.
         await sendSiteMail({
           to: user.email,

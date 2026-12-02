@@ -35,7 +35,7 @@ export const invitationSchema = z.object({
 export const postSchema = z
   .object({
     text: z.string().trim().max(4000, "Message trop long (4 000 caractères maximum).").default(""),
-    photoIds: z.array(z.string().regex(/^[a-f0-9]{24}$/i)).max(12, "12 photos maximum par publication.").default([]),
+    photoIds: z.array(z.string().uuid()).max(12, "12 photos maximum par publication.").default([]),
     visitDate: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/)

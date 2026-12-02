@@ -1,7 +1,6 @@
 import type { APIRoute } from "astro";
-import { connectDb } from "@/lib/db";
+import { query, queryOne } from "@/lib/db";
 import { canAccessDossier, guard, isAdmin, isValidId, json } from "@/lib/family-space";
-import { Message } from "@/models/Message";
 
 export const prerender = false;
 
@@ -13,14 +12,16 @@ export const DELETE: APIRoute = async (ctx) => {
   const id = ctx.params.id ?? "";
   if (!isValidId(id)) return json({ ok: false, error: "Message introuvable." }, 404);
 
-  await connectDb();
-  const message = await Message.findById(id).lean();
-  if (!message || !(await canAccessDossier(user, String(message.dossierId)))) {
+  const message = await queryOne<{ dossierId: string; authorId: string | null }>(
+    `select dossier_id as "dossierId", author_id as "authorId" from messages where id = $1`,
+    [id],
+  );
+  if (!message || !(await canAccessDossier(user, message.dossierId))) {
     return json({ ok: false, error: "Message introuvable." }, 404);
   }
-  if (!isAdmin(user) && String(message.authorId) !== user.id) {
+  if (!isAdmin(user) && message.authorId !== user.id) {
     return json({ ok: false, error: "Vous ne pouvez supprimer que vos propres messages." }, 403);
   }
-  await Message.deleteOne({ _id: id });
+  await query("delete from messages where id = $1", [id]);
   return json({ ok: true });
 };

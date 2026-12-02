@@ -39,8 +39,8 @@ Paramètres optionnels :
 
 ### 1.3 Secrets et transport
 
-- Les mots de passe SMTP et URI MongoDB ne doivent **jamais** être commités : uniquement dans `.env` (voir `.gitignore`).
-- **`ENCRYPTION_KEY`** (32 octets base64) : recommandé en production si MongoDB stocke des données sensibles du formulaire. Génération : `npm run generate:encryption-key`.
+- Les mots de passe SMTP et l’adresse de la base (`DATABASE_URL`) ne doivent **jamais** être commités : uniquement dans `.env` (voir `.gitignore`).
+- Les messages du formulaire ne sont pas gardés en base : ils partent par e-mail uniquement.
 - Préférer **SMTP TLS** (`SMTP_SECURE` selon fournisseur) et secrets injectés par l’orchestrateur (Kubernetes Secrets, variables chiffrées hébergeur).
 
 ### 1.4 Dépendances
@@ -62,8 +62,8 @@ Corriger les vulnérabilités **high/critical** en priorité ; évaluer le risqu
 | **HTTPS** | Certificat TLS (Let’s Encrypt, CDN). Redirection HTTP → HTTPS. |
 | **Proxy** | Configurer correctement **X-Forwarded-For** et **X-Forwarded-Proto** pour que l’IP client et le schéma HTTPS soient fiables (réseau de confiance uniquement). |
 | **Pare-feu** | Limiter les ports exposés ; SSH par clé ; pas d’admin DB exposée sur Internet. |
-| **MongoDB** | Auth forte, réseau privé, pas d’instance ouverte `0.0.0.0` sans auth. |
-| **Sauvegardes** | Plan de sauvegarde et test de restauration pour MongoDB si utilisé. |
+| **PostgreSQL (Neon)** | Connexion chiffrée (`sslmode=require`), mot de passe propre au site, région UE (Francfort). |
+| **Sauvegardes** | Plan de sauvegarde et test de restauration de la base. |
 | **Journalisation** | Conserver les logs d’accès et d’erreur serveur pour investigations. |
 
 ---
@@ -84,7 +84,6 @@ Voir [SECURITY.md](../SECURITY.md) à la racine du dépôt (contact responsable 
 ## 5. Checklist avant mise en ligne
 
 - [ ] `.env` production renseigné, secrets hors Git  
-- [ ] `ENCRYPTION_KEY` défini en prod (`npm run generate:encryption-key`)
 - [ ] `UPSTASH_REDIS_REST_*` configuré sur Vercel (rate limit multi-instance)
 - [ ] HTTPS actif + redirection  
 - [ ] Proxy : en-têtes forwarded corrects  

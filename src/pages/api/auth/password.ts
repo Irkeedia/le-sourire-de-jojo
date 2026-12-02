@@ -1,8 +1,8 @@
 import type { APIRoute } from "astro";
 import { hashPassword, verifyPassword } from "@/lib/auth-crypto";
+import { query, queryOne } from "@/lib/db";
 import { guard, json, readJson } from "@/lib/family-space";
 import { changePasswordSchema } from "@/lib/zod-auth";
-import { User } from "@/models/User";
 
 export const prerender = false;
 
@@ -20,11 +20,11 @@ export const POST: APIRoute = async (ctx) => {
   const parsed = changePasswordSchema.safeParse(body);
   if (!parsed.success) return json({ ok: false, errors: parsed.error.flatten().fieldErrors }, 422);
 
-  const user = await User.findById(ctx.locals.user!.id);
+  const userId = ctx.locals.user!.id;
+  const user = await queryOne<{ passwordHash: string }>(`select password_hash as "passwordHash" from users where id = $1`, [userId]);
   if (!user || !(await verifyPassword(parsed.data.current, user.passwordHash))) {
     return json({ ok: false, errors: { current: ["Mot de passe actuel incorrect."] } }, 403);
   }
-  user.passwordHash = await hashPassword(parsed.data.password);
-  await user.save();
+  await query("update users set password_hash = $2 where id = $1", [userId, await hashPassword(parsed.data.password)]);
   return json({ ok: true });
 };

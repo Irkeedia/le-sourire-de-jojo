@@ -2,17 +2,9 @@
  * Données des espaces d'un dossier : messagerie, agenda, documents, album et indicateurs des tuiles.
  * Ces fonctions ne vérifient PAS l'accès : l'appelant passe d'abord par `canAccessDossier` / `guard`.
  */
-import mongoose from "mongoose";
 import sharp from "sharp";
-import { Readable } from "node:stream";
-import { connectDb } from "@/lib/db";
-import { listPosts } from "@/lib/family-space";
-import { Appointment } from "@/models/Appointment";
-import { Membership } from "@/models/Membership";
-import { Message } from "@/models/Message";
-import { Post } from "@/models/Post";
-import { ReadState } from "@/models/ReadState";
-import { User } from "@/models/User";
+import { query, queryOne } from "@/lib/db";
+import { isValidId, listPosts } from "@/lib/family-space";
 
 export const PARIS_TZ = "Europe/Paris";
 
@@ -83,43 +75,40 @@ export function excerpt(text: string, max = 110): string {
 
 export type MessageView = {
   id: string;
-  authorId: string;
+  authorId: string | null;
   authorName: string;
   authorRole: "family" | "admin";
   text: string;
   createdAt: Date;
 };
 
+const MESSAGE_COLUMNS = `id, author_id as "authorId", author_name as "authorName", author_role as "authorRole", text, created_at as "createdAt"`;
+
 export async function listMessages(dossierId: string, limit = 200): Promise<MessageView[]> {
-  await connectDb();
-  const rows = await Message.find({ dossierId }).sort({ createdAt: -1 }).limit(limit).lean();
-  return rows.reverse().map((m) => ({
-    id: String(m._id),
-    authorId: String(m.authorId),
-    authorName: m.authorName,
-    authorRole: m.authorRole,
-    text: m.text,
-    createdAt: m.createdAt,
-  }));
+  const rows = await query<MessageView>(
+    `select ${MESSAGE_COLUMNS} from messages where dossier_id = $1 order by created_at desc limit $2`,
+    [dossierId, limit],
+  );
+  return rows.reverse();
 }
 
 /** Messages écrits par les autres depuis la dernière lecture de cette personne. */
 export async function unreadMessages(userId: string, dossierId: string): Promise<number> {
-  await connectDb();
-  const state = await ReadState.findOne({ dossierId, userId }).lean();
-  return Message.countDocuments({
-    dossierId,
-    authorId: { $ne: new mongoose.Types.ObjectId(userId) },
-    ...(state?.messagesReadAt ? { createdAt: { $gt: state.messagesReadAt } } : {}),
-  });
+  const row = await queryOne<{ n: number }>(
+    `select count(*)::int as n from messages m
+      where m.dossier_id = $1 and m.author_id is distinct from $2
+        and m.created_at > coalesce(
+          (select messages_read_at from read_states where dossier_id = $1 and user_id = $2), '-infinity'::timestamptz)`,
+    [dossierId, userId],
+  );
+  return row?.n ?? 0;
 }
 
 export async function markMessagesRead(userId: string, dossierId: string): Promise<void> {
-  await connectDb();
-  await ReadState.updateOne(
-    { dossierId, userId },
-    { $set: { messagesReadAt: new Date() } },
-    { upsert: true },
+  await query(
+    `insert into read_states (dossier_id, user_id, messages_read_at) values ($1, $2, now())
+     on conflict (dossier_id, user_id) do update set messages_read_at = now()`,
+    [dossierId, userId],
   );
 }
 
@@ -127,28 +116,26 @@ export async function markMessagesRead(userId: string, dossierId: string): Promi
 
 export type AppointmentView = { id: string; startsAt: Date; durationMinutes: number; note: string };
 
-function toAppointment(a: { _id: unknown; startsAt: Date; durationMinutes: number; note?: string }): AppointmentView {
-  return { id: String(a._id), startsAt: a.startsAt, durationMinutes: a.durationMinutes, note: a.note ?? "" };
-}
+const APPOINTMENT_COLUMNS = `id, starts_at as "startsAt", duration_minutes as "durationMinutes", note`;
 
 /** Une visite reste « à venir » jusqu'à sa fin. */
 export async function listAppointments(dossierId: string): Promise<{ upcoming: AppointmentView[]; past: AppointmentView[] }> {
-  await connectDb();
-  const rows = await Appointment.find({ dossierId }).sort({ startsAt: 1 }).lean();
+  const all = await query<AppointmentView>(
+    `select ${APPOINTMENT_COLUMNS} from appointments where dossier_id = $1 order by starts_at`,
+    [dossierId],
+  );
   const now = Date.now();
-  const all = rows.map(toAppointment);
   const isOver = (a: AppointmentView) => a.startsAt.getTime() + a.durationMinutes * 60000 < now;
   return { upcoming: all.filter((a) => !isOver(a)), past: all.filter(isOver).reverse().slice(0, 12) };
 }
 
 export async function nextAppointment(dossierId: string): Promise<AppointmentView | null> {
-  await connectDb();
-  const row = await Appointment.findOne({ dossierId, startsAt: { $gt: new Date(Date.now() - 12 * 3600000) } })
-    .sort({ startsAt: 1 })
-    .lean();
-  if (!row) return null;
-  const a = toAppointment(row);
-  return a.startsAt.getTime() + a.durationMinutes * 60000 < Date.now() ? null : a;
+  return queryOne<AppointmentView>(
+    `select ${APPOINTMENT_COLUMNS} from appointments
+      where dossier_id = $1 and starts_at + make_interval(mins => duration_minutes) >= now()
+      order by starts_at limit 1`,
+    [dossierId],
+  );
 }
 
 /** « Jeudi 12 novembre à 14 h » (ou « jeudi… » en milieu de phrase). */
@@ -157,10 +144,9 @@ export function appointmentLabel(a: AppointmentView, capitalize = true): string 
   return `${capitalize ? day.charAt(0).toUpperCase() + day.slice(1) : day} à ${frTime(a.startsAt)}`;
 }
 
-/* ---------- Documents (PDF et images, stockés dans MongoDB) ---------- */
+/* ---------- Documents (PDF et images, stockés dans Postgres) ---------- */
 
 export const MAX_DOCUMENT_BYTES = 4 * 1024 * 1024;
-const DOCUMENT_BUCKET = "documents";
 
 /**
  * Clés stables (base de données). Depuis le passage en emploi direct (CESU), les familles ne reçoivent
@@ -174,12 +160,6 @@ export const DOCUMENT_CATEGORIES = {
   autre: "Autres documents",
 } as const;
 export type DocumentCategory = keyof typeof DOCUMENT_CATEGORIES;
-
-function documentBucket() {
-  const db = mongoose.connection.db;
-  if (!db) throw new Error("Base de données non connectée.");
-  return new mongoose.mongo.GridFSBucket(db, { bucketName: DOCUMENT_BUCKET });
-}
 
 export type DocumentView = {
   id: string;
@@ -215,69 +195,43 @@ export async function storeDocument(input: {
       .toBuffer();
     contentType = "image/jpeg";
   }
-  await connectDb();
-  const id = new mongoose.Types.ObjectId();
-  const ext = contentType === "application/pdf" ? "pdf" : "jpg";
-  await new Promise<void>((resolve, reject) => {
-    const upload = documentBucket().openUploadStreamWithId(id, `${id}.${ext}`, {
-      metadata: {
-        dossierId: new mongoose.Types.ObjectId(input.dossierId),
-        uploadedBy: input.uploadedBy,
-        title: input.title,
-        category: input.category,
-        contentType,
-      },
-    });
-    Readable.from(data).pipe(upload).on("finish", () => resolve()).on("error", reject);
-  });
-  return String(id);
+  const row = await queryOne<{ id: string }>(
+    `insert into files (dossier_id, uploaded_by, kind, content_type, title, category, size, data)
+     values ($1, $2, 'document', $3, $4, $5, $6, $7) returning id`,
+    [input.dossierId, input.uploadedBy, contentType, input.title, input.category, data.length, data],
+  );
+  return row!.id;
 }
 
+const DOCUMENT_COLUMNS = `id, title, category, content_type as "contentType", size as length, created_at as "uploadedAt"`;
+
 export async function countDocuments(dossierId: string): Promise<number> {
-  await connectDb();
-  const db = mongoose.connection.db;
-  if (!db) return 0;
-  return db.collection(`${DOCUMENT_BUCKET}.files`).countDocuments({ "metadata.dossierId": new mongoose.Types.ObjectId(dossierId) });
+  const row = await queryOne<{ n: number }>("select count(*)::int as n from files where dossier_id = $1 and kind = 'document'", [dossierId]);
+  return row?.n ?? 0;
 }
 
 export async function listDocuments(dossierId: string): Promise<DocumentView[]> {
-  await connectDb();
-  const files = await documentBucket()
-    .find({ "metadata.dossierId": new mongoose.Types.ObjectId(dossierId) })
-    .sort({ uploadDate: -1 })
-    .toArray();
-  return files.map((f) => ({
-    id: String(f._id),
-    title: f.metadata?.title ?? "Document",
-    category: (f.metadata?.category ?? "autre") as DocumentCategory,
-    contentType: f.metadata?.contentType ?? "application/octet-stream",
-    length: f.length,
-    uploadedAt: f.uploadDate,
-  }));
+  return query<DocumentView>(
+    `select ${DOCUMENT_COLUMNS} from files where dossier_id = $1 and kind = 'document' order by created_at desc`,
+    [dossierId],
+  );
 }
 
 export async function findDocument(id: string): Promise<(DocumentView & { dossierId: string }) | null> {
-  if (!/^[a-f0-9]{24}$/i.test(id)) return null;
-  await connectDb();
-  const f = await documentBucket().find({ _id: new mongoose.Types.ObjectId(id) }).limit(1).next();
-  if (!f?.metadata?.dossierId) return null;
-  return {
-    id,
-    dossierId: String(f.metadata.dossierId),
-    title: f.metadata.title ?? "Document",
-    category: (f.metadata.category ?? "autre") as DocumentCategory,
-    contentType: f.metadata.contentType ?? "application/octet-stream",
-    length: f.length,
-    uploadedAt: f.uploadDate,
-  };
+  if (!isValidId(id)) return null;
+  return queryOne<DocumentView & { dossierId: string }>(
+    `select ${DOCUMENT_COLUMNS}, dossier_id as "dossierId" from files where id = $1 and kind = 'document'`,
+    [id],
+  );
 }
 
-export function openDocumentStream(id: string): NodeJS.ReadableStream {
-  return documentBucket().openDownloadStream(new mongoose.Types.ObjectId(id));
+export async function readDocument(id: string): Promise<Buffer | null> {
+  const row = await queryOne<{ data: Buffer }>("select data from files where id = $1 and kind = 'document'", [id]);
+  return row?.data ?? null;
 }
 
 export async function deleteDocument(id: string): Promise<void> {
-  await documentBucket().delete(new mongoose.Types.ObjectId(id));
+  await query("delete from files where id = $1 and kind = 'document'", [id]);
 }
 
 export function frSize(bytes: number): string {
@@ -301,10 +255,10 @@ export async function listAlbum(dossierId: string): Promise<AlbumPhoto[]> {
 export type MemberView = { id: string; name: string; email: string };
 
 export async function listMembers(dossierId: string): Promise<MemberView[]> {
-  await connectDb();
-  const links = await Membership.find({ dossierId }).lean();
-  const users = await User.find({ _id: { $in: links.map((m) => m.userId) } }).sort({ name: 1 }).lean();
-  return users.map((u) => ({ id: String(u._id), name: u.name, email: u.email }));
+  return query<MemberView>(
+    "select u.id, u.name, u.email from memberships m join users u on u.id = m.user_id where m.dossier_id = $1 order by u.name",
+    [dossierId],
+  );
 }
 
 /* ---------- Cartes de l'accueil de l'espace ---------- */
@@ -324,13 +278,16 @@ export type DossierCard = {
 
 /** Ordre : messages non lus d'abord, puis la visite la plus proche, puis l'ordre alphabétique. */
 export async function dossierCards(userId: string, dossiers: { id: string; name: string }[]): Promise<DossierCard[]> {
-  await connectDb();
   const cards = await Promise.all(
     dossiers.map(async (d) => {
       const [unread, nextVisit, visits] = await Promise.all([
         unreadMessages(userId, d.id),
         nextAppointment(d.id),
-        Post.find({ dossierId: d.id, kind: "visite" }, { visitDate: 1, createdAt: 1 }).sort({ createdAt: -1 }).lean(),
+        query<{ visitDate: Date | null; createdAt: Date }>(
+          `select visit_date as "visitDate", created_at as "createdAt" from posts
+            where dossier_id = $1 and kind = 'visite' order by created_at desc`,
+          [d.id],
+        ),
       ]);
       const last = visits[0];
       const nowKey = monthKey(new Date());
@@ -370,7 +327,6 @@ export type DashboardData = {
 };
 
 export async function dashboardData(userId: string, dossierId: string): Promise<DashboardData> {
-  await connectDb();
   const [posts, unread, agenda, messages, members] = await Promise.all([
     listPosts(dossierId, 500),
     unreadMessages(userId, dossierId),
@@ -444,27 +400,38 @@ export async function notificationsFor(
   user: { id: string; role: "family" | "admin" },
   dossierId: string,
 ): Promise<{ count: number; items: NotificationItem[] }> {
-  await connectDb();
   const userId = user.id;
   const isAdminUser = user.role === "admin";
-  const state = await ReadState.findOne({ dossierId, userId }).lean();
-  const since = state?.seenAt ?? new Date(0);
-  const me = new mongoose.Types.ObjectId(userId);
   const base = `/compte/dossier/${dossierId}`;
-  const db = mongoose.connection.db;
+  // « Depuis la dernière ouverture de la cloche » : comparé dans la base, avec une seule horloge.
+  const isNew = `created_at > coalesce((select seen_at from read_states where dossier_id = $1 and user_id = $2), '-infinity'::timestamptz)`;
+  const params = [dossierId, userId];
 
   const [visits, messages, docs, appointments] = await Promise.all([
-    Post.find({ dossierId, kind: "visite", authorId: { $ne: me }, createdAt: { $gt: since } }).sort({ createdAt: -1 }).limit(20).lean(),
-    Message.find({ dossierId, authorId: { $ne: me }, createdAt: { $gt: since } }).sort({ createdAt: -1 }).limit(20).lean(),
-    db
-      ? db
-          .collection(`${DOCUMENT_BUCKET}.files`)
-          .find({ "metadata.dossierId": new mongoose.Types.ObjectId(dossierId), "metadata.uploadedBy": { $ne: userId }, uploadDate: { $gt: since } })
-          .sort({ uploadDate: -1 })
-          .limit(20)
-          .toArray()
-      : [],
-    Appointment.find({ dossierId, createdAt: { $gt: since }, startsAt: { $gt: new Date() } }).sort({ createdAt: -1 }).limit(20).lean(),
+    query<{ id: string; visitDate: Date | null; createdAt: Date }>(
+      `select id, visit_date as "visitDate", created_at as "createdAt" from posts
+        where dossier_id = $1 and kind = 'visite' and author_id is distinct from $2 and ${isNew}
+        order by created_at desc limit 20`,
+      params,
+    ),
+    query<MessageView>(
+      `select ${MESSAGE_COLUMNS} from messages
+        where dossier_id = $1 and author_id is distinct from $2 and ${isNew}
+        order by created_at desc limit 20`,
+      params,
+    ),
+    query<DocumentView>(
+      `select ${DOCUMENT_COLUMNS} from files
+        where dossier_id = $1 and kind = 'document' and uploaded_by is distinct from $2 and ${isNew}
+        order by created_at desc limit 20`,
+      params,
+    ),
+    query<AppointmentView & { createdAt: Date }>(
+      `select ${APPOINTMENT_COLUMNS}, created_at as "createdAt" from appointments
+        where dossier_id = $1 and starts_at > now() and ${isNew}
+        order by created_at desc limit 20`,
+      params,
+    ),
   ]);
 
   const items: NotificationItem[] = [
@@ -473,7 +440,7 @@ export async function notificationsFor(
       label: "Nouvelle visite racontée",
       detail: cap(fmt.day.format(v.visitDate ?? v.createdAt)),
       date: v.createdAt,
-      href: `${base}/carnet/${v._id}`,
+      href: `${base}/carnet/${v.id}`,
     })),
     ...messages.map((m) => ({
       kind: "message" as const,
@@ -485,15 +452,15 @@ export async function notificationsFor(
     ...docs.map((d) => ({
       kind: "document" as const,
       label: "Nouveau document",
-      detail: String(d.metadata?.title ?? "Document"),
-      date: d.uploadDate as Date,
+      detail: d.title || "Document",
+      date: d.uploadedAt,
       href: `${base}/documents`,
     })),
     // Les visites de l'agenda sont saisies par Céline : ce n'est une nouveauté que pour les proches.
     ...(isAdminUser ? [] : appointments).map((a) => ({
       kind: "agenda" as const,
       label: "Visite ajoutée à l’agenda",
-      detail: appointmentLabel(toAppointment(a)),
+      detail: appointmentLabel(a),
       date: a.createdAt,
       href: `${base}/agenda`,
     })),
@@ -503,6 +470,9 @@ export async function notificationsFor(
 }
 
 export async function markNotificationsSeen(userId: string, dossierId: string): Promise<void> {
-  await connectDb();
-  await ReadState.updateOne({ dossierId, userId }, { $set: { seenAt: new Date() } }, { upsert: true });
+  await query(
+    `insert into read_states (dossier_id, user_id, seen_at) values ($1, $2, now())
+     on conflict (dossier_id, user_id) do update set seen_at = now()`,
+    [dossierId, userId],
+  );
 }

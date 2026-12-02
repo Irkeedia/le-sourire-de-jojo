@@ -1,8 +1,6 @@
 import type { APIRoute } from "astro";
 import { contactSchema } from "@/lib/zod-contact";
 import { jsonBodyTooLarge } from "@/lib/request-body";
-import { connectDb } from "@/lib/db";
-import { ContactMessage } from "@/models/ContactMessage";
 import { isSmtpConfigured, sendContactNotification } from "@/lib/mail";
 import { packLabel } from "@/lib/packs";
 import {
@@ -12,7 +10,6 @@ import {
   relationLabel,
   zoneLabel,
 } from "@/lib/contact-form-options";
-import { encryptAtRest, parseEncryptionKeyFromBase64 } from "@/lib/crypto-at-rest";
 
 export const prerender = false;
 
@@ -60,87 +57,58 @@ export const POST: APIRoute = async ({ request }) => {
   } = data;
 
   const confirmedAt = new Date();
-  const encKey = parseEncryptionKeyFromBase64(import.meta.env.ENCRYPTION_KEY);
-  if (import.meta.env.PROD && import.meta.env.MONGODB_URI && !encKey) {
-    console.warn(
-      "[contact] ENCRYPTION_KEY absent en production : les champs sensibles ne sont pas chiffrés en base.",
-    );
-  }
   const alertTrimmed = alertPlain?.trim() || undefined;
-
-  const mongoPayload = {
-    ...rest,
-    medical_cert_date:
-      medRaw && medRaw.trim() !== ""
-        ? new Date(`${medRaw.trim()}T12:00:00.000Z`)
-        : undefined,
-    emergency_protocol_confirmed: confirmedAt,
-    deglutition_risk_alert: encryptAtRest(alertTrimmed, encKey),
-  };
-
-  let saved = false;
-  try {
-    const mongo = await connectDb();
-    if (mongo) {
-      await ContactMessage.create(mongoPayload);
-      saved = true;
-    }
-  } catch (e) {
-    console.error("MongoDB:", e);
-  }
-
+  // Rien n'est gardé en base : le message part seulement par e-mail à Céline.
   const notifyTo = import.meta.env.CONTACT_TO_EMAIL;
   // Jamais de « bien envoyé » si le message n'est arrivé nulle part.
-  if (!saved && !(notifyTo && isSmtpConfigured())) {
+  if (!notifyTo || !isSmtpConfigured()) {
     return new Response(
       JSON.stringify({ ok: false, error: "L’envoi en ligne n’est pas disponible. Appelez Céline au 06 66 30 96 22." }),
       { status: 503, headers: { "Content-Type": "application/json" } },
     );
   }
-  if (notifyTo) {
-    try {
-      await sendContactNotification({
-        fromName: mongoPayload.name,
-        fromEmail: mongoPayload.email || "",
-        to: notifyTo,
-        subject: `[Le Sourire de Jojo] ${mongoPayload.subject}`,
-        text: [
-          `Nom : ${mongoPayload.name}`,
-          `E-mail : ${mongoPayload.email || "non renseigné"}`,
-          mongoPayload.phone ? `Téléphone : ${mongoPayload.phone}` : null,
-          "",
-          `Capacité juridique (art. 1145 et s. C. civ.) : confirmée`,
-          `Protocole d’urgence accepté : ${confirmedAt.toISOString()} (réception serveur)`,
-          medRaw && medRaw.trim() !== ""
-            ? `Certificat médical aptitudes loisirs (facultatif) : ${medRaw.trim()}`
-            : null,
-          alertTrimmed ? `Alertes déglutition / régime alimentaire : ${alertTrimmed}` : null,
-          "",
-          mongoPayload.audience ? `Public concerné : ${audienceLabel(mongoPayload.audience)}` : null,
-          mongoPayload.relation ? `Vous contactez en tant que : ${relationLabel(mongoPayload.relation)}` : null,
-          mongoPayload.zone ? `Zone géographique : ${zoneLabel(mongoPayload.zone)}` : null,
-          mongoPayload.zone_detail ? `Précision lieu : ${mongoPayload.zone_detail}` : null,
-          mongoPayload.creneau ? `Créneau souhaité : ${creneauLabel(mongoPayload.creneau)}` : null,
-          mongoPayload.horizon ? `Délai / urgence : ${horizonLabel(mongoPayload.horizon)}` : null,
-          mongoPayload.pack ? `Formule / pack : ${packLabel(mongoPayload.pack)}` : null,
-          "",
-          `— Message —`,
-          mongoPayload.message,
-        ]
-          .filter(Boolean)
-          .join("\n"),
-      });
-    } catch (e) {
-      console.error("Mail:", e);
-      return new Response(
-        JSON.stringify({
-          ok: false,
-          error:
-            "Impossible d’envoyer le message pour le moment. Réessayez plus tard ou appelez-nous.",
-        }),
-        { status: 502, headers: { "Content-Type": "application/json" } },
-      );
-    }
+  try {
+    await sendContactNotification({
+      fromName: rest.name,
+      fromEmail: rest.email || "",
+      to: notifyTo,
+      subject: `[Le Sourire de Jojo] ${rest.subject}`,
+      text: [
+        `Nom : ${rest.name}`,
+        `E-mail : ${rest.email || "non renseigné"}`,
+        rest.phone ? `Téléphone : ${rest.phone}` : null,
+        "",
+        `Capacité juridique (art. 1145 et s. C. civ.) : confirmée`,
+        `Protocole d’urgence accepté : ${confirmedAt.toISOString()} (réception serveur)`,
+        medRaw && medRaw.trim() !== ""
+          ? `Certificat médical aptitudes loisirs (facultatif) : ${medRaw.trim()}`
+          : null,
+        alertTrimmed ? `Alertes déglutition / régime alimentaire : ${alertTrimmed}` : null,
+        "",
+        rest.audience ? `Public concerné : ${audienceLabel(rest.audience)}` : null,
+        rest.relation ? `Vous contactez en tant que : ${relationLabel(rest.relation)}` : null,
+        rest.zone ? `Zone géographique : ${zoneLabel(rest.zone)}` : null,
+        rest.zone_detail ? `Précision lieu : ${rest.zone_detail}` : null,
+        rest.creneau ? `Créneau souhaité : ${creneauLabel(rest.creneau)}` : null,
+        rest.horizon ? `Délai / urgence : ${horizonLabel(rest.horizon)}` : null,
+        rest.pack ? `Formule / pack : ${packLabel(rest.pack)}` : null,
+        "",
+        `— Message —`,
+        rest.message,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    });
+  } catch (e) {
+    console.error("Mail:", e);
+    return new Response(
+      JSON.stringify({
+        ok: false,
+        error:
+          "Impossible d’envoyer le message pour le moment. Réessayez plus tard ou appelez-nous.",
+      }),
+      { status: 502, headers: { "Content-Type": "application/json" } },
+    );
   }
 
   return new Response(JSON.stringify({ ok: true }), {

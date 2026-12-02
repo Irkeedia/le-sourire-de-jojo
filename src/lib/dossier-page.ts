@@ -1,7 +1,7 @@
 import type { AstroGlobal } from "astro";
+import { queryOne } from "@/lib/db";
 import { isDbConfigured } from "@/lib/db-config";
 import { canAccessDossier, isAdmin } from "@/lib/family-space";
-import { Dossier } from "@/models/Dossier";
 
 export type DossierPageContext = {
   user: NonNullable<App.Locals["user"]>;
@@ -18,7 +18,7 @@ export async function loadDossierPage(Astro: AstroGlobal): Promise<DossierPageCo
   const user = Astro.locals.user;
   const id = Astro.params.id ?? "";
   if (!user || !isDbConfigured() || !(await canAccessDossier(user, id))) return Astro.redirect("/compte");
-  const dossier = await Dossier.findById(id).lean();
+  const dossier = await queryOne<{ name: string }>("select name from dossiers where id = $1", [id]);
   if (!dossier) return Astro.redirect("/compte");
   return { user, admin: isAdmin(user), dossier: { id, name: dossier.name } };
 }

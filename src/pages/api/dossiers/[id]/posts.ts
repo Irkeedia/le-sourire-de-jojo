@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
+import { queryOne } from "@/lib/db";
 import { guard, json, photosOfDossier, readJson } from "@/lib/family-space";
 import { postSchema } from "@/lib/zod-auth";
-import { Post } from "@/models/Post";
 
 export const prerender = false;
 
@@ -30,15 +30,18 @@ export const POST: APIRoute = async (ctx) => {
     return json({ ok: false, errors: { text: ["Écrivez un mot."] } }, 422);
   }
 
-  const post = await Post.create({
-    dossierId,
-    authorId: user.id,
-    authorName: user.name,
-    authorRole: user.role,
-    kind: "visite",
-    text: parsed.data.text,
-    visitDate: parsed.data.visitDate ? new Date(`${parsed.data.visitDate}T12:00:00Z`) : undefined,
-    photoIds,
-  });
-  return json({ ok: true, id: String(post._id) }, 201);
+  const post = await queryOne<{ id: string }>(
+    `insert into posts (dossier_id, author_id, author_name, author_role, kind, text, visit_date, photo_ids)
+     values ($1, $2, $3, $4, 'visite', $5, $6, $7::uuid[]) returning id`,
+    [
+      dossierId,
+      user.id,
+      user.name,
+      user.role,
+      parsed.data.text,
+      parsed.data.visitDate ? new Date(`${parsed.data.visitDate}T12:00:00Z`) : null,
+      photoIds,
+    ],
+  );
+  return json({ ok: true, id: post!.id }, 201);
 };

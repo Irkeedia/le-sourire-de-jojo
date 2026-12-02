@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
+import { queryOne } from "@/lib/db";
 import { guard, isValidId, json } from "@/lib/family-space";
 import { createPasswordReset, resetLink } from "@/lib/password-reset";
-import { Membership } from "@/models/Membership";
 
 export const prerender = false;
 
@@ -14,7 +14,7 @@ export const POST: APIRoute = async (ctx) => {
   const userId = ctx.params.userId ?? "";
   const denied = await guard(ctx, { write: true, adminOnly: true, dossierId });
   if (denied) return denied;
-  if (!isValidId(userId) || !(await Membership.exists({ dossierId, userId }))) {
+  if (!isValidId(userId) || !(await queryOne("select 1 from memberships where dossier_id = $1 and user_id = $2", [dossierId, userId]))) {
     return json({ ok: false, error: "Proche introuvable dans ce dossier." }, 404);
   }
   const token = await createPasswordReset(userId);
