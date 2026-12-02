@@ -51,6 +51,7 @@ const dossierNav: NavItem[] = dossier
       { key: "agenda", href: `${base}/agenda`, label: "Agenda", icon: "agenda" },
       { key: "documents", href: `${base}/documents`, label: "Documents", icon: "documents" },
       { key: "proches", href: `${base}/proches`, label: "Proches", icon: "proches" },
+      ...(admin ? [{ key: "reglages" as const, href: `${base}/reglages`, label: "Réglages", icon: "key" as const }] : []),
     ]
   : [];
 const accountNav: NavItem[] = [

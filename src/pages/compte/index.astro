@@ -174,12 +174,20 @@ const inputClass =
                   </span>
                 </a>
                 {admin && (
-                  <a
-                    href={`/compte/dossier/${c.id}/carnet/nouvelle`}
-                    class="flex min-h-[56px] items-center justify-center gap-2 border-t border-marine/5 bg-cream/60 text-base font-semibold text-marine hover:bg-cream"
-                  >
-                    <Icon name="plus" class="h-5 w-5" /> Publier une visite
-                  </a>
+                  <div class="grid grid-cols-2 divide-x divide-marine/5 border-t border-marine/5 bg-cream/60">
+                    <a
+                      href={`/compte/dossier/${c.id}/carnet/nouvelle`}
+                      class="flex min-h-[56px] items-center justify-center gap-2 px-2 text-center text-base font-semibold text-marine hover:bg-cream"
+                    >
+                      <Icon name="plus" class="h-5 w-5 shrink-0" /> Publier une visite
+                    </a>
+                    <a
+                      href={`/compte/dossier/${c.id}/proches#invite-form`}
+                      class="flex min-h-[56px] items-center justify-center gap-2 px-2 text-center text-base font-semibold text-marine hover:bg-cream"
+                    >
+                      <Icon name="proches" class="h-5 w-5 shrink-0" /> Inviter un proche
+                    </a>
+                  </div>
                 )}
               </li>
             ))}

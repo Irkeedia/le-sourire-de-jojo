@@ -328,7 +328,7 @@ try {
   // Tout script doit être un fichier (src) ou porter le nonce : la CSP de production bloque le reste.
   const inlineScripts = (html) =>
     [...html.matchAll(/<script\b([^>]*)>/g)].filter(([, attrs]) => !/\bsrc=|\bnonce=|ld\+json/.test(attrs)).length;
-  const pages = ["", "/carnet", `/carnet/${visiteA}`, "/carnet/nouvelle", "/messages", "/album", "/agenda", "/documents", "/proches"];
+  const pages = ["", "/carnet", `/carnet/${visiteA}`, "/carnet/nouvelle", "/messages", "/album", "/agenda", "/documents", "/proches", "/reglages"];
   let badPages = [];
   for (const page of pages) {
     const res = await celine.request(`/compte/dossier/${dossierA}${page}`);
@@ -344,7 +344,7 @@ try {
     const html = await res.text();
     if (!res.ok || inlineScripts(html) > 0) badPages.push(`${page} (${res.status})`);
   }
-  check("aucun script intégré sans nonce dans les 15 pages de l'espace", badPages.length === 0, badPages.join(", "));
+  check("aucun script intégré sans nonce dans les 16 pages de l'espace", badPages.length === 0, badPages.join(", "));
   const csp = (await celine.request(`/compte/dossier/${dossierA}`)).headers.get("content-security-policy") ?? "";
   check("la CSP de production est bien envoyée", csp.includes("script-src 'self' 'nonce-"));
 
@@ -440,12 +440,49 @@ try {
     ),
   );
   const liens = await one("select count(*)::int as n from memberships m join users u on u.id = m.user_id where u.email like 'duo%'");
+  check("le perdant du double clic n'a pas de compte vide", (await one("select count(*)::int as n from users where email like 'duo%'")).n === 1);
   check("une invitation utilisée deux fois en même temps ne donne qu'un accès", liens.n === 1, `${liens.n} accès, statuts ${duo.map((x) => x.status)}`);
   await db.query("select pg_terminate_backend(pid) from pg_stat_activity where pid <> pg_backend_pid() and datname = current_database()");
   await new Promise((res) => setTimeout(res, 500));
   r = await celine.request("/compte");
   check("le site survit à une coupure des connexions (mise en veille de la base)", r.ok, `statut ${r.status}`);
-  await db.query("delete from dossiers where id = $1", [dossierA]);
+
+  console.log("\nInvitations en attente, renommage et effacement");
+  const jetonAnnule = await tokenOf(dossierA, "mauvaise personne");
+  const inv = await one("select id from invitations where label = 'mauvaise personne'");
+  r = await celine.request(`/compte/dossier/${dossierA}/proches`);
+  check("Céline voit l'invitation en attente", (await r.text()).includes("mauvaise personne"));
+  r = await familleB.request(`/compte/dossier/${dossierA}/proches`);
+  check("un proche ne voit pas les invitations en attente", r.ok && !(await r.text()).includes("mauvaise personne"));
+  r = await familleB.request(`/api/dossiers/${dossierA}/invitations/${inv.id}`, { method: "DELETE" });
+  check("un proche ne peut pas annuler une invitation", r.status === 403, `statut ${r.status}`);
+  r = await celine.request(`/api/dossiers/${dossierB}/invitations/${inv.id}`, { method: "DELETE" });
+  check("une invitation ne s'annule pas depuis un autre dossier", r.status === 404, `statut ${r.status}`);
+  r = await celine.request(`/api/dossiers/${dossierA}/invitations/${inv.id}`, { method: "DELETE" });
+  check("Céline annule l'invitation", r.ok, `statut ${r.status}`);
+  r = await actor().request("/api/auth/register", { method: "POST", json: { name: "Trop Tard", email: "trop.tard@test.local", password: "MotDePasse1", invitation: jetonAnnule } });
+  check("le lien annulé ne marche plus", r.status === 403, `statut ${r.status}`);
+
+  r = await familleB.request(`/api/dossiers/${dossierA}`, { method: "PATCH", json: { name: "Piraté" } });
+  check("un proche ne peut pas renommer un dossier", r.status === 403, `statut ${r.status}`);
+  r = await celine.request(`/api/dossiers/${dossierA}`, { method: "PATCH", json: { name: "X" } });
+  check("un nom trop court est refusé", r.status === 422, `statut ${r.status}`);
+  r = await celine.request(`/api/dossiers/${dossierA}`, { method: "PATCH", json: { name: "Monsieur Robert D." } });
+  check("Céline renomme le dossier", r.ok && (await one("select name from dossiers where id = $1", [dossierA])).name === "Monsieur Robert D.");
+  r = await familleB.request(`/compte/dossier/${dossierA}/reglages`);
+  check("un proche n'a pas accès aux réglages", r.status === 302, `statut ${r.status}`);
+
+  r = await familleB.request(`/api/dossiers/${dossierA}`, { method: "DELETE", json: { confirm: "Monsieur Robert D." } });
+  check("un proche ne peut pas effacer un dossier", r.status === 403, `statut ${r.status}`);
+  r = await celine.request(`/api/dossiers/${dossierA}`, { method: "DELETE", json: { confirm: "Monsieur" } });
+  check("sans le nom exact, rien n'est effacé", r.status === 422 && Boolean(await one("select 1 from dossiers where id = $1", [dossierA])), `statut ${r.status}`);
+  r = await celine.request(`/api/dossiers/${dossierA}`, { method: "DELETE", json: { confirm: "Monsieur Robert D." }, origin: "https://site-malveillant.example" });
+  check("effacement demandé par un autre site refusé", r.status === 403, `statut ${r.status}`);
+  r = await celine.request(`/api/dossiers/${dossierA}`, { method: "DELETE", json: { confirm: "Monsieur Robert D." } });
+  check("Céline efface le dossier", r.ok, `statut ${r.status}`);
+  check("un proche d'un seul dossier est effacé avec lui", !(await one("select 1 from users where email like 'duo%'")));
+  check("une personne qui a un autre dossier garde son compte", Boolean(await one("select 1 from users where email = 'anne@test.local'")));
+  check("les administrateurs ne sont jamais effacés", Boolean(await one("select 1 from users where role = 'admin'")));
   const restes = await one(
     `select (select count(*) from files where dossier_id = $1) + (select count(*) from messages where dossier_id = $1)
           + (select count(*) from posts where dossier_id = $1) + (select count(*) from memberships where dossier_id = $1) as n`,

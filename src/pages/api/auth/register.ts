@@ -3,7 +3,7 @@ import { queryOne } from "@/lib/db";
 import { getAdminEmail, isDbConfigured } from "@/lib/db-config";
 import { hashPassword } from "@/lib/auth-crypto";
 import { createUserSession } from "@/lib/auth-session";
-import { acceptInvitation, findValidInvitation, isSameOriginRequest, json } from "@/lib/family-space";
+import { findValidInvitation, isSameOriginRequest, json, registerWithInvitation } from "@/lib/family-space";
 import { registerSchema } from "@/lib/zod-auth";
 import { jsonBodyTooLarge } from "@/lib/request-body";
 
@@ -39,29 +39,25 @@ export const POST: APIRoute = async ({ request, cookies, url }) => {
   const isAdminSignup = Boolean(adminEmail) && email === adminEmail;
 
   try {
-    if (!isAdminSignup) {
-      const inv = await findValidInvitation(invitation);
-      if (!inv) {
-        return json(
-          {
-            ok: false,
-            error:
-              "Il faut un lien d’invitation valide pour créer un compte. Demandez-le à Céline (les liens expirent au bout de 14 jours).",
-          },
-          403,
-        );
-      }
-    }
+    const refused = () =>
+      json(
+        {
+          ok: false,
+          error:
+            "Il faut un lien d’invitation valide pour créer un compte. Demandez-le à Céline (les liens expirent au bout de 14 jours).",
+        },
+        403,
+      );
+    if (!isAdminSignup && !(await findValidInvitation(invitation))) return refused();
 
     const passwordHash = await hashPassword(password);
-    const user = (await queryOne<{ id: string; name: string; email: string; role: string }>(
-      "insert into users (name, email, password_hash, role) values ($1, $2, $3, $4) returning id, name, email, role",
-      [name, email, passwordHash, isAdminSignup ? "admin" : "family"],
-    ))!;
-
-    if (!isAdminSignup && invitation) {
-      await acceptInvitation(invitation, user.id);
-    }
+    const user = isAdminSignup
+      ? await queryOne<{ id: string; name: string; email: string; role: string }>(
+          "insert into users (name, email, password_hash, role) values ($1, $2, $3, 'admin') returning id, name, email, role",
+          [name, email, passwordHash],
+        )
+      : await registerWithInvitation(invitation ?? "", { name, email, passwordHash });
+    if (!user) return refused();
 
     await createUserSession(user.id, cookies);
     return json({ ok: true, user: { name: user.name, email: user.email, role: user.role } });

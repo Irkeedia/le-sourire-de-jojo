@@ -28,6 +28,9 @@ export const dossierSchema = z.object({
   name: z.string().trim().min(2, "Nom trop court.").max(120),
 });
 
+/** Effacer un dossier : il faut retaper son nom exact. */
+export const deleteDossierSchema = z.object({ confirm: z.string().trim().max(120) });
+
 export const invitationSchema = z.object({
   label: z.string().trim().min(2, "Indiquez qui vous invitez (ex. : son fils, Paul).").max(120),
 });

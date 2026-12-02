@@ -8,6 +8,7 @@ export type EspaceSection =
   | "agenda"
   | "documents"
   | "proches"
+  | "reglages"
   | "compte"
   | "dossiers";
 

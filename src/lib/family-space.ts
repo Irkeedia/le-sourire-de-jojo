@@ -7,7 +7,7 @@
  */
 import sharp from "sharp";
 import { createSessionToken, hashSessionToken } from "@/lib/auth-crypto";
-import { query, queryOne } from "@/lib/db";
+import { query, queryOne, transaction } from "@/lib/db";
 
 export type SpaceUser = NonNullable<App.Locals["user"]>;
 
@@ -57,6 +57,17 @@ export async function createInvitation(dossierId: string, label: string): Promis
   return token;
 }
 
+export type PendingInvitation = { id: string; label: string; createdAt: Date; expiresAt: Date };
+
+/** Liens envoyés, ni utilisés ni expirés. */
+export async function listPendingInvitations(dossierId: string): Promise<PendingInvitation[]> {
+  return query<PendingInvitation>(
+    `select id, label, created_at as "createdAt", expires_at as "expiresAt" from invitations
+      where dossier_id = $1 and used_at is null and expires_at > now() order by created_at desc`,
+    [dossierId],
+  );
+}
+
 export type ValidInvitation = { id: string; dossierId: string; dossierName: string; label: string };
 
 export async function findValidInvitation(token: string | null | undefined): Promise<ValidInvitation | null> {
@@ -83,6 +94,31 @@ export async function acceptInvitation(token: string, userId: string): Promise<V
     [inv.id, userId],
   );
   return claimed ? inv : null;
+}
+
+/**
+ * Crée le compte d'un proche ET consomme son invitation en bloc : si le lien vient d'être utilisé
+ * par quelqu'un d'autre, aucun compte n'est créé (null).
+ */
+export async function registerWithInvitation(
+  token: string,
+  user: { name: string; email: string; passwordHash: string },
+): Promise<{ id: string; name: string; email: string; role: string } | null> {
+  return transaction(async (q) => {
+    const [inv] = await q(
+      `update invitations set used_at = now()
+        where token_hash = $1 and used_at is null and expires_at > now() returning id, dossier_id`,
+      [hashSessionToken(token)],
+    );
+    if (!inv) return null;
+    const [row] = await q(
+      "insert into users (name, email, password_hash, role) values ($1, $2, $3, 'family') returning id, name, email, role",
+      [user.name, user.email, user.passwordHash],
+    );
+    await q("insert into memberships (dossier_id, user_id) values ($1, $2)", [inv.dossier_id, row.id]);
+    await q("update invitations set used_by = $2 where id = $1", [inv.id, row.id]);
+    return row as { id: string; name: string; email: string; role: string };
+  });
 }
 
 /* ---------- Photos (stockées dans Postgres, servies uniquement aux membres du dossier) ---------- */
@@ -214,4 +250,34 @@ export async function readJson(request: Request): Promise<unknown> {
   const len = Number(request.headers.get("content-length") ?? "0");
   if (len > 65536) throw new Error("too-large");
   return request.json();
+}
+
+/* ---------- Réglages d'un dossier (Céline) ---------- */
+
+/**
+ * Efface définitivement un dossier et tout ce qu'il contient (carnet, photos, messages, agenda, documents, invitations).
+ * Les comptes des proches qui n'ont plus aucun autre dossier sont effacés aussi : on ne garde pas leurs coordonnées.
+ */
+export async function deleteDossier(dossierId: string): Promise<{ accounts: number }> {
+  return transaction(async (q) => {
+    const members = (await q("select user_id from memberships where dossier_id = $1", [dossierId])).map((m) => m.user_id);
+    await q("delete from dossiers where id = $1", [dossierId]);
+    const removed = await q(
+      `delete from users u where u.id = any($1::uuid[]) and u.role = 'family'
+          and not exists (select 1 from memberships m where m.user_id = u.id) returning u.id`,
+      [members],
+    );
+    return { accounts: removed.length };
+  });
+}
+
+/** Nombre de comptes qui partiraient avec le dossier (pour prévenir avant). */
+export async function accountsOnlyInDossier(dossierId: string): Promise<number> {
+  const row = await queryOne<{ n: number }>(
+    `select count(*)::int as n from memberships m join users u on u.id = m.user_id
+      where m.dossier_id = $1 and u.role = 'family'
+        and not exists (select 1 from memberships o where o.user_id = m.user_id and o.dossier_id <> $1)`,
+    [dossierId],
+  );
+  return row?.n ?? 0;
 }

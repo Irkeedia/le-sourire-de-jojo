@@ -1,0 +1,75 @@
+---
+import DossierShell from "@/components/espace/DossierShell.astro";
+import { loadDossierPage } from "@/lib/dossier-page";
+import { accountsOnlyInDossier } from "@/lib/family-space";
+
+const ctx = await loadDossierPage(Astro);
+if (ctx instanceof Response) return ctx;
+const { admin, dossier } = ctx;
+if (!admin) return Astro.redirect(`/compte/dossier/${dossier.id}`);
+const accounts = await accountsOnlyInDossier(dossier.id);
+const inputClass =
+  "mt-1 w-full rounded-xl border border-marine/25 bg-ivoire px-4 py-3 text-lg text-marine focus:border-marine focus:outline-none focus:ring-2 focus:ring-marine/30";
+---
+
+<DossierShell dossier={dossier} active="reglages" section="Réglages du dossier">
+  <form id="rename-form" data-dossier-id={dossier.id} class="mt-6 space-y-4 rounded-3xl border border-marine/10 bg-white p-5 shadow-[0_10px_30px_rgba(29,53,87,0.07)] sm:p-8" novalidate>
+    <h2 class="font-display text-3xl text-marine">Renommer le dossier</h2>
+    <div>
+      <label for="rename-name" class="block text-base font-semibold text-marine">Nom de la personne accompagnée</label>
+      <input id="rename-name" name="name" type="text" maxlength="120" value={dossier.name} class={inputClass} />
+    </div>
+    <button type="submit" class="min-h-[56px] rounded-2xl bg-marine px-8 text-lg font-semibold text-ivoire shadow hover:bg-marine/90">Enregistrer</button>
+    <p id="rename-status" class="text-base text-marine/80" role="status" aria-live="polite"></p>
+  </form>
+
+  <form id="delete-form" data-dossier-id={dossier.id} class="mt-8 space-y-4 rounded-3xl border-2 border-rose-vieux/40 bg-white p-5 sm:p-8" novalidate>
+    <h2 class="font-display text-3xl text-marine">Effacer le dossier</h2>
+    <p class="text-lg leading-relaxed text-marine/85">
+      Tout est effacé : carnet, photos, messages, agenda, documents et invitations. <strong>C’est définitif.</strong>
+      {
+        accounts > 0 && (
+          <span>
+            {accounts > 1
+              ? ` Les ${accounts} proches qui n’ont que ce dossier perdent aussi leur compte.`
+              : " Le proche qui n’a que ce dossier perd aussi son compte."}
+          </span>
+        )
+      }
+    </p>
+    <div>
+      <label for="delete-confirm" class="block text-base font-semibold text-marine">
+        Pour confirmer, tapez le nom du dossier : <strong>{dossier.name}</strong>
+      </label>
+      <input id="delete-confirm" name="confirm" type="text" maxlength="120" autocomplete="off" class={inputClass} />
+    </div>
+    <button type="submit" class="min-h-[56px] rounded-2xl border-2 border-rose-vieux px-8 text-lg font-semibold text-marine hover:bg-rose-vieux/10">
+      Effacer définitivement
+    </button>
+    <p id="delete-status" class="text-base text-marine/80" role="status" aria-live="polite"></p>
+  </form>
+</DossierShell>
+
+<script>
+  import { firstError, sendJson } from "@/scripts/espace-api";
+
+  const rename = document.getElementById("rename-form") as HTMLFormElement | null;
+  rename?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const status = document.getElementById("rename-status")!;
+    const name = String(new FormData(rename).get("name") ?? "").trim();
+    const { ok, data } = await sendJson(`/api/dossiers/${rename.dataset.dossierId}`, { name }, "PATCH");
+    if (ok) window.location.reload();
+    else status.textContent = firstError(data, "Enregistrement impossible.");
+  });
+
+  const del = document.getElementById("delete-form") as HTMLFormElement | null;
+  del?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const status = document.getElementById("delete-status")!;
+    const confirmName = String(new FormData(del).get("confirm") ?? "").trim();
+    const { ok, data } = await sendJson(`/api/dossiers/${del.dataset.dossierId}`, { confirm: confirmName }, "DELETE");
+    if (ok) window.location.href = "/compte";
+    else status.textContent = firstError(data, "Effacement impossible.");
+  });
+</script>
