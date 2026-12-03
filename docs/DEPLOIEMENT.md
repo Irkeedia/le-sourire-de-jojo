@@ -9,6 +9,8 @@ Ce dépôt utilise le SSR Astro avec **deux adaptateurs** selon l’environnemen
 
 Sur Vercel : connecter le dépôt Git, laisser la **commande de build** par défaut (`npm run build`), le **répertoire de sortie** est géré par l’adaptateur. Définir les variables d’environnement (voir ci-dessous) dans le tableau *Settings → Environment Variables*.
 
+**Production** : `main` est déployée automatiquement sur `le-sourire-de-jojo.fr`, fonctions en région `fra1` (`vercel.json`). Le basculement est progressif : revérifier plusieurs fois après un déploiement.
+
 **PostgreSQL (Neon)** : la connexion est réutilisée (pool de 5) et les coupures sont gérées ; le premier appel après inactivité peut être plus lent (cold start).
 
 ## Build
@@ -24,13 +26,15 @@ Sortie : répertoire `dist/` avec un serveur Node **standalone** (`node ./dist/s
 
 En production, injecter les variables décrites dans [ENVIRONNEMENT.md](ENVIRONNEMENT.md) (fichier `.env` sur le serveur ou variables du PaaS).
 
-Indispensables pour un formulaire fonctionnel :
+Réglées en production :
 
-- `PUBLIC_SITE_URL` (URL HTTPS publique)
-- `CONTACT_TO_EMAIL`
-- Paramètres SMTP complets
+- `PUBLIC_SITE_URL` (URL HTTPS publique, lue au build)
+- `PUBLIC_ALLOW_INDEXING=true`
+- `DATABASE_URL` (espace familles et visites)
 
-Optionnel : `DATABASE_URL` + `ADMIN_EMAIL` pour l’espace familles (voir README).
+Pour rouvrir le formulaire : `CONTACT_TO_EMAIL`, paramètres SMTP, puis `CONTACT_FORM_ENABLED` (voir README).
+
+Après une modification de `db/schema.sql` : `DATABASE_URL="…" npm run db:setup` **avant** de déployer.
 
 ## Reverse proxy (recommandé)
 
@@ -55,7 +59,8 @@ Utiliser **systemd**, **PM2**, **Docker** ou l’offre managée du cloud pour :
 ## Santé et surveillance
 
 - Vérifier les logs applicatifs après déploiement
-- Tester le formulaire de contact en conditions réelles
+- `npm run build && npm run test:familles` avant de pousser
+- Vérifier l’accueil, `/carte`, `/informations-legales` et `/compte/connexion` après le déploiement
 - Surveiller l’espace disque (logs, sessions Astro Node si activées)
 
 ## Mises à jour

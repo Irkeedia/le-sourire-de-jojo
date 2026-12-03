@@ -26,6 +26,8 @@ Paramètres optionnels :
 
 ### 1.2 Formulaire de contact (`POST /api/contact`)
 
+Formulaire **coupé** côté site pour l’instant (`src/lib/contact-status.ts`) ; l’API reste protégée :
+
 | Mesure | Détail |
 |--------|--------|
 | **Validation** | Schéma **Zod** (`src/lib/zod-contact.ts`) : types, longueurs max, format e-mail. |
@@ -36,6 +38,19 @@ Paramètres optionnels :
 **Rate limiting distribué (recommandé sur Vercel)** : si `UPSTASH_REDIS_REST_URL` et `UPSTASH_REDIS_REST_TOKEN` sont définis, le compteur est partagé via **Upstash Redis** (`@upstash/ratelimit`). Sinon repli en mémoire (instance unique).
 
 **Limites connues** : sans Upstash, le compteur mémoire est réinitialisé au redémarrage et n’est pas partagé entre instances.
+
+### 1.2 bis Espace familles, cookies et visites
+
+| Mesure | Détail |
+|--------|--------|
+| **Comptes** | Pas d’inscription libre : invitation à usage unique (14 jours). Mots de passe hachés (bcrypt). |
+| **Jetons** | Sessions, invitations et réinitialisations : seule l’empreinte est en base. Réinitialisation 1 h, ferme toutes les sessions. |
+| **Cloisonnement** | Chaque page (`loadDossierPage`) et API (`guard`) vérifie l’accès ; dossier inaccessible = « introuvable ». |
+| **Origine** | Écritures venant d’un autre site refusées (`isSameOriginRequest`). |
+| **Fichiers** | Images ré-encodées, métadonnées effacées ; PDF vérifiés ; servis aux seuls membres du dossier, cache privé. |
+| **Limites par IP** | Connexion 8, export Word 30, cookies 30, visites 60, par 15 minutes. |
+| **Visites** | Pages et provenances prises dans une liste fermée : la base ne peut pas être remplie d’adresses inventées. Aucune IP enregistrée. |
+| **Cookies** | `sdcj_session` et `sdcj_visite` illisibles par les scripts (`HttpOnly`). |
 
 ### 1.3 Secrets et transport
 
@@ -88,8 +103,9 @@ Voir [SECURITY.md](../SECURITY.md) à la racine du dépôt (contact responsable 
 - [ ] HTTPS actif + redirection  
 - [ ] Proxy : en-têtes forwarded corrects  
 - [ ] `PUBLIC_SITE_URL` en **https**  
-- [ ] SMTP fonctionnel et test du formulaire  
-- [ ] `ADMIN_EMAIL` défini (e-mail de Céline) avant l’ouverture de l’espace familles
+- [ ] SMTP fonctionnel et test du formulaire avant de le rouvrir  
+- [ ] `ADMIN_EMAIL` absent en production une fois le premier compte créé
+- [ ] Sauvegardes de la base en place et restauration testée **avant la première vraie famille**
 - [ ] Tester CSP avec `CSP_REPORT_ONLY=true` si doute  
 - [ ] `npm audit` traité dans la mesure du raisonnable  
 

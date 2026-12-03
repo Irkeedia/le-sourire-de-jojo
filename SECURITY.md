@@ -1,6 +1,6 @@
 # Security policy
 
-This repository powers the **Le Sourire de Jojo** website (Astro + Node).  
+This repository powers the **Le Sourire de Jojo** website (Astro + Node, PostgreSQL family space).  
 For **French-language** operational details (headers, CSP, rate limiting, deployment), see **[docs/SECURITE.md](docs/SECURITE.md)**.
 
 ## Supported versions
@@ -9,7 +9,7 @@ Security fixes are applied on the **current main branch** of this project as mai
 
 ## Reporting a vulnerability
 
-Please report security issues **privately** (do not open a public issue with exploit details).
+Please report security issues **privately** (do not open a public issue with exploit details). Never access or download real families’ data while testing.
 
 1. Contact the **repository owner / site operator** by email (use the address published on the production site’s legal/contact page when available).
 2. Include: affected URL or endpoint, steps to reproduce, impact assessment if known.
@@ -33,4 +33,4 @@ If you follow responsible disclosure (good faith, no data destruction or abuse),
 
 ---
 
-*For GDPR-related notes on the contact form, see [docs/RGPD.md](docs/RGPD.md).*
+*For GDPR-related notes (family space, cookies, visit counter), see [docs/RGPD.md](docs/RGPD.md).*

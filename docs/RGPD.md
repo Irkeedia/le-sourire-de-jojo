@@ -1,35 +1,49 @@
-# Données personnelles et formulaire (RGPD)
+# Données personnelles (RGPD) — notes du projet
 
-Ce site peut collecter via le formulaire de contact : **nom**, **adresse e-mail**, éventuellement **téléphone**, **sujet** et **message**.
+*Mis à jour le 3 décembre 2026.* Base de travail pour l’équipe, **pas un document juridique**. Le texte public est dans `src/components/legal/MentionsContent.astro` (page `/informations-legales`) ; il sera relu par l’avocat.
 
-## Finalités
+## Traitements
 
-- Répondre à la demande de contact.
-- Assurer un suivi administratif lié à cette demande.
+| Traitement | Données | Où | Durée |
+| --- | --- | --- | --- |
+| Demandes par téléphone, SMS, e-mail | Coordonnées, contenu de la demande | Messagerie de Céline (Google) | À valider par l’avocat |
+| Formulaire de contact | — | **Coupé** : rien n’est recueilli | — |
+| Espace familles | Compte (nom, e-mail, mot de passe haché), carnet, messages, photos, agenda, documents | PostgreSQL (Neon, Francfort) | Pendant l’accompagnement ; effacement possible par dossier. Proposition de 3 mois après la fin : à valider |
+| Sessions, invitations, mots de passe oubliés | Empreintes de jetons | PostgreSQL | Session 30 jours ; invitation 14 jours ; réinitialisation 1 h |
+| Totaux de visites | Jour, page, provenance, nombre. Ni IP, ni appareil, ni parcours | `visit_counts` | 25 mois |
+| Personnes différentes (avec accord) | Empreinte du cookie, jours de visite | `visit_visitors` | 13 mois |
+| Preuve de l’accord | Empreinte, version du bandeau, date | `cookie_consents` | 13 mois ; effacée en cas de refus |
+| Limitation de débit | Adresse IP, en mémoire seulement | Serveur (Upstash si configuré) | 15 minutes |
 
-Pas de prospection commerciale ni de newsletter à partir de ces champs **sans consentement distinct et explicite**.
+**Interdit dans l’espace familles** : données de santé. **Photos** : accord écrit obligatoire ; photos d’enfants jamais sur l’internet public.
 
-## Base légale
+## Cookies
 
-Intérêt légitime pour répondre à une demande entrante / mesure précontractuelle ou contractuelle selon le cas — à affiner dans vos mentions légales avec votre conseil si besoin.
+| Cookie | Rôle | Durée | Accord |
+| --- | --- | --- | --- |
+| `sdcj_choix` | Retient la réponse au bandeau | 6 mois | Non (nécessaire) |
+| `sdcj_session` | Connexion à l’espace familles | 30 jours au plus | Non (nécessaire) |
+| `sdcj_visite` | Compte les personnes différentes | 6 mois | **Oui** |
 
-## Durée de conservation
+La carte Google ne se charge qu’au clic. Changer l’usage d’un cookie : augmenter `CONSENT_VERSION` (`src/lib/cookie-choice.ts`) pour présenter le bandeau à nouveau.
 
-À définir dans votre politique de confidentialité (ex. durée nécessaire au traitement de la demande + limitation dans le temps pour les archives).
+## Comptage sans cookie
 
-## Droits des personnes
+Après un premier geste du visiteur, un script envoie au site la page et la provenance calculées par le serveur ; le geste n’est pas enregistré. La page n’envoie ni identifiant ni caractéristique de l’appareil. Les navigateurs qui demandent à ne pas être suivis (GPC, DNT) ne sont pas comptés. **Question posée à l’avocat : ces totaux peuvent-ils se passer d’accord ?**
 
-Les personnes concernées peuvent exercer leurs droits (accès, rectification, effacement, limitation, opposition, etc.) via les coordonnées que vous publierez dans les mentions légales.
+## Accès et prestataires
 
-## Sous-traitance et transferts
+- Céline ; chaque proche, pour son seul dossier ; l’administration informatique, pour l’assistance technique.
+- Vercel (site, fonctions à Francfort), Neon (base à Francfort), OVHcloud (domaine), Google (messagerie). Vercel, Neon et Google sont des sociétés américaines : garanties de transfert à vérifier.
 
-- **Hébergeur** du site et du serveur mail : identifier dans les mentions légales.
-- **SMTP** : le fournisseur mail peut traiter les données en transit — choisir un fournisseur conforme à vos obligations.
+## Droits
 
-## Sécurité
+Accès, rectification, effacement, limitation, opposition, portabilité, retrait de l’accord : auprès de Céline, coordonnées sur `/informations-legales`. Réclamation possible auprès de la CNIL. Un dossier s’efface entièrement depuis ses réglages.
 
-Mesures techniques côté application décrites dans [SECURITE.md](SECURITE.md) (validation, limitation de débit, en-têtes HTTP).
+## À faire
 
-## À compléter sur le site
+- [ ] Avis de l’avocat : comptage, durées, adresse affichée, transferts, hébergement de données de santé
+- [ ] Reporter cet avis dans `MentionsContent.astro`, `CgvContent.astro` et `/consentement`
+- [ ] Sauvegardes de la base avant la première vraie famille
 
-La page « Contact & informations légales » doit contenir les informations définitives : responsable du traitement, coordonnées, finalités détaillées, durées, destinataires, droits. Ce fichier est une base opérationnelle pour l’équipe projet, pas un document juridique substitut.
+Mesures techniques : [SECURITE.md](SECURITE.md).
