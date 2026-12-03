@@ -98,7 +98,7 @@ const structured = mergeJsonLd(schemas);
       <script type="application/ld+json" set:html={JSON.stringify(structured)} />
     )}
   </head>
-  <body class="site">
+  <body class="site" data-visite-page={Astro.locals.visit?.page} data-visite-source={Astro.locals.visit?.source}>
     <a class="skip-link" href="#contenu">Aller au contenu</a>
     <SiteHeader />
     <main id="contenu">
@@ -110,6 +110,7 @@ const structured = mergeJsonLd(schemas);
     <script>
       import "@/scripts/site";
       import "@/scripts/cookies";
+      import "@/scripts/visite";
     </script>
   </body>
 </html>

@@ -2,8 +2,9 @@
  * Mesure des visites du site public, faite maison (aucun service extérieur).
  *
  * Deux niveaux :
- *  1. Pour tout le monde : des totaux par jour (page ouverte, provenance), comptés par le serveur.
- *     Pas de cookie, pas d'adresse IP, pas de navigateur enregistré.
+ *  1. Pour tout le monde : des totaux par jour (page ouverte, provenance), sans cookie, sans adresse IP,
+ *     sans navigateur enregistré. La page n'est comptée qu'après un vrai geste (souris, doigt, clavier) :
+ *     les robots qui se font passer pour un navigateur ouvrent la page mais ne la touchent pas.
  *  2. Seulement avec l'accord du visiteur : un cookie maison (sdcj_visite) pour compter les personnes
  *     différentes. La base ne garde que son empreinte ; un refus efface tout.
  *
@@ -41,6 +42,13 @@ export const SOURCE_LABELS: Record<string, string> = {
 const KEEP_COUNTS_MONTHS = 25;
 const KEEP_VISITORS_MONTHS = 13;
 
+/**
+ * Premier jour affiché. Avant le 4 décembre 2026, le compteur laissait passer des robots : ces jours restent
+ * dans la base mais n'apparaissent plus. Réglable par AUDIENCE_SINCE (utilisé par les tests).
+ */
+const COUNT_SINCE = (typeof process !== "undefined" && process.env.AUDIENCE_SINCE?.match(/^\d{4}-\d{2}-\d{2}$/)?.[0]) || "2026-12-04";
+const RELIABLE = `day >= date '${COUNT_SINCE}'`;
+
 const TODAY = "(now() at time zone 'Europe/Paris')::date";
 const BOTS =
   /bot|crawl|spider|slurp|preview|headless|lighthouse|pagespeed|monitor|uptime|scan|fetch|curl|wget|python|axios|java\/|go-http|okhttp|node|facebookexternalhit|whatsapp|telegram|discord|embed|inspectiontool|site-verification/i;
@@ -54,16 +62,19 @@ function inBackground(work: Promise<unknown>): void {
   vercel?.get?.()?.waitUntil?.(safe);
 }
 
-function isRealPageOpening(headers: Headers): boolean {
-  if (/prefetch|prerender/i.test(`${headers.get("sec-purpose") ?? ""} ${headers.get("purpose") ?? ""}`)) return false;
-  // Le visiteur a demandé dans son navigateur à ne pas être suivi : on ne le compte pas du tout.
+/** Ni robot déclaré, ni navigateur dont la personne a demandé à ne pas être suivie. */
+function isCountable(headers: Headers): boolean {
   if (headers.get("sec-gpc") === "1" || headers.get("dnt") === "1") return false;
   const ua = headers.get("user-agent") ?? "";
-  if (!/mozilla/i.test(ua) || BOTS.test(ua)) return false;
+  return /mozilla/i.test(ua) && !BOTS.test(ua);
+}
+
+function isRealPageOpening(headers: Headers): boolean {
+  if (!isCountable(headers)) return false;
   const dest = headers.get("sec-fetch-dest");
   if (dest) return dest === "document";
   // Anciens navigateurs (vieux iPad…) qui n'envoient pas cet en-tête.
-  return /safari|firefox/i.test(ua) && Boolean(headers.get("accept-language"));
+  return /safari|firefox/i.test(headers.get("user-agent") ?? "") && Boolean(headers.get("accept-language"));
 }
 
 const bareHost = (host: string | null | undefined) =>
@@ -93,21 +104,23 @@ function sourceOf(request: Request, url: URL, siteHost: string | undefined): str
   return "autre";
 }
 
-/** Appelé par le middleware pour chaque page envoyée. Ne bloque pas et ne fait jamais échouer la page. */
-export function countPageView(ctx: {
-  request: Request;
-  url: URL;
-  cookies: AstroCookies;
-  response: Response;
-  signedIn: boolean;
-  siteHost?: string;
-}): void {
-  const { request, url, cookies, response, signedIn, siteHost } = ctx;
-  if (request.method !== "GET" || response.status !== 200 || signedIn || !isDbConfigured()) return;
-  const path = url.pathname.replace(/\/+$/, "") || "/";
-  if (!Object.hasOwn(PAGE_LABELS, path) || !isRealPageOpening(request.headers)) return;
+/**
+ * Appelé par le middleware avant l'envoi d'une page : provenance à inscrire dans la page, ou undefined si
+ * cette ouverture ne doit pas être comptée. Rien n'est enregistré à ce stade (voir src/scripts/visite.ts).
+ */
+export function visitToMeasure(request: Request, url: URL, signedIn: boolean, siteHost?: string): { page: string; source: string } | undefined {
+  if (request.method !== "GET" || signedIn || !isDbConfigured()) return undefined;
+  const page = url.pathname.replace(/\/+$/, "") || "/";
+  if (!Object.hasOwn(PAGE_LABELS, page) || !isRealPageOpening(request.headers)) return undefined;
+  return { page, source: sourceOf(request, url, siteHost) };
+}
 
-  const source = sourceOf(request, url, siteHost);
+/** Page ouverte, signalée par le navigateur après un vrai geste du visiteur. Renvoie false si elle ne compte pas. */
+export function recordVisit(request: Request, cookies: AstroCookies, page: unknown, source: unknown): boolean {
+  if (typeof page !== "string" || typeof source !== "string") return false;
+  if (!Object.hasOwn(PAGE_LABELS, page) || (source !== "interne" && !Object.hasOwn(SOURCE_LABELS, source))) return false;
+  if (!isDbConfigured() || !isCountable(request.headers)) return false;
+
   const arrival = source === "interne" ? 0 : 1;
   const visitor = parseChoice(cookies.get(COOKIE_CHOICE)?.value) === "oui" ? cookies.get(COOKIE_VISITOR)?.value : undefined;
 
@@ -116,7 +129,7 @@ export function countPageView(ctx: {
       await query(
         `insert into visit_counts (day, path, source, views, arrivals) values (${TODAY}, $1, $2, 1, $3)
          on conflict (day, path, source) do update set views = visit_counts.views + 1, arrivals = visit_counts.arrivals + $3`,
-        [path, source, arrival],
+        [page, source, arrival],
       );
       if (visitor) {
         // Uniquement si l'accord est bien enregistré : un cookie inventé ne compte pas.
@@ -129,6 +142,7 @@ export function countPageView(ctx: {
       if (Math.random() < 0.02) await purge();
     })(),
   );
+  return true;
 }
 
 async function purge(): Promise<void> {
@@ -194,25 +208,25 @@ export async function audienceStats(days: number): Promise<AudienceStats> {
               coalesce(sum(views) filter (where day >= ${from}), 0)::int as views,
               case when min(day) <= ${from} - $1::int then coalesce(sum(arrivals) filter (where day < ${from} and day >= ${from} - $1::int), 0)::int end as previous,
               min(day)::timestamptz as since
-         from visit_counts`,
+         from visit_counts where ${RELIABLE}`,
       [days],
     ),
     query<{ day: string; arrivals: number; views: number }>(
       `select to_char(g.d, 'YYYY-MM-DD') as day, coalesce(sum(v.arrivals), 0)::int as arrivals, coalesce(sum(v.views), 0)::int as views
          from generate_series(date_trunc('${unit}', (${from})::timestamp), ${TODAY}::timestamp, interval '1 ${unit}') as g(d)
-         left join visit_counts v on date_trunc('${unit}', v.day::timestamp) = g.d and v.day >= ${from}
+         left join visit_counts v on date_trunc('${unit}', v.day::timestamp) = g.d and v.day >= ${from} and v.${RELIABLE}
         group by g.d order by g.d`,
       [days],
     ),
     query<{ path: string; views: number }>(
-      `select path, sum(views)::int as views from visit_counts where day >= ${from} group by path order by 2 desc, 1`,
+      `select path, sum(views)::int as views from visit_counts where ${RELIABLE} and day >= ${from} group by path order by 2 desc, 1`,
       [days],
     ),
     query<{ source: string; arrivals: number }>(
-      `select source, sum(arrivals)::int as arrivals from visit_counts where day >= ${from} and arrivals > 0 group by source order by 2 desc, 1`,
+      `select source, sum(arrivals)::int as arrivals from visit_counts where ${RELIABLE} and day >= ${from} and arrivals > 0 group by source order by 2 desc, 1`,
       [days],
     ),
-    queryOne<{ n: number }>(`select count(distinct visitor_hash)::int as n from visit_visitors where day >= ${from}`, [days]),
+    queryOne<{ n: number }>(`select count(distinct visitor_hash)::int as n from visit_visitors where ${RELIABLE} and day >= ${from}`, [days]),
   ]);
   return {
     arrivals: totals?.arrivals ?? 0,
@@ -229,7 +243,7 @@ export async function audienceStats(days: number): Promise<AudienceStats> {
 /** Arrivées des 7 derniers jours, pour la carte de l'accueil de l'espace. Null si la table n'existe pas encore. */
 export async function arrivalsLastWeek(): Promise<number | null> {
   try {
-    const row = await queryOne<{ n: number }>(`select coalesce(sum(arrivals), 0)::int as n from visit_counts where day >= ${TODAY} - 6`);
+    const row = await queryOne<{ n: number }>(`select coalesce(sum(arrivals), 0)::int as n from visit_counts where ${RELIABLE} and day >= ${TODAY} - 6`);
     return row?.n ?? 0;
   } catch (e) {
     console.error("Visites de la semaine:", e);

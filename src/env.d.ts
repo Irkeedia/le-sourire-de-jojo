@@ -4,6 +4,8 @@ declare namespace App {
   interface Locals {
     /** Nonce CSP injecté par le middleware (scripts inline). */
     cspNonce?: string;
+    /** Page et provenance à compter si le visiteur fait un geste (voir src/scripts/visite.ts). */
+    visit?: { page: string; source: string };
     user: {
       id: string;
       email: string;

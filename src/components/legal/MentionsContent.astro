@@ -144,7 +144,9 @@ import MediationNotice from "@/components/legal/MediationNotice.astro";
           <p class="mt-4">
             <strong>Comptage sans cookie :</strong> pour tous les visiteurs non connectés, le site additionne par jour les pages ouvertes et
             leur provenance (moteur de recherche, réseau social, autre site, accès direct). Ce sont des totaux anonymes, conservés 25 mois
-            au plus : ce compteur n’enregistre ni adresse IP, ni appareil, ni parcours individuel. Si votre navigateur demande à ne pas être
+            au plus : ce compteur n’enregistre ni adresse IP, ni appareil, ni parcours individuel. Pour écarter les robots, une page n’est
+            comptée qu’après un premier geste (souris, doigt ou clavier) : seuls la page et sa provenance sont alors envoyées au site,
+            jamais le geste lui-même. Si votre navigateur demande à ne pas être
             suivi, votre passage n’est pas compté.
           </p>
           <p class="mt-4">

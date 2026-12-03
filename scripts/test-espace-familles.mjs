@@ -70,6 +70,7 @@ const server = spawn("node", ["dist/server/entry.mjs"], {
     DATABASE_URL: postgres.url,
     ADMIN_EMAIL,
     AUTH_RATE_LIMIT: "1000",
+    AUDIENCE_SINCE: "2020-01-01",
   },
   stdio: ["ignore", "ignore", "inherit"],
 });
@@ -495,6 +496,16 @@ try {
   const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0 Safari/537.36";
   const browse = (path, headers = {}, method = "GET") =>
     fetch(BASE + path, { method, redirect: "manual", headers: { "user-agent": CHROME, "sec-fetch-dest": "document", "sec-fetch-site": "none", ...headers } });
+  /** Ouvre la page, puis la signale comme le fait src/scripts/visite.ts après un geste (si le serveur l'a préparée). */
+  const visit = async (path, headers = {}) => {
+    const html = await (await browse(path, headers)).text();
+    const page = /data-visite-page="([^"]*)"/.exec(html)?.[1];
+    const source = /data-visite-source="([^"]*)"/.exec(html)?.[1];
+    if (page) await signal({ page, source }, headers);
+    return Boolean(page);
+  };
+  const signal = (body, headers = {}) =>
+    fetch(BASE + "/api/visite", { method: "POST", headers: { "user-agent": CHROME, "content-type": "application/json", origin: BASE, ...headers, "sec-fetch-site": headers["sec-fetch-site"] === "evil" ? "cross-site" : "same-origin", "sec-fetch-dest": "empty" }, body: JSON.stringify(body) });
   const settle = () => new Promise((res) => setTimeout(res, 250));
   const totals = async () => {
     await settle();
@@ -504,23 +515,37 @@ try {
   r = await browse("/");
   check("une visite ne dépose aucun cookie", !r.headers.get("set-cookie"));
   let t = await totals();
+  check("une page ouverte sans aucun geste (robot) ne compte pas", t.v === start.v && t.a === start.a, JSON.stringify(t));
+  await visit("/");
+  t = await totals();
   check("une arrivée est comptée", t.v === start.v + 1 && t.a === start.a + 1, JSON.stringify(t));
-  await browse("/services", { "sec-fetch-site": "same-origin", referer: BASE + "/" });
+  await visit("/services", { "sec-fetch-site": "same-origin", referer: BASE + "/" });
   t = await totals();
   check("une page ouverte depuis le site n'est pas une nouvelle visite", t.v === start.v + 2 && t.a === start.a + 1, JSON.stringify(t));
-  await browse("/", { "sec-fetch-site": "cross-site", referer: "https://www.google.com/" });
-  await browse("/", { "sec-fetch-site": "cross-site", referer: "https://google.com.pirate.example/" });
-  await browse("/?src=carte");
+  await visit("/", { "sec-fetch-site": "cross-site", referer: "https://www.google.com/" });
+  await visit("/", { "sec-fetch-site": "cross-site", referer: "https://google.com.pirate.example/" });
+  await visit("/?src=carte");
   t = await totals();
   const src = Object.fromEntries((await db.query("select source, sum(arrivals)::int as n from visit_counts group by source")).rows.map((x) => [x.source, x.n]));
   check("provenances : Google, QR de la carte, autre site", src.google === 1 && src["qr-carte"] === 1 && src.autre === 1, JSON.stringify(src));
-  await browse("/", { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" });
+  const bot = { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" };
+  await visit("/", bot);
   await browse("/", { "sec-purpose": "prefetch" });
-  await browse("/", { "sec-gpc": "1" });
-  await browse("/", { "sec-fetch-dest": "empty" });
-  await browse("/nimporte-quoi");
-  await browse("/compte/connexion");
-  await celine.request("/", { headers: { "user-agent": CHROME, "sec-fetch-dest": "document", "sec-fetch-site": "none" } });
+  await visit("/", { "sec-gpc": "1" });
+  await visit("/", { "sec-fetch-dest": "empty" });
+  await visit("/nimporte-quoi");
+  await visit("/compte/connexion");
+  // Signaux envoyés directement, sans passer par la page.
+  await signal({ page: "/", source: "direct" }, bot);
+  await signal({ page: "/", source: "direct" }, { "sec-gpc": "1" });
+  await signal({ page: "/adresse-inventee", source: "direct" });
+  await signal({ page: "/", source: "source-inventee" });
+  await signal({ page: ["/"], source: "direct" });
+  r = await signal({ page: "/", source: "direct" }, { "sec-fetch-site": "evil" });
+  check("signal envoyé par un autre site refusé", r.status === 403, `statut ${r.status}`);
+  await celine.request("/api/visite", { method: "POST", json: { page: "/", source: "direct" }, headers: { "user-agent": CHROME } });
+  const own = await (await celine.request("/", { headers: { "user-agent": CHROME, "sec-fetch-dest": "document", "sec-fetch-site": "none" } })).text();
+  check("rien n'est mesuré pour une personne connectée", !own.includes("data-visite-page"));
   const after = await totals();
   check("robots, préchargements, refus de suivi, pages inconnues et personnes connectées ne comptent pas", after.v === t.v, `${after.v} au lieu de ${t.v}`);
   check("aucune adresse IP ni navigateur dans les tables", (await one("select count(*)::int as n from information_schema.columns where table_name in ('visit_counts', 'visit_visitors', 'cookie_consents') and column_name ~ 'ip|agent|user'")).n === 0);
@@ -541,9 +566,9 @@ try {
   check("accepter : cookie maison illisible par les scripts, 6 mois", accepted.sdcj_choix === "oui-1" && /HttpOnly/i.test(visitCookie ?? "") && /Max-Age=15552000/i.test(visitCookie ?? ""), visitCookie?.replace(/=[^;]*/, "=…"));
   check("la base garde une empreinte, jamais le cookie", Boolean(await one("select 1 from cookie_consents where visitor_hash <> $1 and version = '1'", [accepted.sdcj_visite])));
   const cookieHeader = `sdcj_choix=oui-1; sdcj_visite=${accepted.sdcj_visite}`;
-  await browse("/", { cookie: cookieHeader });
-  await browse("/contact", { cookie: cookieHeader });
-  await browse("/", { cookie: "sdcj_choix=oui-1; sdcj_visite=invente" });
+  await visit("/", { cookie: cookieHeader });
+  await visit("/contact", { cookie: cookieHeader });
+  await visit("/", { cookie: "sdcj_choix=oui-1; sdcj_visite=invente" });
   await settle();
   check("la même personne compte une fois, un cookie inventé jamais", (await one("select count(*)::int as n from visit_visitors")).n === 1);
   r = await celine.request("/compte/visites");
