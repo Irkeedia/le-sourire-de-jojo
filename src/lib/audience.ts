@@ -26,6 +26,7 @@ export const PAGE_LABELS: Record<string, string> = {
   "/remunerer-celine": "Comment rémunérer Céline",
   "/dame-de-compagnie-montauban": "Dame de compagnie à Montauban",
   "/informations-legales": "Informations légales",
+  "/carte": "Carte de visite digitale",
 };
 
 export const SOURCE_LABELS: Record<string, string> = {

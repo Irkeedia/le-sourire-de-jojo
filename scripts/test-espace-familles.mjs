@@ -492,6 +492,18 @@ try {
   );
   check("effacer un dossier efface tout ce qu'il contient", Number(restes.n) === 0, `${restes.n} restes`);
 
+  console.log("\nCarte de visite digitale");
+  r = await fetch(`${BASE}/carte`);
+  const carte = await r.text();
+  check("la carte s'ouvre sans compte et sans cookie", r.status === 200 && !r.headers.get("set-cookie"), `statut ${r.status}`);
+  check("la carte reste hors de Google", carte.includes('content="noindex, nofollow"'));
+  check("seulement les réseaux donnés par Céline, sans exemple", carte.includes('href="https://www.facebook.com/groups/1996480474320700"') && !carte.includes("Instagram") && !carte.includes("linkedin.com"));
+  r = await fetch(`${BASE}/carte.vcf`);
+  const vcf = await r.text();
+  check("la fiche contact est une vCard", r.status === 200 && (r.headers.get("content-type") ?? "").startsWith("text/vcard") && vcf.startsWith("BEGIN:VCARD\r\n") && vcf.endsWith("END:VCARD\r\n"));
+  check("la fiche contact a le bon nom et le bon numéro", vcf.includes("FN:Céline Meunier Ben Neji") && vcf.includes("+33666309622"));
+  check("les lignes de la fiche contact restent courtes", vcf.split("\r\n").every((l) => Buffer.byteLength(l) <= 75));
+
   console.log("\nVisites du site et cookies");
   const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0 Safari/537.36";
   const browse = (path, headers = {}, method = "GET") =>
