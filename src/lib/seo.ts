@@ -23,7 +23,6 @@ export const SITEMAP_ROUTES: { path: string; changefreq: string; priority: numbe
   { path: "/remunerer-celine", changefreq: "monthly", priority: 0.85 },
   { path: "/a-propos", changefreq: "monthly", priority: 0.85 },
   { path: "/contact", changefreq: "monthly", priority: 0.9 },
-  { path: "/informations-legales", changefreq: "yearly", priority: 0.6 },
   { path: "/consentement", changefreq: "yearly", priority: 0.5 },
 ];
 
