@@ -1,9 +1,9 @@
 /**
  * Formulaire de contact et envoi de demandes par Jojo.
  * false tant que le site n'a ni boîte mail (CONTACT_TO_EMAIL + SMTP_*) ni base de données sur Vercel :
- * on affiche le téléphone à la place, pour ne perdre aucun message. Remettre true une fois l'envoi testé.
+ * on affiche le téléphone à la place, pour ne perdre aucun message. Ouvert le 04/12/2026 (Gmail de Céline, envoi testé).
  */
-export const CONTACT_FORM_ENABLED = false;
+export const CONTACT_FORM_ENABLED = true;
 
 /**
  * Page de réservation Google Agenda de Céline (« APPEL DECOUVERTE », appel téléphonique ; durée et créneaux réglés par Céline dans Google).
