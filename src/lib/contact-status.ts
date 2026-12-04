@@ -4,3 +4,14 @@
  * on affiche le téléphone à la place, pour ne perdre aucun message. Remettre true une fois l'envoi testé.
  */
 export const CONTACT_FORM_ENABLED = false;
+
+/**
+ * Page de réservation Google Agenda de Céline (« APPEL DECOUVERTE », appel de 20 min).
+ * Vide tant que Céline n'a pas envoyé le lien de partage : le bouton reste alors caché.
+ * Seuls les liens publics de réservation Google sont acceptés (pas l'adresse de son agenda).
+ */
+const BOOKING_URL_RAW = "";
+export const BOOKING_URL = /^https:\/\/(calendar\.app\.google\/[A-Za-z0-9]+|calendar\.google\.com\/calendar\/appointments\/schedules\/[A-Za-z0-9_-]+)\/?(\?[^\s"<>]*)?$/.test(BOOKING_URL_RAW)
+  ? BOOKING_URL_RAW
+  : "";
+export const BOOKING_LABEL = "Réserver un appel découverte";

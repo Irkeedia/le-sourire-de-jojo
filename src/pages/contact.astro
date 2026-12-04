@@ -2,7 +2,7 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import ContactForm from "@/components/ContactForm.astro";
 import ContactPhone from "@/components/ContactPhone.astro";
-import { CONTACT_FORM_ENABLED } from "@/lib/contact-status";
+import { BOOKING_LABEL, BOOKING_URL, CONTACT_FORM_ENABLED } from "@/lib/contact-status";
 import { COMMUNES_ZONE } from "@/lib/catalogue";
 import { PACK_IDS, PACK_LABELS, type PackId } from "@/lib/packs";
 
@@ -49,6 +49,11 @@ const defaultSubject = safePack
             <p class="small" style="margin: 6px 0 12px">Jojo, l’assistant du site, vous pose les questions une par une, comme dans une conversation.</p>
             <button type="button" class="btn btn--secondary" data-jojo-start="booking">Remplir avec Jojo</button>
           </div>
+        </div>}
+        {BOOKING_URL && CONTACT_FORM_ENABLED && <div class="card">
+          <span class="eyebrow">Rendez-vous en ligne</span>
+          <p class="small" style="margin: 6px 0 12px">Un appel découverte de 20 minutes, au créneau qui vous arrange.</p>
+          <a class="btn btn--primary" href={BOOKING_URL} target="_blank" rel="noopener noreferrer">{BOOKING_LABEL}</a>
         </div>}
         <div class="card">
           <span class="eyebrow">Par téléphone</span>

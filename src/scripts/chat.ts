@@ -336,7 +336,10 @@ function actionButton(act: ChatAction) {
   if (act.href) {
     const a = el("a", cls, act.label);
     a.href = act.href;
-    if (!act.href.startsWith("tel:")) {
+    if (/^https?:\/\//.test(act.href)) {
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    } else if (!act.href.startsWith("tel:")) {
       a.addEventListener("click", (e) => {
         e.preventDefault();
         goTo(act.href!);

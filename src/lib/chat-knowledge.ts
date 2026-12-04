@@ -12,6 +12,7 @@
  *   (garde d'enfants de plus de 3 ans, en journée hors week-end) ;
  * - aucune mention des activités en pause.
  */
+import { BOOKING_LABEL, BOOKING_URL } from "@/lib/contact-status";
 import {
   ATELIER,
   COUT_EMPLOYEUR_HORAIRE as C,
@@ -79,8 +80,10 @@ export const INTENTS: Intent[] = [
     chip: "Prendre rendez-vous",
     keys: ["!rendez vous", "!rdv", "!reserver", "!creneau", "prendre", "disponibilite", "dispo", "inscrire", "inscription service", "demande", "commencer", "rappeler", "rappel", "!visite offerte"],
     answer: {
-      text: ["Avec plaisir ! Appelez Céline pour fixer le jour de la visite d’évaluation offerte."],
-      actions: [{ ...TEL, primary: true }],
+      text: BOOKING_URL
+        ? ["Avec plaisir ! Réservez un appel découverte de 20 minutes au créneau qui vous arrange, ou appelez Céline directement."]
+        : ["Avec plaisir ! Appelez Céline pour fixer le jour de la visite d’évaluation offerte."],
+      actions: BOOKING_URL ? [{ label: BOOKING_LABEL, href: BOOKING_URL, primary: true }, TEL] : [{ ...TEL, primary: true }],
       mood: "agenda",
     },
   },
