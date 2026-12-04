@@ -219,7 +219,7 @@ const STEPS: Step[] = [
   { key: "phone", label: "Téléphone", ask: (d) => `Merci ${firstName(d)} ! Votre numéro, pour que Céline vous rappelle ?`, input: { type: "tel", inputmode: "tel", autocomplete: "tel", placeholder: "06 12 34 56 78" }, validate: (v) => (v.replace(/\D/g, "").length < 9 ? "Ce numéro semble incomplet." : null), skip: () => "Je préfère l’e-mail", show: (d) => d.phone || "—" },
   { key: "email", label: "E-mail", ask: (d) => (d.phone ? "Et votre e-mail ? C’est facultatif." : "Votre adresse e-mail ?"), input: { type: "email", inputmode: "email", autocomplete: "email", placeholder: "prenom@exemple.fr" }, validate: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? null : "Cette adresse e-mail ne semble pas valide."), skip: (d) => (d.phone ? "Passer" : null), show: (d) => d.email || "—" },
   { key: "message", modes: ["booking"], label: "Message", ask: () => "Un mot pour Céline ? Vos attentes, vos envies… C’est facultatif.", input: { type: "text", autocomplete: "off", placeholder: "Votre message" }, skip: () => "Rien à ajouter", show: (d) => d.message || "—" },
-  { key: "consents", consent: true, ask: () => "Dernière étape : deux confirmations, puis je vous montre le récapitulatif." },
+  { key: "consents", consent: true, ask: () => "Dernière étape : trois confirmations, puis je vous montre le récapitulatif." },
 ];
 
 const communeOf = (d: BookingData) => (d.commune === AUTRE ? d.communeAutre || "Autre commune" : d.commune || "");
@@ -556,16 +556,18 @@ function renderConsents() {
   };
   const c1 = mk("Je peux signer un contrat (pleine capacité juridique) ou j’agis comme représentant légal.", "Art. 1145 C. civ.");
   const c2 = mk("En cas d’urgence vitale, j’appelle d’abord les secours (15, 18, 112 ou 114).", "Art. 223-6 C. pén.");
+  const c3 = mk("J’accepte que ces informations soient envoyées à Céline par e-mail, par sa messagerie Gmail (Google), pour qu’elle me réponde. Elles ne sont pas gardées sur le site.", "Détails : Informations légales.");
   const btn = el("button", "jojo-action jojo-action--primary", "Je confirme");
   btn.type = "button";
   btn.disabled = true;
-  const sync = () => (btn.disabled = !(c1.checked && c2.checked));
+  const sync = () => (btn.disabled = !(c1.checked && c2.checked && c3.checked));
   c1.addEventListener("change", sync);
   c2.addEventListener("change", sync);
+  c3.addEventListener("change", sync);
   btn.addEventListener("click", () => {
     box.classList.add("is-done");
-    c1.disabled = c2.disabled = btn.disabled = true;
-    answerStep(true, "Je confirme les deux points");
+    c1.disabled = c2.disabled = c3.disabled = btn.disabled = true;
+    answerStep(true, "Je confirme les trois points");
   });
   box.appendChild(btn);
   const row = el("div", "jojo-row jojo-row--bot");
@@ -699,8 +701,7 @@ async function submit(btn: HTMLButtonElement) {
     website: "",
     legal_capacity_status: d.consents === true,
     emergency_protocol_acknowledged: d.consents === true,
-    medical_cert_date: "",
-    deglutition_risk_alert: "",
+    data_consent: d.consents === true,
   };
   try {
     const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });

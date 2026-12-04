@@ -51,13 +51,11 @@ export const POST: APIRoute = async ({ request }) => {
   const {
     website: _h,
     emergency_protocol_acknowledged: _ack,
-    medical_cert_date: medRaw,
-    deglutition_risk_alert: alertPlain,
+    data_consent: _consent,
     ...rest
   } = data;
 
   const confirmedAt = new Date();
-  const alertTrimmed = alertPlain?.trim() || undefined;
   // Rien n'est gardé en base : le message part seulement par e-mail à Céline.
   const notifyTo = import.meta.env.CONTACT_TO_EMAIL;
   // Jamais de « bien envoyé » si le message n'est arrivé nulle part.
@@ -80,10 +78,7 @@ export const POST: APIRoute = async ({ request }) => {
         "",
         `Capacité juridique (art. 1145 et s. C. civ.) : confirmée`,
         `Protocole d’urgence accepté : ${confirmedAt.toISOString()} (réception serveur)`,
-        medRaw && medRaw.trim() !== ""
-          ? `Certificat médical aptitudes loisirs (facultatif) : ${medRaw.trim()}`
-          : null,
-        alertTrimmed ? `Alertes déglutition / régime alimentaire : ${alertTrimmed}` : null,
+        `Accord pour l’envoi de ces informations par e-mail : donné le ${confirmedAt.toISOString()} (réception serveur)`,
         "",
         rest.audience ? `Public concerné : ${audienceLabel(rest.audience)}` : null,
         rest.relation ? `Vous contactez en tant que : ${relationLabel(rest.relation)}` : null,

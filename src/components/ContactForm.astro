@@ -108,15 +108,6 @@ const horizons = ["semaine_courante", "deux_semaines", "souple"] as const;
           {horizons.map((h) => <label class="pill"><input type="radio" name="horizon" value={h} /><span>{HORIZON_LABELS[h]}</span></label>)}
         </div>
       </fieldset>
-      <div class="field">
-        <label for="cf-deglutition">Risque de fausse route, régime particulier</label>
-        <textarea id="cf-deglutition" name="deglutition_risk_alert" class="textarea" rows="2" maxlength="2000"></textarea>
-      </div>
-      <div class="field">
-        <label for="cf-medical-cert">Date du dernier certificat d’aptitude aux loisirs</label>
-        <input id="cf-medical-cert" name="medical_cert_date" class="input" type="date" />
-        <p class="cform__err" data-error-for="medical_cert_date" hidden></p>
-      </div>
     </div>
   </details>
 
@@ -131,6 +122,11 @@ const horizons = ["semaine_courante", "deux_semaines", "souple"] as const;
       <span>En cas d’urgence vitale, j’appelle d’abord les secours (15, 18, 112 ou 114). <small class="muted">Art. 223-6 C. pén.</small></span>
     </label>
     <p class="cform__err" data-error-for="emergency_protocol_acknowledged" hidden></p>
+    <label class="consent">
+      <input id="cf-data-consent" name="data_consent" type="checkbox" value="true" />
+      <span>J’accepte que ces informations soient envoyées à Céline par e-mail, par sa messagerie Gmail (Google), pour qu’elle me réponde. Elles ne sont pas gardées sur le site. <a href="/informations-legales#donnees" class="link">En savoir plus</a></span>
+    </label>
+    <p class="cform__err" data-error-for="data_consent" hidden></p>
   </div>
 
   <button type="submit" class="btn btn--primary btn--lg cform__submit">
@@ -138,7 +134,7 @@ const horizons = ["semaine_courante", "deux_semaines", "souple"] as const;
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
   </button>
   <p id="cf-status" class="cform__status" role="status" aria-live="polite"></p>
-  <p class="xs muted">Vos données servent uniquement à vous répondre (RGPD). Pas de revente, pas de prospection.</p>
+  <p class="xs muted">Vos données servent uniquement à vous répondre. Pas de revente, pas de prospection. N’indiquez aucune information de santé.</p>
 </form>
 
 <div class="cform-done" id="contact-done" hidden>
@@ -187,6 +183,7 @@ const horizons = ["semaine_courante", "deux_semaines", "souple"] as const;
     if (get("message").length < 3) local.message = ["Dites-nous en quelques mots ce dont vous avez besoin."];
     if (!(form.querySelector("#cf-legal-capacity") as HTMLInputElement).checked) local.legal_capacity_status = ["Case à cocher pour envoyer la demande."];
     if (!(form.querySelector("#cf-emergency-protocol") as HTMLInputElement).checked) local.emergency_protocol_acknowledged = ["Case à cocher pour envoyer la demande."];
+    if (!(form.querySelector("#cf-data-consent") as HTMLInputElement).checked) local.data_consent = ["Case à cocher pour envoyer la demande."];
     if (Object.keys(local).length) {
       showErrors(local);
       status.textContent = "";
@@ -209,8 +206,7 @@ const horizons = ["semaine_courante", "deux_semaines", "souple"] as const;
       website: get("website"),
       legal_capacity_status: true,
       emergency_protocol_acknowledged: true,
-      medical_cert_date: get("medical_cert_date"),
-      deglutition_risk_alert: get("deglutition_risk_alert"),
+      data_consent: true,
     };
 
     showErrors({});

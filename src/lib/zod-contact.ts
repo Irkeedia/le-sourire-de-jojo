@@ -41,10 +41,13 @@ export const contactSchema = z
         message: "Vous devez accepter le protocole d’urgence (appel des secours en priorité).",
       }),
     }),
-    /** Dernier certificat médical d’aptitude aux loisirs — facultatif (AAAA-MM-JJ). */
-    medical_cert_date: z.string().max(10).optional().or(z.literal("")),
-    /** Risques déglutition, régimes spécifiques — chiffrement en base optionnel. */
-    deglutition_risk_alert: z.string().trim().max(2000).optional().or(z.literal("")),
+    /**
+     * Accord pour l'envoi des informations à Céline par e-mail (Gmail, Google), demandé à chaque formulaire
+     * (avis de l'avocate du 04/12/2026). Aucune donnée de santé n'est demandée ici.
+     */
+    data_consent: z.literal(true, {
+      errorMap: () => ({ message: "Cochez la case pour accepter l’envoi de ces informations à Céline." }),
+    }),
   })
   .superRefine((data, ctx) => {
     if (!data.email?.trim() && !data.phone?.trim()) {
@@ -56,15 +59,6 @@ export const contactSchema = z
     }
     if (data.phone?.trim() && data.phone.replace(/\D/g, "").length < 9) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Numéro de téléphone incomplet.", path: ["phone"] });
-    }
-    const m = data.medical_cert_date?.trim();
-    if (!m || m === "") return;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(m)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Date du certificat invalide — utilisez AAAA-MM-JJ.",
-        path: ["medical_cert_date"],
-      });
     }
   });
 

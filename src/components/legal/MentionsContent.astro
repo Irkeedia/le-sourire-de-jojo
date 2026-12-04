@@ -1,5 +1,6 @@
 ---
 import MediationNotice from "@/components/legal/MediationNotice.astro";
+import { CONTACT_FORM_ENABLED } from "@/lib/contact-status";
 /** Mentions légales, RGPD et cadre de la prestation (texte repris de l’ancienne page Contact). */
 ---
 
@@ -69,7 +70,7 @@ import MediationNotice from "@/components/legal/MediationNotice.astro";
           </ul>
     </div>
   </details>
-  <details>
+  <details id="donnees">
     <summary><span class="n">D</span>Données personnelles &amp; respect de la vie privée (RGPD)</summary>
     <div class="legal-prose">
       <p class="mt-4">
@@ -94,15 +95,21 @@ import MediationNotice from "@/components/legal/MediationNotice.astro";
             échéant.
           </p>
           <p class="mt-4">
-            <strong>Durées :</strong> conservation pendant la relation active de l’accompagnement ou du dossier commercial ; au-delà,
-            durées légales de prescription ou d’archivage applicables aux obligations comptables et fiscales, puis suppression ou
-            anonymisation lorsque possible.
+            <strong>Durées :</strong> conservation pendant la relation active de l’accompagnement ou du dossier commercial. L’espace
+            familles est effacé <strong>6 mois après la fin de l’accompagnement</strong>, délai qui laisse le temps aux démarches de
+            la famille, notamment en cas de décès. Au-delà, durées légales de prescription ou d’archivage applicables aux obligations
+            comptables et fiscales, puis suppression ou anonymisation lorsque possible.
           </p>
           <p class="mt-4">
             <strong>Destinataires :</strong> Céline ; les proches qu’elle invite, chacun pour son seul dossier ;
             l’<strong>administration informatique du site</strong>, qui peut aussi avoir accès aux données pour l’assistance
             technique ; les prestataires techniques : Vercel (site), Neon (base de données), OVHcloud (nom de domaine) et Google
-            (messagerie). Le formulaire de contact est indisponible pour l’instant : aucun message n’y est recueilli.
+            (messagerie).
+          </p>
+          <p class="mt-4">
+            <strong>Formulaire de contact et assistant Jojo :</strong> {CONTACT_FORM_ENABLED
+              ? "les informations que vous saisissez (nom, téléphone, e-mail, commune, message) sont envoyées à Céline par e-mail, par sa messagerie Gmail (Google), uniquement pour vous répondre. Elles ne sont pas gardées sur le site. Elles ne partent qu’avec votre accord, donné en cochant une case à chaque envoi. N’y indiquez aucune information de santé."
+              : "le formulaire est indisponible pour l’instant : aucun message n’y est recueilli. Quand il sera ouvert, les informations saisies seront envoyées à Céline par e-mail, par sa messagerie Gmail (Google), seulement avec votre accord donné en cochant une case."}
           </p>
           <p class="mt-4">
             <strong>Droits des personnes :</strong> vous disposez des droits d’accès, de rectification, d’effacement, de limitation du
@@ -226,3 +233,17 @@ import MediationNotice from "@/components/legal/MediationNotice.astro";
     </div>
   </details>
 </div>
+
+<script>
+  // Un lien vers /informations-legales#donnees ou #cookies ouvre directement la bonne rubrique.
+  const openFromHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id ? document.getElementById(id) : null;
+    if (target instanceof HTMLDetailsElement) {
+      target.open = true;
+      target.scrollIntoView({ block: "start" });
+    }
+  };
+  openFromHash();
+  window.addEventListener("hashchange", openFromHash);
+</script>
