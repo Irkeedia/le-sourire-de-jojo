@@ -81,7 +81,7 @@ export const INTENTS: Intent[] = [
     keys: ["!rendez vous", "!rdv", "!reserver", "!creneau", "prendre", "disponibilite", "dispo", "inscrire", "inscription service", "demande", "commencer", "rappeler", "rappel", "!visite offerte"],
     answer: {
       text: BOOKING_URL
-        ? ["Avec plaisir ! Réservez un appel découverte de 20 minutes au créneau qui vous arrange, ou appelez Céline directement."]
+        ? ["Avec plaisir ! Réservez un appel découverte au créneau qui vous arrange, ou appelez Céline directement."]
         : ["Avec plaisir ! Appelez Céline pour fixer le jour de la visite d’évaluation offerte."],
       actions: BOOKING_URL ? [{ label: BOOKING_LABEL, href: BOOKING_URL, primary: true }, TEL] : [{ ...TEL, primary: true }],
       mood: "agenda",
