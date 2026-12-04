@@ -21,6 +21,8 @@ export const SOCIAL_LABELS: Record<SocialName, string> = {
 /** Adresses exactes données par Céline (jamais devinées). Vide = la rubrique ne s'affiche pas. */
 export const SOCIAL_LINKS: { name: SocialName; url: string; label?: string }[] = [
   { name: "facebook", url: "https://www.facebook.com/groups/1996480474320700", label: "Groupe Facebook" },
+  // Lien envoyé par Céline le 03/12/2026 : linkedin.com/in/céline-ben-neji-94654910b (le « é » est encodé).
+  { name: "linkedin", url: "https://www.linkedin.com/in/c%C3%A9line-ben-neji-94654910b" },
 ];
 
 const esc = (v: string) => v.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/([,;])/g, "\\$1");

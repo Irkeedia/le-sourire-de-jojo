@@ -497,7 +497,7 @@ try {
   const carte = await r.text();
   check("la carte s'ouvre sans compte et sans cookie", r.status === 200 && !r.headers.get("set-cookie"), `statut ${r.status}`);
   check("la carte reste hors de Google", carte.includes('content="noindex, nofollow"'));
-  check("seulement les réseaux donnés par Céline, sans exemple", carte.includes('href="https://www.facebook.com/groups/1996480474320700"') && !carte.includes("Instagram") && !carte.includes("linkedin.com"));
+  check("seulement les réseaux donnés par Céline, sans exemple", carte.includes('href="https://www.facebook.com/groups/1996480474320700"') && carte.includes('href="https://www.linkedin.com/in/c%C3%A9line-ben-neji-94654910b"') && !carte.includes("Instagram") && !carte.includes("tiktok.com"));
   r = await fetch(`${BASE}/carte.vcf`);
   const vcf = await r.text();
   check("la fiche contact est une vCard", r.status === 200 && (r.headers.get("content-type") ?? "").startsWith("text/vcard") && vcf.startsWith("BEGIN:VCARD\r\n") && vcf.endsWith("END:VCARD\r\n"));
