@@ -1,6 +1,7 @@
 ---
 /**
  * Vidéo de présentation (pub de 30 s, images et vidéos générées par IA), validée par Céline le 07/12/2026.
+ * Version web sans bandes noires ; la mention IA est dans la vidéo (premières secondes), pas en dessous.
  * Rien ne se charge avant le clic : on affiche l'affiche, puis la vidéo démarre avec le son.
  */
 const SRC = "/videos/le-sourire-de-jojo-30s.mp4";
@@ -30,9 +31,6 @@ const POSTER = "/images/video-presentation.webp";
         <span>Voir la vidéo</span>
       </button>
       </div>
-      <figcaption class="video-pres__note">
-        Images et vidéos générées par IA : les personnes à l’écran ne sont pas réelles.
-      </figcaption>
     </figure>
   </div>
 </section>
@@ -74,21 +72,13 @@ const POSTER = "/images/video-presentation.webp";
   .video-pres__play svg { width: 26px; height: 26px; padding: 8px; box-sizing: content-box; border-radius: 50%; background: var(--corail); color: #fff; }
   .video-pres__play:hover { transform: translate(-50%, -60%) scale(1.05); background: #fff; }
   .video-pres__play:focus-visible { outline: 3px solid var(--jaune); outline-offset: 3px; }
-  .video-pres__note {
-    position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 20px 14px;
-    font-size: var(--fs-xs); color: rgb(255 255 255 / 0.86); text-align: center;
-    background: linear-gradient(to top, rgb(0 0 0 / 0.55), transparent);
-    pointer-events: none;
-  }
   .is-playing .video-pres__play { opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s 0.3s; }
-  @media (min-width: 641px) { .is-playing .video-pres__note { opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s 0.3s; } }
   .video-pres__play span { white-space: nowrap; }
   @media (max-width: 640px) {
     .video-pres__play { min-height: 0; padding: 6px; gap: 0; transform: translate(-50%, -50%); }
     .video-pres__play:hover { transform: translate(-50%, -50%) scale(1.05); }
     .video-pres__play span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     .video-pres__play svg { width: 24px; height: 24px; padding: 12px; }
-    .video-pres__note { position: static; padding: 10px 14px 12px; background: none; color: rgb(255 255 255 / 0.72); }
   }
   @media (prefers-reduced-motion: reduce) { .video-pres__play { transition: none; } }
 </style>
