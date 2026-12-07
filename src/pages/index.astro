@@ -2,6 +2,7 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import MonRole from "@/components/MonRole.astro";
 import Formation from "@/components/Formation.astro";
+import VideoPresentation from "@/components/VideoPresentation.astro";
 import { COMMUNES_ZONE } from "@/lib/catalogue";
 import { absoluteUrl, buildFaqPage, HOME_FAQ, resolveSiteUrl } from "@/lib/seo";
 import { ATELIER, COUT_EMPLOYEUR_HORAIRE as C, MENTION_TVA, SALAIRE_NET_HORAIRE_EUR as S, euros } from "@/lib/tarif";
@@ -58,6 +59,9 @@ const homeUrl = absoluteUrl("/", siteUrl);
         </div>
       </div>
     </section>
+
+    <!-- ============ VIDÉO DE PRÉSENTATION ============ -->
+    <VideoPresentation />
 
     <!-- ============ CHIFFRES ============ -->
     <section class="section--tight" aria-label="L’essentiel en chiffres">
