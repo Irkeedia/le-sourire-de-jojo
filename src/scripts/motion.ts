@@ -174,11 +174,14 @@ document.querySelectorAll<HTMLElement>(".steps").forEach((list) => {
   let vertical = true;
   let centers: number[] = []; // position du centre de chaque numéro, relative au haut (ou à la gauche) de la liste
   let cross = 0; // position transversale du trait (centre des numéros)
+  let wrapped = false;
 
   const measure = () => {
     const r = list.getBoundingClientRect();
     const rs = nums.map((n) => n.getBoundingClientRect());
     vertical = rs[1].top > rs[0].bottom - 1;
+    // Frise horizontale qui passe à la ligne : le trait n'a plus de sens, toutes les étapes restent visibles.
+    wrapped = !vertical && rs.some((n) => n.top > rs[0].bottom - 1);
     centers = rs.map((n) => (vertical ? n.top + n.height / 2 - r.top : n.left + n.width / 2 - r.left));
     cross = vertical ? rs[0].left + rs[0].width / 2 - r.left : rs[0].top + rs[0].height / 2 - r.top;
     const start = centers[0];
@@ -190,6 +193,11 @@ document.querySelectorAll<HTMLElement>(".steps").forEach((list) => {
   };
 
   const update = () => {
+    if (wrapped) {
+      list.style.setProperty("--p", "1");
+      steps.forEach((s) => s.classList.add("is-reached"));
+      return;
+    }
     const r = list.getBoundingClientRect();
     const vh = window.innerHeight;
     const first = centers[0];

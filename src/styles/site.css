@@ -400,7 +400,7 @@ a.card:hover .card__arrow { background: var(--marine); border-color: var(--marin
 .pole__list li { font-size: var(--fs-xs); padding: 6px 10px; border-radius: var(--r-pill); background: var(--cream); border: 1px solid var(--line); color: var(--ink-2); }
 
 /* ---------- 11. Étapes (méthode) ---------- */
-.steps { display: grid; grid-template-columns: repeat(4, 1fr); counter-reset: step; position: relative; }
+.steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); counter-reset: step; position: relative; } /* autant de colonnes que d'étapes, sur une seule ligne */
 .steps::before { content: ""; position: absolute; left: 0; right: 0; top: 23px; height: 1px; background: var(--line-strong); }
 .step { position: relative; padding-right: 28px; display: grid; gap: 12px; align-content: start; }
 .step__num {
@@ -410,7 +410,7 @@ a.card:hover .card__arrow { background: var(--marine); border-color: var(--marin
 .step:first-child .step__num { background: var(--marine); color: var(--white); border-color: var(--marine); }
 .step__tag { font-size: var(--fs-xs); font-weight: 600; color: var(--sauge-700); letter-spacing: 0.04em; }
 @media (max-width: 900px) {
-  .steps { grid-template-columns: 1fr; gap: 28px; }
+  .steps { grid-auto-flow: row; grid-template-columns: 1fr; gap: 28px; }
   .steps::before { left: 23px; right: auto; top: 0; bottom: 0; width: 1px; height: auto; }
   .step { grid-template-columns: 46px 1fr; column-gap: 20px; padding-right: 0; }
   .step > :not(.step__num) { grid-column: 2; }
