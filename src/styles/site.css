@@ -978,6 +978,9 @@ body.site::after { display: none !important; }
 .section--marine .cred { background: rgb(245 243 231 / 0.07); border-color: rgb(245 243 231 / 0.16); color: var(--ivoire); box-shadow: none; }
 .section--marine .cred__meta { color: rgb(245 243 231 / 0.62); }
 .section--marine .cred__cta { color: var(--jaune); }
+.cred + .cred { margin-top: 14px; }
+.cred--paysage .cred__doc { transform: rotate(2deg); }
+.cred--paysage:hover .cred__doc { transform: rotate(0deg) scale(1.04); }
 .cred-suite { margin-top: 14px; display: flex; align-items: flex-start; gap: 10px; font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.5; }
 .section--marine .cred-suite { color: rgb(245 243 231 / 0.78); }
 .cred-suite .badge { flex: none; }

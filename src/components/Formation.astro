@@ -2,9 +2,11 @@
 /**
  * Attestation de formation de Céline (DC Formation, 27 novembre 2026), envoyée par Céline pour le site.
  * Carte cliquable : aperçu du document + lien vers le PDF original.
- * Dessous : formation en ligne en cours (Petits Frères des Pauvres, 5 modules sur 5 validés le 07/12/2026, test final à passer), en texte seul.
+ * Dessous : attestation Petits Frères des Pauvres « Agir contre l'isolement de nos aînés » (Se former pour Agir, 07/12/2026, 2 h 20),
+ * envoyée par Céline « pour le site » le 08/12/2026. Même carte, aperçu paysage.
  */
 const PDF = "/documents/attestation-formation-celine-ben-neji.pdf";
+const PDF_PFP = "/documents/attestation-petits-freres-des-pauvres-celine-ben-neji.pdf";
 ---
 
 <a class="cred reveal" href={PDF} target="_blank" rel="noopener" aria-label="Voir l’attestation de formation de Céline (PDF, nouvel onglet)">
@@ -16,7 +18,12 @@ const PDF = "/documents/attestation-formation-celine-ben-neji.pdf";
     <span class="cred__cta">Voir l’attestation (PDF) <span aria-hidden="true">→</span></span>
   </span>
 </a>
-<p class="cred-suite reveal">
-  <span class="badge badge--jaune"><span class="dot"></span>En cours</span>
-  <span>Formation en ligne « Se former pour agir » des Petits Frères des Pauvres : les 5 modules sont validés depuis décembre 2026 (repérer l’isolement, entrer en relation avec une personne âgée isolée, connaître les relais pour la soutenir, comprendre le vieillissement, pratiquer l’écoute active). Il reste le test final.</span>
-</p>
+<a class="cred cred--paysage reveal" href={PDF_PFP} target="_blank" rel="noopener" aria-label="Voir l’attestation Petits Frères des Pauvres de Céline (PDF, nouvel onglet)">
+  <span class="cred__doc"><img src="/images/attestation-petits-freres.webp" alt="" width="900" height="636" loading="lazy" /></span>
+  <span class="cred__body">
+    <span class="badge badge--jaune"><span class="dot"></span>Formation validée</span>
+    <strong class="cred__title">Agir contre l’isolement de nos aînés</strong>
+    <span class="cred__meta">Formation « Se former pour agir » · Petits Frères des Pauvres · décembre 2026 · 2 h 20</span>
+    <span class="cred__cta">Voir l’attestation (PDF) <span aria-hidden="true">→</span></span>
+  </span>
+</a>
