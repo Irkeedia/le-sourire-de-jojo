@@ -4,12 +4,14 @@
  * Carte cliquable : aperçu du document + lien vers le PDF original.
  * Dessous : attestation Petits Frères des Pauvres « Agir contre l'isolement de nos aînés » (Se former pour Agir, 07/12/2026, 2 h 20),
  * envoyée par Céline « pour le site » le 08/12/2026. Même carte, aperçu paysage.
- * Ligne secourisme : licence FFSS 2026-2027 transférée par Céline le 14/12/2026. C'est une adhésion au club,
- * pas un diplôme : on ne dit pas « formée aux premiers secours » et on ne publie pas le PDF (date de naissance, adresse).
- * Quand elle aura son certificat (PSC1…), le remplacer par une carte comme les deux autres.
+ * Secourisme : certificat de compétences « Citoyen sauveteur – PSC » (FFSS, 12/12/2026, n° 2026/497558), envoyé par Céline
+ * le 15/12/2026. Le PSC remplace l'ancien PSC1 (arrêté du 15 juin 2024). Formation passée avec l'Association montalbanaise
+ * de sauvetage et de secourisme 82 (licence FFSS 2026-2027). Le PDF original contient sa date et son lieu de naissance :
+ * on publie seulement une copie image où cette ligne et le QR code sont masqués.
  */
 const PDF = "/documents/attestation-formation-celine-ben-neji.pdf";
 const PDF_PFP = "/documents/attestation-petits-freres-des-pauvres-celine-ben-neji.pdf";
+const PDF_PSC = "/documents/certificat-citoyen-sauveteur-psc-celine-ben-neji.pdf";
 ---
 
 <a class="cred reveal" href={PDF} target="_blank" rel="noopener" aria-label="Voir l’attestation de formation de Céline (PDF, nouvel onglet)">
@@ -30,7 +32,12 @@ const PDF_PFP = "/documents/attestation-petits-freres-des-pauvres-celine-ben-nej
     <span class="cred__cta">Voir l’attestation (PDF) <span aria-hidden="true">→</span></span>
   </span>
 </a>
-<p class="cred-suite reveal">
-  <span class="badge badge--bleu"><span class="dot"></span>Secourisme</span>
-  <span>Licenciée 2026-2027 de la Fédération française de sauvetage et de secourisme (FFSS), à l’Association montalbanaise de sauvetage et de secourisme 82.</span>
-</p>
+<a class="cred cred--paysage reveal" href={PDF_PSC} target="_blank" rel="noopener" aria-label="Voir le certificat de secourisme de Céline (PDF, nouvel onglet)">
+  <span class="cred__doc"><img src="/images/diplome-psc.webp" alt="" width="900" height="636" loading="lazy" /></span>
+  <span class="cred__body">
+    <span class="badge badge--bleu"><span class="dot"></span>Secourisme</span>
+    <strong class="cred__title">Premiers secours : Citoyen sauveteur (PSC)</strong>
+    <span class="cred__meta">Certificat de compétences · Fédération française de sauvetage et de secourisme · Association montalbanaise de sauvetage et de secourisme 82 · décembre 2026</span>
+    <span class="cred__cta">Voir le certificat (PDF) <span aria-hidden="true">→</span></span>
+  </span>
+</a>
