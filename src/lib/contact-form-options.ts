@@ -2,7 +2,7 @@
 
 export const AUDIENCE_IDS = [
   "senior_autonome",
-  "convalescence",
+  "aide_temporaire",
   "parent_solo",
   "adulte_isole",
   "aidant_recherche_repit",
@@ -13,7 +13,7 @@ export type AudienceId = (typeof AUDIENCE_IDS)[number];
 
 export const AUDIENCE_LABELS: Record<AudienceId, string> = {
   senior_autonome: "Personne senior, plutôt autonome",
-  convalescence: "Convalescence / retour à domicile",
+  aide_temporaire: "Besoin temporaire à domicile",
   parent_solo: "Parent solo (garde ponctuelle d’enfants de plus de 3 ans)",
   adulte_isole: "Adulte isolé (hors senior)",
   aidant_recherche_repit: "Aidant : besoin de répit / relais",
@@ -106,6 +106,7 @@ export const HORIZON_LABELS: Record<HorizonId, string> = {
  * correctement les messages déjà enregistrés en base.
  */
 const LEGACY_AUDIENCE_LABELS: Record<string, string> = {
+  convalescence: "Convalescence / retour à domicile — ancienne option",
   handicap_ou_pmr: "Handicap ou mobilité réduite (PMR) — ancienne option",
   perte_autonomie: "Personne senior avec perte d’autonomie — ancienne option",
 };

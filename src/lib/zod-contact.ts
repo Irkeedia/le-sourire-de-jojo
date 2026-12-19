@@ -22,7 +22,11 @@ export const contactSchema = z
     message: z.string().trim().min(3, "Dites-nous en quelques mots ce dont vous avez besoin.").max(8000),
     pack: z.union([z.literal(""), z.enum(PACK_IDS)]).optional(),
     website: z.string().optional(),
-    audience: z.union([z.literal(""), z.enum(AUDIENCE_IDS)]).optional(),
+    /** « convalescence » (donnée de santé) n'est plus proposé : une page restée ouverte est ramenée au choix neutre. */
+    audience: z.preprocess(
+      (v) => (v === "convalescence" ? "aide_temporaire" : v),
+      z.union([z.literal(""), z.enum(AUDIENCE_IDS)]).optional(),
+    ),
     relation: z.union([z.literal(""), z.enum(RELATION_IDS)]).optional(),
     zone: z.union([z.literal(""), z.enum(ZONE_IDS)]).optional(),
     zone_detail: z.string().trim().max(160).optional().or(z.literal("")),

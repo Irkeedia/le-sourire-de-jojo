@@ -195,7 +195,7 @@ const LABELS: Record<string, string> = {
   proche_famille: "Pour un proche",
   professionnel: "Je suis un professionnel",
   senior_autonome: "Senior autonome",
-  convalescence: "Convalescence, retour à domicile",
+  aide_temporaire: "Besoin temporaire à la maison",
   parent_solo: "Parent solo (enfant de plus de 3 ans)",
   autre_situation: "Autre situation",
   matin: "Plutôt le matin",
@@ -208,21 +208,29 @@ const LABELS: Record<string, string> = {
 const choices = (...ids: string[]): Choice[] => ids.map((v) => ({ v, l: LABELS[v] }));
 const AUTRE = "__autre__";
 
+/** Le chat ne transmet rien sur la santé : ces sujets se disent de vive voix à Céline. */
+const SANTE =
+  /\b(malad\w*|alzheimer|parkinson|cancer\w*|diabet\w*|depressi\w*|demence|handicap\w*|avc|infarctus|chimio\w*|radiotherapie|operation|operee?s?|hospitali\w*|hopital|medicament\w*|traitement\w*|diagnosti\w*|ordonnance\w*|pathologie\w*|convalescen\w*|sclerose|epilep\w*|fracture\w*|dialyse|fauteuil roulant)\b/;
+const parleDeSante = (v: string) => SANTE.test(norm(v));
+const REFUS_SANTE = `Votre message semble parler de santé : je ne le transmets pas. Réécrivez-le sans ce détail, ou dites-le de vive voix à Céline au ${PHONE.display}.`;
+/** La demande concerne quelqu'un d'autre que la personne qui écrit */
+const pourAutrui = (d: BookingData) => d.mode === "booking" && d.relation !== "personne_concernee";
+
 const STEPS: Step[] = [
   { key: "accord", consent: "donnees", ask: () => "Avant de commencer, j’ai besoin de votre accord. N’écrivez ici aucune information de santé : vous en parlerez de vive voix avec Céline." },
   { key: "relation", modes: ["booking"], label: "Pour", ask: () => "C’est pour vous, ou pour un proche ?", choices: choices("personne_concernee", "proche_famille", "professionnel"), show: (d) => LABELS[d.relation || ""] },
-  { key: "audience", modes: ["booking"], label: "Situation", ask: (d) => (d.relation === "proche_famille" ? "Quelle situation correspond le mieux à votre proche ?" : "Quelle situation correspond le mieux ?"), choices: choices("senior_autonome", "convalescence", "parent_solo", "autre_situation"), show: (d) => LABELS[d.audience || ""] },
+  { key: "audience", modes: ["booking"], label: "Situation", ask: (d) => (d.relation === "proche_famille" ? "Quelle situation correspond le mieux à votre proche ?" : "Quelle situation correspond le mieux ?"), choices: choices("senior_autonome", "aide_temporaire", "parent_solo", "autre_situation"), show: (d) => LABELS[d.audience || ""] },
   { key: "commune", modes: ["booking"], label: "Commune", ask: () => "Dans quelle commune ?", choices: [...COMMUNES.map((c) => ({ v: c, l: c })), { v: AUTRE, l: "Autre commune" }], show: (d) => communeOf(d) },
   { key: "communeAutre", modes: ["booking"], when: (d) => d.commune === AUTRE, ask: () => "Laquelle ? (Au-delà de la zone, les frais de trajet suivent le barème kilométrique, au cas par cas.)", input: { type: "text", autocomplete: "address-level2", placeholder: "Nom de la commune" }, validate: (v) => (v.trim().length < 2 ? "Indiquez le nom de la commune." : null) },
   { key: "creneau", modes: ["booking"], label: "Moment", ask: () => "Quel moment de la journée vous arrange ?", choices: choices("matin", "apres_midi", "flexible"), show: (d) => LABELS[d.creneau || ""] },
   { key: "jours", modes: ["booking"], label: "Jours", ask: () => "Des jours préférés ? Plusieurs choix possibles.", multi: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"], skip: () => "Pas de préférence", show: (d) => (d.jours?.length ? d.jours.join(", ") : "Pas de préférence") },
   { key: "horizon", modes: ["booking"], label: "Quand", ask: () => "Et pour quand ?", choices: choices("semaine_courante", "deux_semaines", "souple"), show: (d) => LABELS[d.horizon || ""] },
-  { key: "question", modes: ["question"], when: (d) => d.askQuestion === true, label: "Question", ask: () => "Quelle est votre question ? Je la transmets telle quelle à Céline.", input: { type: "text", autocomplete: "off", placeholder: "Votre question" }, validate: (v) => (v.trim().length < 3 ? "Écrivez votre question en quelques mots." : null), show: (d) => d.question || "" },
+  { key: "question", modes: ["question"], when: (d) => d.askQuestion === true, label: "Question", ask: () => "Quelle est votre question ? Je la transmets telle quelle à Céline. N’y mettez rien sur la santé.", input: { type: "text", autocomplete: "off", placeholder: "Votre question" }, validate: (v) => (v.trim().length < 3 ? "Écrivez votre question en quelques mots." : parleDeSante(v) ? REFUS_SANTE : null), show: (d) => d.question || "" },
   { key: "name", label: "Nom", ask: (d) => (d.mode === "question" ? "Je transmets votre question à Céline. À quel nom ?" : "Parfait. Votre prénom et votre nom ?"), input: { type: "text", autocomplete: "name", placeholder: "Prénom Nom" }, validate: (v) => (v.trim().length < 2 ? "Indiquez votre prénom et votre nom." : null), show: (d) => d.name || "" },
   { key: "phone", label: "Téléphone", ask: (d) => `Merci ${firstName(d)} ! Votre numéro, pour que Céline vous rappelle ?`, input: { type: "tel", inputmode: "tel", autocomplete: "tel", placeholder: "06 12 34 56 78" }, validate: (v) => (v.replace(/\D/g, "").length < 9 ? "Ce numéro semble incomplet." : null), skip: () => "Je préfère l’e-mail", show: (d) => d.phone || "—" },
   { key: "email", label: "E-mail", ask: (d) => (d.phone ? "Et votre e-mail ? C’est facultatif." : "Votre adresse e-mail ?"), input: { type: "email", inputmode: "email", autocomplete: "email", placeholder: "prenom@exemple.fr" }, validate: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? null : "Cette adresse e-mail ne semble pas valide."), skip: (d) => (d.phone ? "Passer" : null), show: (d) => d.email || "—" },
-  { key: "message", modes: ["booking"], label: "Message", ask: () => "Un mot pour Céline ? Vos attentes, vos envies… C’est facultatif.", input: { type: "text", autocomplete: "off", placeholder: "Votre message" }, skip: () => "Rien à ajouter", show: (d) => d.message || "—" },
-  { key: "consents", consent: "engagements", ask: () => "Dernière étape : deux confirmations, puis je vous montre le récapitulatif." },
+  { key: "message", modes: ["booking"], label: "Message", ask: () => "Un mot pour Céline ? Vos attentes, vos envies… C’est facultatif. Rien sur la santé, s’il vous plaît.", input: { type: "text", autocomplete: "off", placeholder: "Votre message" }, validate: (v) => (parleDeSante(v) ? REFUS_SANTE : null), skip: () => "Rien à ajouter", show: (d) => d.message || "—" },
+  { key: "consents", consent: "engagements", ask: () => "Dernière étape : quelques confirmations, puis je vous montre le récapitulatif." },
 ];
 
 const communeOf = (d: BookingData) => (d.commune === AUTRE ? d.communeAutre || "Autre commune" : d.commune || "");
@@ -471,6 +479,8 @@ function startFlow(mode: BookingData["mode"], question?: string) {
     });
     return;
   }
+  // Une question déjà écrite qui parle de santé n'est pas reprise : on la redemande
+  if (question && parleDeSante(question)) question = undefined;
   state.flow = { step: 0, editing: false, data: { mode, question, askQuestion: mode === "question" && !question } };
   save();
   if (mode === "booking") {
@@ -521,6 +531,18 @@ function cancelFlow() {
   reply({ text: ["C’est noté, j’annule. Je reste là si vous avez une question !"], next: ["tarifs", "activites", "contact"] });
 }
 
+/** Refus de l'accord : rien n'est demandé ni gardé, et Céline reste joignable. */
+function refuserAccord() {
+  state.flow = null;
+  save();
+  setComposer();
+  reply({
+    text: [`Pas de souci : je ne vous demande rien et rien n’est envoyé. Vous pouvez appeler Céline au ${PHONE.display}, ou continuer à me poser vos questions.`],
+    actions: [{ label: `Appeler ${PHONE.display}`, href: `tel:${PHONE.e164}`, primary: true }],
+    next: ["tarifs", "activites", "zone"],
+  });
+}
+
 function renderMulti(step: Step) {
   const picked = new Set<string>();
   chipsEl.replaceChildren();
@@ -559,11 +581,21 @@ function renderConsents(kind: "donnees" | "engagements") {
   };
   const donnees = kind === "donnees";
   const boxes = donnees
-    ? [mk("J’accepte que les informations que je vais donner soient envoyées à Céline par e-mail, par sa messagerie Gmail (Google), pour qu’elle me réponde. Elles ne sont pas gardées sur le site.", "Rien ne part avant le récapitulatif. Détails : Informations légales.")]
+    ? [mk("J’accepte que les informations que je vais donner soient envoyées à Céline par e-mail, par sa messagerie Gmail (Google), pour qu’elle me réponde. Elles ne sont pas gardées sur le site.", "Rien ne part avant que vous touchiez « Envoyer ». Vous pouvez ensuite changer d’avis et faire effacer ces informations, en écrivant à celinebenneji5@gmail.com.")]
     : [
         mk("Je peux signer un contrat (pleine capacité juridique) ou j’agis comme représentant légal.", "Art. 1145 C. civ."),
         mk("En cas d’urgence vitale, j’appelle d’abord les secours (15, 18, 112 ou 114).", "Art. 223-6 C. pén."),
+        ...(pourAutrui(state.flow!.data)
+          ? [mk("La personne concernée est d’accord pour que je transmette sa demande, ou je suis son représentant légal.", "Son accord compte autant que le vôtre.")]
+          : []),
       ];
+  if (donnees) {
+    const more = el("a", "jojo-consent__more", "Lire le détail dans les informations légales");
+    more.href = "/informations-legales#donnees";
+    more.target = "_blank";
+    more.rel = "noopener";
+    box.appendChild(more);
+  }
   const btn = el("button", "jojo-action jojo-action--primary", donnees ? "J’accepte et je continue" : "Je confirme");
   btn.type = "button";
   btn.disabled = true;
@@ -572,14 +604,15 @@ function renderConsents(kind: "donnees" | "engagements") {
     box.classList.add("is-done");
     boxes.forEach((c) => (c.disabled = true));
     btn.disabled = true;
-    answerStep(true, donnees ? "J’accepte" : "Je confirme les deux points");
+    answerStep(true, donnees ? "J’accepte" : "Je confirme");
   });
   box.appendChild(btn);
   const row = el("div", "jojo-row jojo-row--bot");
   row.appendChild(box);
   msgsEl.appendChild(row);
   chipsEl.replaceChildren();
-  addCancelChip();
+  if (donnees) renderChips([{ label: "Non merci", ghost: true, onPick: () => ask("Non merci", refuserAccord) }]);
+  else addCancelChip();
   scrollDown();
 }
 
@@ -604,9 +637,12 @@ function answerStep(value: string | string[] | boolean, label: string) {
         save();
         return askStep();
       }
-      f.step = activeSteps(f.data).length;
+      // Pour quelqu'un d'autre ou non : les confirmations changent, on les redemande
+      if (step.key === "relation") f.data.consents = undefined;
+      const steps = activeSteps(f.data);
+      f.step = f.data.consents ? steps.length : steps.findIndex((s) => s.key === "consents");
       save();
-      return showSummary();
+      return askStep();
     }
     f.step += 1;
     save();
@@ -689,6 +725,7 @@ async function submit(btn: HTMLButtonElement) {
     d.mode === "question" && d.question ? `« ${d.question} »` : null,
     d.jours?.length ? `Jours préférés : ${d.jours.join(", ")}` : null,
     d.message ? `Message : ${d.message}` : null,
+    pourAutrui(d) ? "Accord de la personne concernée (ou représentation légale) : confirmé." : null,
   ].filter(Boolean);
   const payload = {
     name: d.name ?? "",

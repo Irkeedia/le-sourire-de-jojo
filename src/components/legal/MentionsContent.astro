@@ -108,7 +108,7 @@ import { CONTACT_FORM_ENABLED } from "@/lib/contact-status";
           </p>
           <p class="mt-4">
             <strong>Formulaire de contact et assistant Jojo :</strong> {CONTACT_FORM_ENABLED
-              ? "les informations que vous saisissez (nom, téléphone, e-mail, commune, message) sont envoyées à Céline par e-mail, par sa messagerie Gmail (Google), uniquement pour vous répondre. Elles ne sont pas gardées sur le site. Elles ne partent qu’avec votre accord, donné en cochant une case à chaque envoi. N’y indiquez aucune information de santé."
+              ? "les informations que vous saisissez (nom, téléphone, e-mail, commune, message) sont envoyées à Céline par e-mail, par sa messagerie Gmail (Google), uniquement pour vous répondre. Elles ne sont pas gardées sur le site. Elles ne partent qu’avec votre accord, donné en cochant une case à chaque envoi ; l’assistant Jojo le demande avant sa première question. Vous pouvez retirer cet accord à tout moment et demander l’effacement, aux coordonnées ci-dessous. N’indiquez aucune information de santé : l’assistant ne transmet pas les messages où il en repère. La conversation avec Jojo reste dans votre navigateur ; elle s’efface quand vous fermez l’onglet ou touchez « Recommencer »."
               : "le formulaire est indisponible pour l’instant : aucun message n’y est recueilli. Quand il sera ouvert, les informations saisies seront envoyées à Céline par e-mail, par sa messagerie Gmail (Google), seulement avec votre accord donné en cochant une case."}
           </p>
           <p class="mt-4">
@@ -161,7 +161,8 @@ import { CONTACT_FORM_ENABLED } from "@/lib/contact-status";
           <p class="mt-4">
             <strong>Cookies strictement nécessaires</strong>, exemptés de consentement : <code>sdcj_choix</code> retient votre réponse sur
             les cookies pendant 6 mois ; <code>sdcj_session</code>, uniquement si vous vous connectez à l’espace familles, vous garde
-            connecté, au plus 30 jours.
+            connecté, au plus 30 jours. La conversation avec l’assistant Jojo est gardée dans votre navigateur le temps de la visite, sans
+            cookie.
           </p>
           <p class="mt-4">
             <strong>Carte Google Maps :</strong> elle n’est pas chargée à l’ouverture des pages. Elle ne s’affiche que si vous

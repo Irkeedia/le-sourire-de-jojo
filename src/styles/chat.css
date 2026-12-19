@@ -172,6 +172,7 @@ html.jojo-open .jojo__launcher { transform: scale(0.6); opacity: 0; pointer-even
 .jojo-consent { display: grid; grid-template-columns: 24px 1fr; gap: 10px; font-size: 0.86rem; line-height: 1.4; color: var(--ink-2); cursor: pointer; }
 .jojo-consent input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--marine); }
 .jojo-consent small { color: var(--ink-3); font-size: 0.72rem; }
+.jojo-consent__more { font-size: 0.78rem; color: var(--bleu); text-decoration: underline; text-underline-offset: 2px; justify-self: start; padding: 4px 0; }
 .jojo-consents.is-done { opacity: 0.6; }
 .jojo-summary { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; margin: 12px 0 4px; font-size: 0.86rem; }
 .jojo-summary dt { color: var(--ink-3); font-weight: 600; }

@@ -19,7 +19,7 @@ const subjectValue =
 
 const situations = [
   { id: "senior_autonome", label: "Senior autonome" },
-  { id: "convalescence", label: "Convalescence" },
+  { id: "aide_temporaire", label: "Besoin temporaire" },
   { id: "parent_solo", label: "Parent solo" },
   { id: "autre_situation", label: "Autre" },
 ];
@@ -88,7 +88,7 @@ const horizons = ["semaine_courante", "deux_semaines", "souple"] as const;
   </div>
 
   <div class="field">
-    <label for="cf-message">Votre besoin en quelques mots</label>
+    <label for="cf-message">Votre besoin en quelques mots <span class="hint">(rien sur la santé)</span></label>
     <textarea id="cf-message" name="message" class="textarea cform__msg" rows="3" maxlength="8000" required placeholder="Ex. : de la compagnie pour ma mère deux après-midi par semaine."></textarea>
     <p class="cform__err" data-error-for="message" hidden></p>
   </div>
