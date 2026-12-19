@@ -145,12 +145,14 @@ type BookingData = {
   question?: string;
   /** Vrai si la question reste à saisir (parcours « question » sans question préalable) */
   askQuestion?: boolean;
+  /** Accord pour transmettre ses informations, demandé avant la première question */
+  accord?: boolean;
   consents?: boolean;
 };
 
 type State = { msgs: Msg[]; flow: null | { step: number; editing: boolean; data: BookingData } };
 
-const STORE = "jojo-chat-v1";
+const STORE = "jojo-chat-v2";
 /** Dernière question non comprise, transmise telle quelle à Céline si on le souhaite */
 let lastQuestion = "";
 const load = (): State => {
@@ -183,7 +185,7 @@ type Step = {
   validate?: (v: string, d: BookingData) => string | null;
   skip?: (d: BookingData) => string | null;
   when?: (d: BookingData) => boolean;
-  consent?: boolean;
+  consent?: "donnees" | "engagements";
   label?: string;
   show?: (d: BookingData) => string;
 };
@@ -207,6 +209,7 @@ const choices = (...ids: string[]): Choice[] => ids.map((v) => ({ v, l: LABELS[v
 const AUTRE = "__autre__";
 
 const STEPS: Step[] = [
+  { key: "accord", consent: "donnees", ask: () => "Avant de commencer, j’ai besoin de votre accord. N’écrivez ici aucune information de santé : vous en parlerez de vive voix avec Céline." },
   { key: "relation", modes: ["booking"], label: "Pour", ask: () => "C’est pour vous, ou pour un proche ?", choices: choices("personne_concernee", "proche_famille", "professionnel"), show: (d) => LABELS[d.relation || ""] },
   { key: "audience", modes: ["booking"], label: "Situation", ask: (d) => (d.relation === "proche_famille" ? "Quelle situation correspond le mieux à votre proche ?" : "Quelle situation correspond le mieux ?"), choices: choices("senior_autonome", "convalescence", "parent_solo", "autre_situation"), show: (d) => LABELS[d.audience || ""] },
   { key: "commune", modes: ["booking"], label: "Commune", ask: () => "Dans quelle commune ?", choices: [...COMMUNES.map((c) => ({ v: c, l: c })), { v: AUTRE, l: "Autre commune" }], show: (d) => communeOf(d) },
@@ -219,7 +222,7 @@ const STEPS: Step[] = [
   { key: "phone", label: "Téléphone", ask: (d) => `Merci ${firstName(d)} ! Votre numéro, pour que Céline vous rappelle ?`, input: { type: "tel", inputmode: "tel", autocomplete: "tel", placeholder: "06 12 34 56 78" }, validate: (v) => (v.replace(/\D/g, "").length < 9 ? "Ce numéro semble incomplet." : null), skip: () => "Je préfère l’e-mail", show: (d) => d.phone || "—" },
   { key: "email", label: "E-mail", ask: (d) => (d.phone ? "Et votre e-mail ? C’est facultatif." : "Votre adresse e-mail ?"), input: { type: "email", inputmode: "email", autocomplete: "email", placeholder: "prenom@exemple.fr" }, validate: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? null : "Cette adresse e-mail ne semble pas valide."), skip: (d) => (d.phone ? "Passer" : null), show: (d) => d.email || "—" },
   { key: "message", modes: ["booking"], label: "Message", ask: () => "Un mot pour Céline ? Vos attentes, vos envies… C’est facultatif.", input: { type: "text", autocomplete: "off", placeholder: "Votre message" }, skip: () => "Rien à ajouter", show: (d) => d.message || "—" },
-  { key: "consents", consent: true, ask: () => "Dernière étape : trois confirmations, puis je vous montre le récapitulatif." },
+  { key: "consents", consent: "engagements", ask: () => "Dernière étape : deux confirmations, puis je vous montre le récapitulatif." },
 ];
 
 const communeOf = (d: BookingData) => (d.commune === AUTRE ? d.communeAutre || "Autre commune" : d.commune || "");
@@ -489,7 +492,7 @@ function askStep() {
   if (!step) return showSummary();
   reply({ text: [step.ask(f.data)] }, undefined, () => {
     setComposer(step.input);
-    if (step.consent) return renderConsents();
+    if (step.consent) return renderConsents(step.consent);
     if (step.choices) {
       renderChips(step.choices.map((c) => ({ label: c.l, onPick: () => answerStep(c.v, c.l) })));
     } else if (step.multi) {
@@ -542,7 +545,7 @@ function renderMulti(step: Step) {
   chipsEl.hidden = false;
 }
 
-function renderConsents() {
+function renderConsents(kind: "donnees" | "engagements") {
   const box = el("div", "jojo-consents");
   const mk = (text: string, small: string) => {
     const lab = el("label", "jojo-consent");
@@ -554,20 +557,22 @@ function renderConsents() {
     box.appendChild(lab);
     return cb;
   };
-  const c1 = mk("Je peux signer un contrat (pleine capacité juridique) ou j’agis comme représentant légal.", "Art. 1145 C. civ.");
-  const c2 = mk("En cas d’urgence vitale, j’appelle d’abord les secours (15, 18, 112 ou 114).", "Art. 223-6 C. pén.");
-  const c3 = mk("J’accepte que ces informations soient envoyées à Céline par e-mail, par sa messagerie Gmail (Google), pour qu’elle me réponde. Elles ne sont pas gardées sur le site.", "Détails : Informations légales.");
-  const btn = el("button", "jojo-action jojo-action--primary", "Je confirme");
+  const donnees = kind === "donnees";
+  const boxes = donnees
+    ? [mk("J’accepte que les informations que je vais donner soient envoyées à Céline par e-mail, par sa messagerie Gmail (Google), pour qu’elle me réponde. Elles ne sont pas gardées sur le site.", "Rien ne part avant le récapitulatif. Détails : Informations légales.")]
+    : [
+        mk("Je peux signer un contrat (pleine capacité juridique) ou j’agis comme représentant légal.", "Art. 1145 C. civ."),
+        mk("En cas d’urgence vitale, j’appelle d’abord les secours (15, 18, 112 ou 114).", "Art. 223-6 C. pén."),
+      ];
+  const btn = el("button", "jojo-action jojo-action--primary", donnees ? "J’accepte et je continue" : "Je confirme");
   btn.type = "button";
   btn.disabled = true;
-  const sync = () => (btn.disabled = !(c1.checked && c2.checked && c3.checked));
-  c1.addEventListener("change", sync);
-  c2.addEventListener("change", sync);
-  c3.addEventListener("change", sync);
+  boxes.forEach((c) => c.addEventListener("change", () => (btn.disabled = !boxes.every((b) => b.checked))));
   btn.addEventListener("click", () => {
     box.classList.add("is-done");
-    c1.disabled = c2.disabled = c3.disabled = btn.disabled = true;
-    answerStep(true, "Je confirme les trois points");
+    boxes.forEach((c) => (c.disabled = true));
+    btn.disabled = true;
+    answerStep(true, donnees ? "J’accepte" : "Je confirme les deux points");
   });
   box.appendChild(btn);
   const row = el("div", "jojo-row jojo-row--bot");
@@ -701,7 +706,7 @@ async function submit(btn: HTMLButtonElement) {
     website: "",
     legal_capacity_status: d.consents === true,
     emergency_protocol_acknowledged: d.consents === true,
-    data_consent: d.consents === true,
+    data_consent: d.accord === true,
   };
   try {
     const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
@@ -927,7 +932,7 @@ function build() {
     const step = currentStep();
     if (step) {
       setComposer(step.input);
-      if (step.consent) renderConsents();
+      if (step.consent) renderConsents(step.consent);
       else if (step.choices) renderChips(step.choices.map((c) => ({ label: c.l, onPick: () => answerStep(c.v, c.l) })));
       else if (step.multi) renderMulti(step);
       else askStepInputOnly(step);
